@@ -7,9 +7,11 @@ import { StaticSiteStack } from '../lib/static-site-stack';
 // CloudFront-scoped WAF web ACLs and CloudFront log delivery only exist in us-east-1.
 const REGION = 'us-east-1';
 
-const account = process.env.ACCOUNT_ID ?? process.env.CDK_DEFAULT_ACCOUNT;
+// Only ACCOUNT_ID from infra/.env counts: never fall back to whatever account the
+// current credentials point at.
+const account = process.env.ACCOUNT_ID;
 if (!account || !/^\d{12}$/.test(account)) {
-  throw new Error('Set ACCOUNT_ID (12 digits) in infra/.env, or run with AWS credentials for the target account.');
+  throw new Error('Set ACCOUNT_ID (12 digits) in infra/.env and run ./deploy.sh.');
 }
 
 const app = new App();
