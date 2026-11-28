@@ -37,8 +37,8 @@ cd valkey-ecommerce-demo
 Pull and run the Valkey bundle image which includes all modules:
 
 ```bash
-docker pull valkey/valkey-bundle:9-alpine
-docker run -d --name valkey -p 6379:6379 valkey/valkey-bundle:9-alpine
+docker pull valkey/valkey-bundle:9.2-alpine
+docker run -d --name valkey -p 127.0.0.1:6379:6379 valkey/valkey-bundle:9.2-alpine
 ```
 
 ### 3. Install frontend dependencies
@@ -147,8 +147,8 @@ Teams will implement backend subsystems using Valkey:
 Use the [valkey-bundle](https://github.com/valkey-io/valkey-bundle) Docker image to access all Valkey modules:
 
 ```bash
-docker pull valkey/valkey-bundle:9-alpine
-docker run -d --name valkey -p 6379:6379 valkey/valkey-bundle:9-alpine
+docker pull valkey/valkey-bundle:9.2-alpine
+docker run -d --name valkey -p 127.0.0.1:6379:6379 valkey/valkey-bundle:9.2-alpine
 ```
 
 Connect from your backend service:
