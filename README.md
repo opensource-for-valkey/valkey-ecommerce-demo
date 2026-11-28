@@ -82,6 +82,16 @@ npm run build
 
 This creates an optimized production build in the `frontend/build` folder.
 
+## Deploying to AWS
+
+`infra/` is an AWS CDK app that serves the storefront from a private S3 bucket through CloudFront, with AWS WAF and security headers. See [infra/README.md](infra/README.md).
+
+```bash
+cd infra
+cp .env.example .env   # set ACCOUNT_ID
+./deploy.sh
+```
+
 ## Project Structure
 
 ```
@@ -107,6 +117,7 @@ valkey-ecommerce-demo/
 │   │   └── index.js          # Entry point
 │   └── package.json
 ├── documentation/            # Project documentation site
+├── infra/                    # AWS CDK app: S3 + CloudFront deployment
 └── README.md
 ```
 

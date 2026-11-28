@@ -1,0 +1,8 @@
+node_modules/
+cdk.out/
+cdk.out.*/
+cdk-outputs.json
+.deploy-logs/
+.env
+*.js
+*.d.ts
