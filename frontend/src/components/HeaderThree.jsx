@@ -116,7 +116,7 @@ const HeaderThree = () => {
         </button>
         <div className='mobile-menu__inner'>
           <Link to='/' className='mobile-menu__logo'>
-            <img src='assets/images/logo/logo.png' alt='Logo' />
+            <img src='assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' />
           </Link>
           <div className='mobile-menu__menu'>
             {/* Nav Menu Start */}
@@ -385,7 +385,7 @@ const HeaderThree = () => {
             {/* Logo Start */}
             <div className='logo'>
               <Link to='/' className='link'>
-                <img src='assets/images/logo/logo-two.png' alt='Logo' />
+                <img src='assets/images/logo/valkey-horizontal-color-light.svg' alt='Valkey' />
               </Link>
             </div>
             {/* Logo End  */}
@@ -737,7 +737,7 @@ const HeaderThree = () => {
                   </button>
                   <div className='logo px-16 d-lg-none d-block'>
                     <Link to='/' className='link'>
-                      <img src='assets/images/logo/logo.png' alt='Logo' />
+                      <img src='assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' />
                     </Link>
                   </div>
                   <ul className='scroll-sm p-0 py-8 w-300 max-h-400 overflow-y-auto'>
@@ -1398,7 +1398,7 @@ const HeaderThree = () => {
                   </button>
                   <div className='logo px-16 d-lg-none d-block'>
                     <Link to='/' className='link'>
-                      <img src='assets/images/logo/logo.png' alt='Logo' />
+                      <img src='assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' />
                     </Link>
                   </div>
                   <ul className='scroll-sm p-0 py-8 w-300 max-h-400 overflow-y-auto'>

@@ -125,14 +125,14 @@ export class StaticSiteStack extends Stack {
     });
 
     // ---------- Response headers ----------
-    // Third-party origins the app loads today: Google Fonts (main.css @import) and
-    // Phosphor icon CSS + fonts from unpkg.com (src/helper/PhosphorIconInit.js).
+    // Brand fonts are self-hosted. The only third-party origin is unpkg.com for
+    // Phosphor icon CSS + fonts (src/helper/PhosphorIconInit.js).
     // 'unsafe-inline' for styles only: React components use inline style attributes.
     const csp = [
       "default-src 'self'",
       "script-src 'self'",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
-      "font-src 'self' data: https://fonts.gstatic.com https://unpkg.com",
+      "style-src 'self' 'unsafe-inline' https://unpkg.com",
+      "font-src 'self' data: https://unpkg.com",
       "img-src 'self' data: blob:",
       "connect-src 'self'",
       "object-src 'none'",

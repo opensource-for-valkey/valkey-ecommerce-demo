@@ -10,7 +10,7 @@ const FooterTwo = () => {
                         <div className="footer-item__logo">
                             <Link to="/">
                                 {" "}
-                                <img src="assets/images/logo/logo-two-black.png" alt="" />
+                                <img src="assets/images/logo/valkey-horizontal-color-light.svg" alt="Valkey" />
                             </Link>
                         </div>
                         <p className="mb-24">

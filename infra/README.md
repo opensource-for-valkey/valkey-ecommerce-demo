@@ -37,5 +37,5 @@ The log bucket is retained; delete it by hand if you no longer need the logs.
 ## Known limits
 
 - No custom domain, so CloudFront uses its default `*.cloudfront.net` certificate, which still accepts TLS 1.0 clients. Add a domain and an ACM certificate to enforce TLS 1.2.
-- The CSP allows Google Fonts and `unpkg.com` (Phosphor icon CSS), and `'unsafe-inline'` for styles. Update `lib/static-site-stack.ts` if the frontend adds other origins.
+- The CSP allows `unpkg.com` (Phosphor icon CSS and fonts) and `'unsafe-inline'` for styles. Update `lib/static-site-stack.ts` if the frontend adds other origins.
 - Cost: AWS WAF is about $9/month (web ACL + 4 rules) plus $0.60 per million requests, on top of CloudFront, S3 and log delivery usage.
