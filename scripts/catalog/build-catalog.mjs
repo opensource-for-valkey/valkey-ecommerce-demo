@@ -1,0 +1,374 @@
+#!/usr/bin/env node
+// Build the demo product catalog from the Amazon Berkeley Objects (ABO) dataset.
+//
+// Reads the ABO listings and image metadata (downloaded by scripts/import-catalog.sh),
+// picks a deterministic sample per category, and writes:
+//   frontend/public/data/catalog/{categories,vendors,products}.json
+//   frontend/public/assets/products/abo/<image_id>.jpg   (ABO "small" images, up to 256 px)
+//
+// Names, descriptions, brands, attributes, keywords and images come from ABO
+// (Amazon.com, CC BY 4.0). Prices, ratings, inventory, vendors and IDs are synthetic.
+//
+// Usage: node scripts/catalog/build-catalog.mjs --abo-dir .cache/abo [--per-category 12]
+
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { createGunzip } from 'node:zlib';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT_DATA = path.join(ROOT, 'frontend', 'public', 'data', 'catalog');
+const OUT_IMAGES = path.join(ROOT, 'frontend', 'public', 'assets', 'products', 'abo');
+const IMAGE_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/small/';
+const IMAGE_URL_PATH = '/assets/products/abo/';
+const IMAGES_PER_PRODUCT = 2;
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
+);
+const ABO_DIR = path.resolve(args['abo-dir'] ?? path.join(ROOT, '.cache', 'abo'));
+const PER_CATEGORY = Number.parseInt(args['per-category'] ?? '12', 10);
+if (!Number.isInteger(PER_CATEGORY) || PER_CATEGORY < 1 || PER_CATEGORY > 200) {
+  throw new Error('--per-category must be an integer from 1 to 200');
+}
+
+// ---------------------------------------------------------------- taxonomy
+// Top-level category -> subcategories -> ABO product_type values, with an INR price range.
+const TAXONOMY = [
+  { slug: 'furniture', name: 'Furniture', icon: 'armchair', children: [
+    { slug: 'chairs', name: 'Chairs', types: ['CHAIR'], price: [4000, 25000] },
+    { slug: 'sofas', name: 'Sofas', types: ['SOFA'], price: [20000, 90000] },
+    { slug: 'tables', name: 'Tables', types: ['TABLE'], price: [3000, 30000] },
+    { slug: 'stools-ottomans', name: 'Stools & Ottomans', types: ['STOOL_SEATING', 'OTTOMAN'], price: [2500, 15000] },
+    { slug: 'headboards', name: 'Headboards', types: ['HEADBOARD'], price: [8000, 30000] },
+  ] },
+  { slug: 'home-decor', name: 'Home Décor', icon: 'house-line', children: [
+    { slug: 'rugs', name: 'Rugs', types: ['RUG'], price: [1500, 20000] },
+    { slug: 'wall-art', name: 'Wall Art', types: ['WALL_ART'], price: [800, 6000] },
+    { slug: 'pillows', name: 'Pillows', types: ['PILLOW'], price: [400, 2500] },
+    { slug: 'planters', name: 'Planters', types: ['PLANTER'], price: [300, 3000] },
+  ] },
+  { slug: 'lighting', name: 'Lighting', icon: 'lamp', children: [
+    { slug: 'lamps', name: 'Lamps', types: ['LAMP'], price: [1200, 8000] },
+    { slug: 'light-fixtures', name: 'Light Fixtures', types: ['LIGHT_FIXTURE'], price: [1500, 12000] },
+  ] },
+  { slug: 'kitchen-dining', name: 'Kitchen & Dining', icon: 'cooking-pot', children: [
+    { slug: 'kitchenware', name: 'Kitchenware', types: ['KITCHEN'], price: [300, 5000] },
+    { slug: 'drinkware', name: 'Drinkware', types: ['DRINKING_CUP'], price: [300, 2500] },
+  ] },
+  { slug: 'bed-bath', name: 'Bed & Bath', icon: 'bathtub', children: [
+    { slug: 'bed-bath-essentials', name: 'Bed & Bath Essentials', types: ['HOME_BED_AND_BATH'], price: [400, 4000] },
+  ] },
+  { slug: 'shoes', name: 'Shoes', icon: 'sneaker', children: [
+    { slug: 'casual-dress-shoes', name: 'Casual & Dress Shoes', types: ['SHOES'], price: [1200, 6000] },
+    { slug: 'boots', name: 'Boots', types: ['BOOT'], price: [2500, 8000] },
+    { slug: 'sandals', name: 'Sandals', types: ['SANDAL'], price: [800, 4000] },
+  ] },
+  { slug: 'jewelry', name: 'Jewelry', icon: 'diamond', children: [
+    { slug: 'rings', name: 'Rings', types: ['FINERING'], price: [1500, 25000] },
+    { slug: 'earrings', name: 'Earrings', types: ['FINEEARRING'], price: [1200, 20000] },
+    { slug: 'necklaces-bracelets', name: 'Necklaces & Bracelets', types: ['FINENECKLACEBRACELETANKLET'], price: [1500, 30000] },
+  ] },
+  { slug: 'bags-travel', name: 'Bags & Travel', icon: 'handbag', children: [
+    { slug: 'handbags', name: 'Handbags', types: ['HANDBAG'], price: [900, 6000] },
+    { slug: 'luggage', name: 'Luggage', types: ['SUITCASE'], price: [2500, 15000] },
+    { slug: 'hats', name: 'Hats', types: ['HAT'], price: [300, 1500] },
+  ] },
+  { slug: 'grocery', name: 'Grocery', icon: 'basket', children: [
+    { slug: 'pantry', name: 'Pantry', types: ['GROCERY'], price: [80, 900] },
+    { slug: 'coffee', name: 'Coffee', types: ['COFFEE'], price: [300, 1500] },
+    { slug: 'spices-herbs', name: 'Spices & Herbs', types: ['HERB'], price: [50, 400] },
+  ] },
+  { slug: 'health-beauty', name: 'Health & Beauty', icon: 'heartbeat', children: [
+    { slug: 'personal-care', name: 'Personal Care', types: ['HEALTH_PERSONAL_CARE', 'SKIN_CLEANING_AGENT'], price: [150, 1500] },
+    { slug: 'beauty', name: 'Beauty', types: ['BEAUTY'], price: [150, 2000] },
+    { slug: 'vitamins', name: 'Vitamins', types: ['VITAMIN'], price: [400, 2500] },
+  ] },
+  { slug: 'office', name: 'Office', icon: 'briefcase', children: [
+    { slug: 'office-supplies', name: 'Office Supplies', types: ['OFFICE_PRODUCTS'], price: [100, 3000] },
+  ] },
+  { slug: 'pets', name: 'Pets', icon: 'paw-print', children: [
+    { slug: 'pet-supplies', name: 'Pet Supplies', types: ['PET_SUPPLIES'], price: [200, 5000] },
+  ] },
+  { slug: 'sports-outdoors', name: 'Sports & Outdoors', icon: 'barbell', children: [
+    { slug: 'fitness', name: 'Fitness', types: ['SPORTING_GOODS'], price: [300, 8000] },
+    { slug: 'patio-garden', name: 'Patio & Garden', types: ['OUTDOOR_LIVING'], price: [1000, 40000] },
+  ] },
+  { slug: 'mobile-accessories', name: 'Mobile Accessories', icon: 'device-mobile', children: [
+    { slug: 'phone-cases', name: 'Phone Cases', types: ['CELLULAR_PHONE_CASE'], price: [199, 799] },
+  ] },
+];
+
+// Fictional Hyderabad vendors (synthetic).
+const VENDORS = [
+  { name: 'Charminar Home Store', city: 'Hyderabad', street: 'Pathergatti Road', postalCode: '500002', lat: 17.3616, lng: 78.4747 },
+  { name: 'HITEC Living', city: 'Hyderabad', street: 'Plot 15, HITEC City', postalCode: '500081', lat: 17.4435, lng: 78.3772 },
+  { name: 'Banjara Style House', city: 'Hyderabad', street: 'Road No. 12, Banjara Hills', postalCode: '500034', lat: 17.4156, lng: 78.4347 },
+  { name: 'Secunderabad Supply Co.', city: 'Secunderabad', street: 'SD Road', postalCode: '500003', lat: 17.4399, lng: 78.4983 },
+  { name: 'Gachibowli Goods', city: 'Hyderabad', street: 'Old Mumbai Highway', postalCode: '500032', lat: 17.4401, lng: 78.3489 },
+  { name: 'Kukatpally Bazaar', city: 'Hyderabad', street: 'JNTU Road', postalCode: '500072', lat: 17.4948, lng: 78.3996 },
+];
+const WAREHOUSES = ['HYD-WH-01', 'HYD-WH-02', 'HYD-WH-03'];
+
+// ---------------------------------------------------------------- deterministic helpers
+const hashBytes = (s) => createHash('sha256').update(s).digest();
+// Deterministic float in [0, 1) from a string and a salt.
+const rand = (s, salt) => hashBytes(`${salt}:${s}`).readUInt32BE(0) / 2 ** 32;
+const between = (s, salt, lo, hi) => lo + rand(s, salt) * (hi - lo);
+
+// UUIDv7 (RFC 9562) with a chosen timestamp and hash-derived random bits, so IDs are stable across runs.
+function uuidv7(ms, seed) {
+  const b = Buffer.from(hashBytes(seed).subarray(0, 16));
+  b.writeUIntBE(ms, 0, 6);
+  b[6] = (b[6] & 0x0f) | 0x70;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = b.toString('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+const slugify = (s) =>
+  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+
+const EN = (x) => (x.language_tag ?? '').startsWith('en_');
+const firstEn = (field) => (field ?? []).find(EN)?.value?.toString().trim();
+const allEn = (field) => (field ?? []).filter(EN).map((x) => x.value.toString().trim()).filter(Boolean);
+
+const BRAND_PREFIX = /^(\[[^\]]*\]\s*|\(renewed\)\s*|amazon brand\s*[-–:]\s*)+/i;
+const cleanName = (s) => s.replace(BRAND_PREFIX, '').replace(/\s+/g, ' ').trim();
+const cleanBrand = (s) => (s ? s.replace(BRAND_PREFIX, '').trim() : undefined);
+const MAX_MAIN_IMAGE_USES = 5;
+// Skip fabric swatches, samples and bare model codes such as "PB72-1KLNLGN".
+const looksLikeProductName = (name) =>
+  name.length >= 12 && !/\b(swatch|sample)\b/i.test(name) && name.split(/\s+/).filter((w) => /[a-z]{2}/i.test(w)).length >= 3;
+const JUNK_KEYWORDS = new Set(['placeholder', 'n/a', 'na', 'none', 'null', 'test']);
+const roundPrice = (inr) => Math.max(49, Math.round(inr / 100) * 100 - 1); // e.g. 4399
+
+// ---------------------------------------------------------------- read ABO
+async function* readJsonLinesGz(file) {
+  const rl = readline.createInterface({ input: createReadStream(file).pipe(createGunzip()), crlfDelay: Infinity });
+  for await (const line of rl) if (line.trim()) yield JSON.parse(line);
+}
+
+async function loadImages() {
+  const file = path.join(ABO_DIR, 'images.csv.gz');
+  if (!existsSync(file)) throw new Error(`Missing ${file}; run scripts/import-catalog.sh`);
+  const images = new Map();
+  const rl = readline.createInterface({ input: createReadStream(file).pipe(createGunzip()), crlfDelay: Infinity });
+  for await (const line of rl) {
+    const [id, height, width, p] = line.trim().split(',');
+    if (id === 'image_id' || !p) continue;
+    images.set(id, { path: p, width: Number(width), height: Number(height) });
+  }
+  return images;
+}
+
+async function loadCandidates(images, typeToChild) {
+  const dir = path.join(ABO_DIR, 'listings', 'metadata');
+  if (!existsSync(dir)) throw new Error(`Missing ${dir}; run scripts/import-catalog.sh`);
+  const byChild = new Map();
+  // An image used as the main image of many listings is a placeholder ("Image coming soon") or a shared swatch.
+  const mainImageUses = new Map();
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json.gz')).sort()) {
+    for await (const d of readJsonLinesGz(path.join(dir, f))) {
+      if (d.main_image_id) mainImageUses.set(d.main_image_id, (mainImageUses.get(d.main_image_id) ?? 0) + 1);
+      const type = d.product_type?.[0]?.value;
+      const child = typeToChild.get(type);
+      const rawName = firstEn(d.item_name);
+      if (!child || !rawName || !images.has(d.main_image_id)) continue;
+      const name = cleanName(rawName);
+      if (!looksLikeProductName(name)) continue;
+      if (!byChild.has(child.slug)) byChild.set(child.slug, []);
+      byChild.get(child.slug).push({ d, type, name });
+    }
+  }
+  for (const [slug, list] of byChild) {
+    byChild.set(slug, list.filter((c) => mainImageUses.get(c.d.main_image_id) <= MAX_MAIN_IMAGE_USES));
+  }
+  return byChild;
+}
+
+// ---------------------------------------------------------------- build
+function pick(candidates, n) {
+  // Stable order by hash of item_id; skip near-duplicate names (ABO has many colour/size variants).
+  const seen = new Set();
+  const out = [];
+  for (const c of [...candidates].sort((a, b) => rand(a.d.item_id, 'order') - rand(b.d.item_id, 'order'))) {
+    const key = c.name.toLowerCase().replace(/[^a-z]/g, '').slice(0, 28);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(c);
+    if (out.length === n) break;
+  }
+  return out;
+}
+
+function buildCategories() {
+  const base = Date.UTC(2024, 0, 1);
+  const categories = [];
+  const childBySlug = new Map();
+  TAXONOMY.forEach((top, i) => {
+    const topId = `category:${uuidv7(base + i * 60000, `category:${top.slug}`)}`;
+    const children = top.children.map((c, j) => {
+      const id = `category:${uuidv7(base + i * 60000 + (j + 1) * 1000, `category:${top.slug}/${c.slug}`)}`;
+      const child = { id, name: c.name, slug: c.slug, icon: top.icon, parentId: topId, path: `/${top.slug}/${c.slug}`, children: [] };
+      childBySlug.set(c.slug, { ...c, category: child, top });
+      return child;
+    });
+    categories.push({ id: topId, name: top.name, slug: top.slug, icon: top.icon, parentId: null, path: `/${top.slug}`, children: children.map((c) => c.id) }, ...children);
+  });
+  return { categories, childBySlug };
+}
+
+function buildVendors() {
+  const base = Date.UTC(2024, 5, 15);
+  return VENDORS.map((v, i) => ({
+    id: `vendor:${uuidv7(base + i * 86400000, `vendor:${v.name}`)}`,
+    name: v.name,
+    slug: slugify(v.name),
+    email: `support@${slugify(v.name)}.example.com`,
+    phone: `+91-40${String(10000000 + Math.floor(rand(v.name, 'phone') * 89999999)).slice(0, 8)}`,
+    logo: null,
+    rating: Number(between(v.name, 'rating', 4.1, 4.9).toFixed(1)),
+    totalProducts: 0,
+    totalSales: Math.floor(between(v.name, 'sales', 2000, 20000)),
+    address: { street: v.street, city: v.city, state: 'Telangana', postalCode: v.postalCode, country: 'IN', lat: v.lat, lng: v.lng },
+    verified: true,
+    joinedAt: new Date(base + i * 86400000).toISOString(),
+  }));
+}
+
+function buildProduct({ d, type, name }, child, vendors, images, slugs) {
+  const itemId = d.item_id;
+  const createdMs = Math.floor(between(itemId, 'created', Date.UTC(2025, 0, 1), Date.UTC(2026, 10, 1)));
+  const id = `product:${uuidv7(createdMs, `product:${itemId}`)}`;
+
+  let slug = slugify(name) || itemId.toLowerCase();
+  if (slugs.has(slug)) slug = `${slug}-${itemId.toLowerCase()}`;
+  slugs.add(slug);
+
+  const bullets = allEn(d.bullet_point);
+  const description = bullets.length ? bullets.join(' ') : name;
+  const shortDescription = (bullets[0] ?? name).slice(0, 140);
+
+  const [lo, hi] = child.price;
+  const amount = roundPrice(between(itemId, 'price', lo, hi));
+  const discounted = rand(itemId, 'sale') < 0.4;
+  const compareAt = discounted ? roundPrice(amount * between(itemId, 'compare', 1.1, 1.45)) : null;
+  // Cheap items can round back to the same price; only keep a real discount.
+  const price = { amount, currency: 'INR', compareAt: compareAt && compareAt > amount ? compareAt : null };
+
+  const imageIds = [d.main_image_id, ...(d.other_image_id ?? [])].filter((x) => images.has(x)).slice(0, IMAGES_PER_PRODUCT);
+  const productImages = imageIds.map((imageId, i) => ({
+    url: `${IMAGE_URL_PATH}${imageId}${path.extname(images.get(imageId).path)}`,
+    alt: i === 0 ? name : `${name}, view ${i + 1}`,
+    isPrimary: i === 0,
+  }));
+
+  const attributes = {};
+  const put = (k, v) => { if (v) attributes[k] = v.slice(0, 80); };
+  put('color', firstEn(d.color));
+  put('material', firstEn(d.material));
+  put('style', firstEn(d.style));
+  put('pattern', firstEn(d.pattern));
+  put('finish', firstEn(d.finish_type));
+  put('model', firstEn(d.model_name));
+
+  const tags = [...new Set([
+    child.slug,
+    ...allEn(d.item_keywords).flatMap((k) => k.toLowerCase().split(/[,;|]/)).map((k) => k.trim()),
+  ].filter((k) => k && k.length >= 2 && k.length <= 30 && !JUNK_KEYWORDS.has(k) && !/^[\d\s.-]+$/.test(k)))].slice(0, 8);
+
+  const count = 3 + Math.floor(5000 * rand(itemId, 'reviews') ** 3); // skewed: most products have few reviews
+  const ratings = { average: Number(between(itemId, 'rating', 3.4, 4.9).toFixed(1)), count };
+  const vendor = vendors[Math.floor(rand(itemId, 'vendor') * vendors.length)];
+  vendor.totalProducts += 1;
+  const quantity = rand(itemId, 'oos') < 0.06 ? 0 : Math.floor(between(itemId, 'qty', 5, 300));
+
+  return {
+    id,
+    sku: `ABO-${itemId}`,
+    name,
+    slug,
+    description,
+    shortDescription,
+    categoryId: child.category.id,
+    vendorId: vendor.id,
+    brand: cleanBrand(firstEn(d.brand)) ?? 'Unbranded',
+    price,
+    images: productImages,
+    attributes,
+    tags,
+    searchTags: tags.join(','),
+    inventory: { quantity, reserved: 0, warehouse: WAREHOUSES[Math.floor(rand(itemId, 'wh') * WAREHOUSES.length)] },
+    ratings,
+    popularity: Number(Math.min(1, Math.log10(count + 1) / 3.7).toFixed(2)),
+    status: 'active',
+    createdAt: new Date(createdMs).toISOString(),
+    createdAtTs: Math.floor(createdMs / 1000),
+    updatedAt: new Date(createdMs).toISOString(),
+    source: { dataset: 'Amazon Berkeley Objects', itemId, productType: type, credit: 'Amazon.com', license: 'CC BY 4.0' },
+  };
+}
+
+async function downloadImages(jobs) {
+  mkdirSync(OUT_IMAGES, { recursive: true });
+  let done = 0;
+  let fetched = 0;
+  const queue = [...jobs];
+  async function worker() {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      const target = path.join(OUT_IMAGES, job.file);
+      if (!existsSync(target)) {
+        const res = await fetch(IMAGE_BASE_URL + job.path);
+        if (!res.ok) throw new Error(`Image ${job.id}: HTTP ${res.status}`);
+        await writeFile(target, Buffer.from(await res.arrayBuffer()));
+        fetched += 1;
+      }
+      done += 1;
+      if (done % 100 === 0) console.error(`images: ${done}/${jobs.length}`);
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker));
+  return fetched;
+}
+
+async function main() {
+  const images = await loadImages();
+  const { categories, childBySlug } = buildCategories();
+  const typeToChild = new Map();
+  for (const c of childBySlug.values()) for (const t of c.types) typeToChild.set(t, c);
+
+  const byChild = await loadCandidates(images, typeToChild);
+  const vendors = buildVendors();
+  const products = [];
+  const slugs = new Set();
+  for (const [slug, child] of childBySlug) {
+    for (const c of pick(byChild.get(slug) ?? [], PER_CATEGORY)) products.push(buildProduct(c, child, vendors, images, slugs));
+  }
+  products.sort((a, b) => a.createdAtTs - b.createdAtTs);
+
+  // Image files: only those not yet on disk are downloaded.
+  const jobs = [];
+  const seen = new Set();
+  for (const p of products) {
+    for (const img of p.images) {
+      const file = path.basename(img.url);
+      const imageId = path.parse(file).name;
+      if (!seen.has(imageId)) { seen.add(imageId); jobs.push({ id: imageId, file, path: images.get(imageId).path }); }
+    }
+  }
+  const fetched = await downloadImages(jobs);
+
+  mkdirSync(OUT_DATA, { recursive: true });
+  const write = (name, data) => writeFileSync(path.join(OUT_DATA, name), `${JSON.stringify(data, null, 2)}\n`);
+  write('categories.json', categories);
+  write('vendors.json', vendors);
+  write('products.json', products);
+
+  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, products: products.length, images: jobs.length, imagesDownloaded: fetched }));
+}
+
+main().catch((err) => { console.error(err.message); process.exit(1); });

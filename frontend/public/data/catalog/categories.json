@@ -1,0 +1,482 @@
+[
+  {
+    "id": "category:018cc251-f400-794c-aa0c-5c9f6fe6990c",
+    "name": "Furniture",
+    "slug": "furniture",
+    "icon": "armchair",
+    "parentId": null,
+    "path": "/furniture",
+    "children": [
+      "category:018cc251-f7e8-7ba6-a0d7-52bfd754e568",
+      "category:018cc251-fbd0-758a-8f9d-8c4dbc240bd3",
+      "category:018cc251-ffb8-7ac2-89ea-9d1fb2c955bf",
+      "category:018cc252-03a0-7e37-b762-9da814a9d396",
+      "category:018cc252-0788-7193-8876-f78dc0b58103"
+    ]
+  },
+  {
+    "id": "category:018cc251-f7e8-7ba6-a0d7-52bfd754e568",
+    "name": "Chairs",
+    "slug": "chairs",
+    "icon": "armchair",
+    "parentId": "category:018cc251-f400-794c-aa0c-5c9f6fe6990c",
+    "path": "/furniture/chairs",
+    "children": []
+  },
+  {
+    "id": "category:018cc251-fbd0-758a-8f9d-8c4dbc240bd3",
+    "name": "Sofas",
+    "slug": "sofas",
+    "icon": "armchair",
+    "parentId": "category:018cc251-f400-794c-aa0c-5c9f6fe6990c",
+    "path": "/furniture/sofas",
+    "children": []
+  },
+  {
+    "id": "category:018cc251-ffb8-7ac2-89ea-9d1fb2c955bf",
+    "name": "Tables",
+    "slug": "tables",
+    "icon": "armchair",
+    "parentId": "category:018cc251-f400-794c-aa0c-5c9f6fe6990c",
+    "path": "/furniture/tables",
+    "children": []
+  },
+  {
+    "id": "category:018cc252-03a0-7e37-b762-9da814a9d396",
+    "name": "Stools & Ottomans",
+    "slug": "stools-ottomans",
+    "icon": "armchair",
+    "parentId": "category:018cc251-f400-794c-aa0c-5c9f6fe6990c",
+    "path": "/furniture/stools-ottomans",
+    "children": []
+  },
+  {
+    "id": "category:018cc252-0788-7193-8876-f78dc0b58103",
+    "name": "Headboards",
+    "slug": "headboards",
+    "icon": "armchair",
+    "parentId": "category:018cc251-f400-794c-aa0c-5c9f6fe6990c",
+    "path": "/furniture/headboards",
+    "children": []
+  },
+  {
+    "id": "category:018cc252-de60-7503-af55-69caa3fdc3b1",
+    "name": "Home Décor",
+    "slug": "home-decor",
+    "icon": "house-line",
+    "parentId": null,
+    "path": "/home-decor",
+    "children": [
+      "category:018cc252-e248-7173-892f-8b79f600f450",
+      "category:018cc252-e630-7dc5-8a13-a0bf01cc3f99",
+      "category:018cc252-ea18-79c5-92d6-2b52e0db34be",
+      "category:018cc252-ee00-7560-a326-a65da5104914"
+    ]
+  },
+  {
+    "id": "category:018cc252-e248-7173-892f-8b79f600f450",
+    "name": "Rugs",
+    "slug": "rugs",
+    "icon": "house-line",
+    "parentId": "category:018cc252-de60-7503-af55-69caa3fdc3b1",
+    "path": "/home-decor/rugs",
+    "children": []
+  },
+  {
+    "id": "category:018cc252-e630-7dc5-8a13-a0bf01cc3f99",
+    "name": "Wall Art",
+    "slug": "wall-art",
+    "icon": "house-line",
+    "parentId": "category:018cc252-de60-7503-af55-69caa3fdc3b1",
+    "path": "/home-decor/wall-art",
+    "children": []
+  },
+  {
+    "id": "category:018cc252-ea18-79c5-92d6-2b52e0db34be",
+    "name": "Pillows",
+    "slug": "pillows",
+    "icon": "house-line",
+    "parentId": "category:018cc252-de60-7503-af55-69caa3fdc3b1",
+    "path": "/home-decor/pillows",
+    "children": []
+  },
+  {
+    "id": "category:018cc252-ee00-7560-a326-a65da5104914",
+    "name": "Planters",
+    "slug": "planters",
+    "icon": "house-line",
+    "parentId": "category:018cc252-de60-7503-af55-69caa3fdc3b1",
+    "path": "/home-decor/planters",
+    "children": []
+  },
+  {
+    "id": "category:018cc253-c8c0-7c7b-8faa-0b0dd1e3e974",
+    "name": "Lighting",
+    "slug": "lighting",
+    "icon": "lamp",
+    "parentId": null,
+    "path": "/lighting",
+    "children": [
+      "category:018cc253-cca8-74b5-892e-fe7f2e4c3ead",
+      "category:018cc253-d090-708b-baa9-69e081db30e8"
+    ]
+  },
+  {
+    "id": "category:018cc253-cca8-74b5-892e-fe7f2e4c3ead",
+    "name": "Lamps",
+    "slug": "lamps",
+    "icon": "lamp",
+    "parentId": "category:018cc253-c8c0-7c7b-8faa-0b0dd1e3e974",
+    "path": "/lighting/lamps",
+    "children": []
+  },
+  {
+    "id": "category:018cc253-d090-708b-baa9-69e081db30e8",
+    "name": "Light Fixtures",
+    "slug": "light-fixtures",
+    "icon": "lamp",
+    "parentId": "category:018cc253-c8c0-7c7b-8faa-0b0dd1e3e974",
+    "path": "/lighting/light-fixtures",
+    "children": []
+  },
+  {
+    "id": "category:018cc254-b320-7013-80a8-14a0813d9c0c",
+    "name": "Kitchen & Dining",
+    "slug": "kitchen-dining",
+    "icon": "cooking-pot",
+    "parentId": null,
+    "path": "/kitchen-dining",
+    "children": [
+      "category:018cc254-b708-7a4a-a75e-23db5602c4a2",
+      "category:018cc254-baf0-7879-abe5-54bd9f15fd6a"
+    ]
+  },
+  {
+    "id": "category:018cc254-b708-7a4a-a75e-23db5602c4a2",
+    "name": "Kitchenware",
+    "slug": "kitchenware",
+    "icon": "cooking-pot",
+    "parentId": "category:018cc254-b320-7013-80a8-14a0813d9c0c",
+    "path": "/kitchen-dining/kitchenware",
+    "children": []
+  },
+  {
+    "id": "category:018cc254-baf0-7879-abe5-54bd9f15fd6a",
+    "name": "Drinkware",
+    "slug": "drinkware",
+    "icon": "cooking-pot",
+    "parentId": "category:018cc254-b320-7013-80a8-14a0813d9c0c",
+    "path": "/kitchen-dining/drinkware",
+    "children": []
+  },
+  {
+    "id": "category:018cc255-9d80-7e47-bce5-9b50a459e4e1",
+    "name": "Bed & Bath",
+    "slug": "bed-bath",
+    "icon": "bathtub",
+    "parentId": null,
+    "path": "/bed-bath",
+    "children": [
+      "category:018cc255-a168-7998-9b43-d10e20b70489"
+    ]
+  },
+  {
+    "id": "category:018cc255-a168-7998-9b43-d10e20b70489",
+    "name": "Bed & Bath Essentials",
+    "slug": "bed-bath-essentials",
+    "icon": "bathtub",
+    "parentId": "category:018cc255-9d80-7e47-bce5-9b50a459e4e1",
+    "path": "/bed-bath/bed-bath-essentials",
+    "children": []
+  },
+  {
+    "id": "category:018cc256-87e0-7928-a6c1-41240cebc1e4",
+    "name": "Shoes",
+    "slug": "shoes",
+    "icon": "sneaker",
+    "parentId": null,
+    "path": "/shoes",
+    "children": [
+      "category:018cc256-8bc8-7661-a90f-f538ee89eb72",
+      "category:018cc256-8fb0-7db3-8db3-98c2333a4729",
+      "category:018cc256-9398-769c-a21c-31270c04d539"
+    ]
+  },
+  {
+    "id": "category:018cc256-8bc8-7661-a90f-f538ee89eb72",
+    "name": "Casual & Dress Shoes",
+    "slug": "casual-dress-shoes",
+    "icon": "sneaker",
+    "parentId": "category:018cc256-87e0-7928-a6c1-41240cebc1e4",
+    "path": "/shoes/casual-dress-shoes",
+    "children": []
+  },
+  {
+    "id": "category:018cc256-8fb0-7db3-8db3-98c2333a4729",
+    "name": "Boots",
+    "slug": "boots",
+    "icon": "sneaker",
+    "parentId": "category:018cc256-87e0-7928-a6c1-41240cebc1e4",
+    "path": "/shoes/boots",
+    "children": []
+  },
+  {
+    "id": "category:018cc256-9398-769c-a21c-31270c04d539",
+    "name": "Sandals",
+    "slug": "sandals",
+    "icon": "sneaker",
+    "parentId": "category:018cc256-87e0-7928-a6c1-41240cebc1e4",
+    "path": "/shoes/sandals",
+    "children": []
+  },
+  {
+    "id": "category:018cc257-7240-7b43-b561-b5e590dca9c4",
+    "name": "Jewelry",
+    "slug": "jewelry",
+    "icon": "diamond",
+    "parentId": null,
+    "path": "/jewelry",
+    "children": [
+      "category:018cc257-7628-7993-b87a-a92adac145f1",
+      "category:018cc257-7a10-7ad5-ab56-7b727b795555",
+      "category:018cc257-7df8-7d40-b2ed-04bba506a0f1"
+    ]
+  },
+  {
+    "id": "category:018cc257-7628-7993-b87a-a92adac145f1",
+    "name": "Rings",
+    "slug": "rings",
+    "icon": "diamond",
+    "parentId": "category:018cc257-7240-7b43-b561-b5e590dca9c4",
+    "path": "/jewelry/rings",
+    "children": []
+  },
+  {
+    "id": "category:018cc257-7a10-7ad5-ab56-7b727b795555",
+    "name": "Earrings",
+    "slug": "earrings",
+    "icon": "diamond",
+    "parentId": "category:018cc257-7240-7b43-b561-b5e590dca9c4",
+    "path": "/jewelry/earrings",
+    "children": []
+  },
+  {
+    "id": "category:018cc257-7df8-7d40-b2ed-04bba506a0f1",
+    "name": "Necklaces & Bracelets",
+    "slug": "necklaces-bracelets",
+    "icon": "diamond",
+    "parentId": "category:018cc257-7240-7b43-b561-b5e590dca9c4",
+    "path": "/jewelry/necklaces-bracelets",
+    "children": []
+  },
+  {
+    "id": "category:018cc258-5ca0-75ed-bf34-733675217da0",
+    "name": "Bags & Travel",
+    "slug": "bags-travel",
+    "icon": "handbag",
+    "parentId": null,
+    "path": "/bags-travel",
+    "children": [
+      "category:018cc258-6088-7fa8-8d1c-87b7f952a720",
+      "category:018cc258-6470-72c0-a246-62efe5cdc53b",
+      "category:018cc258-6858-7e87-88d7-96a722e3c9ec"
+    ]
+  },
+  {
+    "id": "category:018cc258-6088-7fa8-8d1c-87b7f952a720",
+    "name": "Handbags",
+    "slug": "handbags",
+    "icon": "handbag",
+    "parentId": "category:018cc258-5ca0-75ed-bf34-733675217da0",
+    "path": "/bags-travel/handbags",
+    "children": []
+  },
+  {
+    "id": "category:018cc258-6470-72c0-a246-62efe5cdc53b",
+    "name": "Luggage",
+    "slug": "luggage",
+    "icon": "handbag",
+    "parentId": "category:018cc258-5ca0-75ed-bf34-733675217da0",
+    "path": "/bags-travel/luggage",
+    "children": []
+  },
+  {
+    "id": "category:018cc258-6858-7e87-88d7-96a722e3c9ec",
+    "name": "Hats",
+    "slug": "hats",
+    "icon": "handbag",
+    "parentId": "category:018cc258-5ca0-75ed-bf34-733675217da0",
+    "path": "/bags-travel/hats",
+    "children": []
+  },
+  {
+    "id": "category:018cc259-4700-7a9a-b00b-1857c4d93d8d",
+    "name": "Grocery",
+    "slug": "grocery",
+    "icon": "basket",
+    "parentId": null,
+    "path": "/grocery",
+    "children": [
+      "category:018cc259-4ae8-7b28-b452-2e5daf16ed0f",
+      "category:018cc259-4ed0-754e-b325-b131f1f10c57",
+      "category:018cc259-52b8-7362-b534-a58a7e979894"
+    ]
+  },
+  {
+    "id": "category:018cc259-4ae8-7b28-b452-2e5daf16ed0f",
+    "name": "Pantry",
+    "slug": "pantry",
+    "icon": "basket",
+    "parentId": "category:018cc259-4700-7a9a-b00b-1857c4d93d8d",
+    "path": "/grocery/pantry",
+    "children": []
+  },
+  {
+    "id": "category:018cc259-4ed0-754e-b325-b131f1f10c57",
+    "name": "Coffee",
+    "slug": "coffee",
+    "icon": "basket",
+    "parentId": "category:018cc259-4700-7a9a-b00b-1857c4d93d8d",
+    "path": "/grocery/coffee",
+    "children": []
+  },
+  {
+    "id": "category:018cc259-52b8-7362-b534-a58a7e979894",
+    "name": "Spices & Herbs",
+    "slug": "spices-herbs",
+    "icon": "basket",
+    "parentId": "category:018cc259-4700-7a9a-b00b-1857c4d93d8d",
+    "path": "/grocery/spices-herbs",
+    "children": []
+  },
+  {
+    "id": "category:018cc25a-3160-7eeb-adc7-7be662401731",
+    "name": "Health & Beauty",
+    "slug": "health-beauty",
+    "icon": "heartbeat",
+    "parentId": null,
+    "path": "/health-beauty",
+    "children": [
+      "category:018cc25a-3548-7332-b9b6-a7c3fa9b1543",
+      "category:018cc25a-3930-73fe-8d70-2eef46fd336c",
+      "category:018cc25a-3d18-753c-ac62-8e28b22bc08f"
+    ]
+  },
+  {
+    "id": "category:018cc25a-3548-7332-b9b6-a7c3fa9b1543",
+    "name": "Personal Care",
+    "slug": "personal-care",
+    "icon": "heartbeat",
+    "parentId": "category:018cc25a-3160-7eeb-adc7-7be662401731",
+    "path": "/health-beauty/personal-care",
+    "children": []
+  },
+  {
+    "id": "category:018cc25a-3930-73fe-8d70-2eef46fd336c",
+    "name": "Beauty",
+    "slug": "beauty",
+    "icon": "heartbeat",
+    "parentId": "category:018cc25a-3160-7eeb-adc7-7be662401731",
+    "path": "/health-beauty/beauty",
+    "children": []
+  },
+  {
+    "id": "category:018cc25a-3d18-753c-ac62-8e28b22bc08f",
+    "name": "Vitamins",
+    "slug": "vitamins",
+    "icon": "heartbeat",
+    "parentId": "category:018cc25a-3160-7eeb-adc7-7be662401731",
+    "path": "/health-beauty/vitamins",
+    "children": []
+  },
+  {
+    "id": "category:018cc25b-1bc0-7f4a-b40d-d1f1374fe7e6",
+    "name": "Office",
+    "slug": "office",
+    "icon": "briefcase",
+    "parentId": null,
+    "path": "/office",
+    "children": [
+      "category:018cc25b-1fa8-7554-9dd9-2ed6ed54a3c1"
+    ]
+  },
+  {
+    "id": "category:018cc25b-1fa8-7554-9dd9-2ed6ed54a3c1",
+    "name": "Office Supplies",
+    "slug": "office-supplies",
+    "icon": "briefcase",
+    "parentId": "category:018cc25b-1bc0-7f4a-b40d-d1f1374fe7e6",
+    "path": "/office/office-supplies",
+    "children": []
+  },
+  {
+    "id": "category:018cc25c-0620-7cd6-8490-91375451ad7b",
+    "name": "Pets",
+    "slug": "pets",
+    "icon": "paw-print",
+    "parentId": null,
+    "path": "/pets",
+    "children": [
+      "category:018cc25c-0a08-779e-83fe-8c1c6e2222cd"
+    ]
+  },
+  {
+    "id": "category:018cc25c-0a08-779e-83fe-8c1c6e2222cd",
+    "name": "Pet Supplies",
+    "slug": "pet-supplies",
+    "icon": "paw-print",
+    "parentId": "category:018cc25c-0620-7cd6-8490-91375451ad7b",
+    "path": "/pets/pet-supplies",
+    "children": []
+  },
+  {
+    "id": "category:018cc25c-f080-706f-8cd1-4e9ba1ebc9b6",
+    "name": "Sports & Outdoors",
+    "slug": "sports-outdoors",
+    "icon": "barbell",
+    "parentId": null,
+    "path": "/sports-outdoors",
+    "children": [
+      "category:018cc25c-f468-7074-ab32-f3d3a5b5f7e1",
+      "category:018cc25c-f850-7233-85e4-210019962da8"
+    ]
+  },
+  {
+    "id": "category:018cc25c-f468-7074-ab32-f3d3a5b5f7e1",
+    "name": "Fitness",
+    "slug": "fitness",
+    "icon": "barbell",
+    "parentId": "category:018cc25c-f080-706f-8cd1-4e9ba1ebc9b6",
+    "path": "/sports-outdoors/fitness",
+    "children": []
+  },
+  {
+    "id": "category:018cc25c-f850-7233-85e4-210019962da8",
+    "name": "Patio & Garden",
+    "slug": "patio-garden",
+    "icon": "barbell",
+    "parentId": "category:018cc25c-f080-706f-8cd1-4e9ba1ebc9b6",
+    "path": "/sports-outdoors/patio-garden",
+    "children": []
+  },
+  {
+    "id": "category:018cc25d-dae0-7308-9e35-911876353570",
+    "name": "Mobile Accessories",
+    "slug": "mobile-accessories",
+    "icon": "device-mobile",
+    "parentId": null,
+    "path": "/mobile-accessories",
+    "children": [
+      "category:018cc25d-dec8-746e-a106-0d5acc60fb73"
+    ]
+  },
+  {
+    "id": "category:018cc25d-dec8-746e-a106-0d5acc60fb73",
+    "name": "Phone Cases",
+    "slug": "phone-cases",
+    "icon": "device-mobile",
+    "parentId": "category:018cc25d-dae0-7308-9e35-911876353570",
+    "path": "/mobile-accessories/phone-cases",
+    "children": []
+  }
+]

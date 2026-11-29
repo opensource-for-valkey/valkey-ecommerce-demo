@@ -56,6 +56,33 @@ npm start
 
 The app will be available at [http://localhost:3000](http://localhost:3000).
 
+## Product Catalog
+
+The shop uses 408 real products from the [Amazon Berkeley Objects](https://registry.opendata.aws/amazon-berkeley-objects/) dataset (Amazon.com, CC BY 4.0), in 14 categories and 34 subcategories. Prices, ratings, stock and sellers are synthetic. See [ATTRIBUTION.md](frontend/public/data/catalog/ATTRIBUTION.md).
+
+The generated files are committed, so the site works right after cloning:
+
+| Path | Contents |
+|------|----------|
+| `frontend/public/data/catalog/products.json` | Products in the contract from [HACKATHON.md](HACKATHON.md) |
+| `frontend/public/data/catalog/categories.json` | Two-level category tree |
+| `frontend/public/data/catalog/vendors.json` | Six fictional Hyderabad sellers |
+| `frontend/public/assets/products/abo/` | Product images (256 px) |
+
+Load the catalog into Valkey (product JSON documents, category Path Hash, stock counters, listing indexes and the `idx:products` search index):
+
+```bash
+scripts/seed-valkey.sh            # uses the "valkey" Docker container from step 2
+```
+
+Rebuild it, for example with more products per subcategory (downloads about 90 MB into `.cache/abo` the first time):
+
+```bash
+scripts/import-catalog.sh -n 24
+```
+
+Both scripts need `gum` and Node.js.
+
 ## Running Tests
 
 The frontend uses Jest and React Testing Library (included with Create React App).
@@ -117,6 +144,7 @@ valkey-ecommerce-demo/
 │   │   └── index.js          # Entry point
 │   └── package.json
 ├── documentation/            # Project documentation site
+├── scripts/                  # Catalog import and Valkey seed scripts
 ├── infra/                    # AWS CDK app: S3 + CloudFront deployment
 └── README.md
 ```

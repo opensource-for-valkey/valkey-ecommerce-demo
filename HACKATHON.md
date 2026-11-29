@@ -136,6 +136,8 @@ const { domain, uuid } = parseId('user:0192d4e0-7b3a-7f5c-9e1a-4b8c2d6f0a1e');
 
 The following JSON structures define the shared data contracts all teams should follow. This ensures frontend and backend teams can work in parallel with consistent schemas.
 
+A ready-made catalog of 408 products that follows these contracts is in `frontend/public/data/catalog/` (from the Amazon Berkeley Objects dataset, CC BY 4.0). Load it into Valkey with `scripts/seed-valkey.sh`; see the README. Its products have no `embedding` yet: generate one per product for Challenge 7.
+
 All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUIDv7 means you can sort entities by ID to get chronological order — no need for a separate timestamp index in most cases. The domain prefix makes every ID self-describing.
 
 ### Users
