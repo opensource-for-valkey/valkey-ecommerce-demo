@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { getCountdown } from "../helper/Countdown";
 import { Link } from "react-router-dom";
+import { useCatalogProducts } from '../helper/catalog'
 
 const DealsSection = () => {
+    const P = useCatalogProducts('DealsSection', 3);
   const [timeLeft, setTimeLeft] = useState(getCountdown());
 
   useEffect(() => {
@@ -30,12 +32,12 @@ const DealsSection = () => {
                     <div className='products-group__card product-card w-100 p-16 border border-gray-100 hover-border-main-600 max-w-340 rounded-16 transition-2 bg-white position-absolute bottom-100 start-50 min-width-max-content rotate-10 transition-2'>
                       <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                         <Link
-                          to='/product-details-two'
+                          to={P[0].url}
                           className='w-100 h-100 flex-center'
                         >
                           <img
-                            src='assets/images/thumbs/trending-three-img3.png'
-                            alt=''
+                            src={P[0].img}
+                            alt={P[0].name}
                             className='w-auto max-w-unset'
                           />
                         </Link>
@@ -49,28 +51,23 @@ const DealsSection = () => {
                       <div className='product-card__content mt-16 w-100'>
                         <h6 className='title text-2xl fw-semibold my-8'>
                           <Link
-                            to='/product-details-two'
+                            to={P[0].url}
                             className='link text-line-2'
                             tabIndex={0}
-                          >
-                            Women's fashion Bag
-                          </Link>
+                          >{P[0].name}</Link>
                         </h6>
                         <div className='product-card__price mt-8 mb-8'>
                           <span className='text-neutral-600 text-lg fw-semibold'>
-                            $24.00 USD
+                            {P[0].price} USD
                           </span>
-                          <span className='text-gray-400 text-lg fw-semibold text-decoration-line-through'>
-                            $25.00 USD
+                          <span className='text-gray-400 text-lg fw-semibold text-decoration-line-through'>{P[0].oldPrice} USD
                           </span>
                         </div>
                         <div className='flex-align gap-6'>
                           <span className='text-lg fw-medium text-warning-600 d-flex'>
                             <i className='ph-fill ph-star' />
                           </span>
-                          <span className='text-lg fw-medium text-gray-500'>
-                            4.8
-                          </span>
+                          <span className='text-lg fw-medium text-gray-500'>{P[0].rating}</span>
                           <span className='text-lg fw-medium text-gray-500'>
                             (12K)
                           </span>
@@ -85,12 +82,12 @@ const DealsSection = () => {
                     <div className='products-group__card product-card w-100 p-16 border border-gray-100 hover-border-main-600 max-w-340 rounded-16 transition-2 bg-white position-absolute bottom-100 start-50 min-width-max-content rotate-10 transition-2'>
                       <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                         <Link
-                          to='/product-details-two'
+                          to={P[1].url}
                           className='w-100 h-100 flex-center'
                         >
                           <img
-                            src='assets/images/thumbs/trending-three-img4.png'
-                            alt=''
+                            src={P[1].img}
+                            alt={P[1].name}
                             className='w-auto max-w-unset'
                           />
                         </Link>
@@ -104,28 +101,23 @@ const DealsSection = () => {
                       <div className='product-card__content mt-16 w-100'>
                         <h6 className='title text-2xl fw-semibold my-8'>
                           <Link
-                            to='/product-details-two'
+                            to={P[1].url}
                             className='link text-line-2'
                             tabIndex={0}
-                          >
-                            Echoes of Elegance Trench Coat
-                          </Link>
+                          >{P[1].name}</Link>
                         </h6>
                         <div className='product-card__price mt-8 mb-8'>
                           <span className='text-neutral-600 text-lg fw-semibold'>
-                            $24.00 USD
+                            {P[1].price} USD
                           </span>
-                          <span className='text-gray-400 text-lg fw-semibold text-decoration-line-through'>
-                            $25.00 USD
+                          <span className='text-gray-400 text-lg fw-semibold text-decoration-line-through'>{P[1].oldPrice} USD
                           </span>
                         </div>
                         <div className='flex-align gap-6'>
                           <span className='text-lg fw-medium text-warning-600 d-flex'>
                             <i className='ph-fill ph-star' />
                           </span>
-                          <span className='text-lg fw-medium text-gray-500'>
-                            4.8
-                          </span>
+                          <span className='text-lg fw-medium text-gray-500'>{P[1].rating}</span>
                           <span className='text-lg fw-medium text-gray-500'>
                             (12K)
                           </span>
@@ -140,12 +132,12 @@ const DealsSection = () => {
                     <div className='products-group__card product-card w-100 p-16 border border-gray-100 hover-border-main-600 max-w-340 rounded-16 transition-2 bg-white position-absolute bottom-100 start-50 min-width-max-content rotate-10 transition-2'>
                       <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                         <Link
-                          to='/product-details-two'
+                          to={P[2].url}
                           className='w-100 h-100 flex-center'
                         >
                           <img
-                            src='assets/images/thumbs/trending-three-img2.png'
-                            alt=''
+                            src={P[2].img}
+                            alt={P[2].name}
                             className='w-auto max-w-unset'
                           />
                         </Link>
@@ -159,28 +151,23 @@ const DealsSection = () => {
                       <div className='product-card__content mt-16 w-100'>
                         <h6 className='title text-2xl fw-semibold my-8'>
                           <Link
-                            to='/product-details-two'
+                            to={P[2].url}
                             className='link text-line-2'
                             tabIndex={0}
-                          >
-                            Ivory Lace Peplum Top
-                          </Link>
+                          >{P[2].name}</Link>
                         </h6>
                         <div className='product-card__price mt-8 mb-8'>
                           <span className='text-neutral-600 text-lg fw-semibold'>
-                            $24.00 USD
+                            {P[2].price} USD
                           </span>
-                          <span className='text-gray-400 text-lg fw-semibold text-decoration-line-through'>
-                            $25.00 USD
+                          <span className='text-gray-400 text-lg fw-semibold text-decoration-line-through'>{P[2].oldPrice} USD
                           </span>
                         </div>
                         <div className='flex-align gap-6'>
                           <span className='text-lg fw-medium text-warning-600 d-flex'>
                             <i className='ph-fill ph-star' />
                           </span>
-                          <span className='text-lg fw-medium text-gray-500'>
-                            4.8
-                          </span>
+                          <span className='text-lg fw-medium text-gray-500'>{P[2].rating}</span>
                           <span className='text-lg fw-medium text-gray-500'>
                             (12K)
                           </span>

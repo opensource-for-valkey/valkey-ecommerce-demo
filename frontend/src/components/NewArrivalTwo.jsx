@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useCatalogProducts } from '../helper/catalog'
 
 const NewArrivalTwo = () => {
+    const P = useCatalogProducts('NewArrivalTwo', 7);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (
@@ -99,40 +101,37 @@ const NewArrivalTwo = () => {
                         <div>
                             <div className="product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[0].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img7.png" alt="" />
+                                    <img src={P[0].img} alt={P[0].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            C-500 Antioxidant Protect Dietary Supplement
-                                        </Link>
+                                        <Link to={P[0].url} className="link text-line-2">{P[0].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[0].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[0].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[0].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[0].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[0].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"
@@ -150,40 +149,37 @@ const NewArrivalTwo = () => {
                                     Sale 50%{" "}
                                 </span>
                                 <Link
-                                    to="/product-details"
+                                    to={P[1].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img8.png" alt="" />
+                                    <img src={P[1].img} alt={P[1].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Marcel's Modern Pantry Almond Unsweetened
-                                        </Link>
+                                        <Link to={P[1].url} className="link text-line-2">{P[1].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[1].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[1].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[1].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[1].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[1].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"
@@ -201,40 +197,37 @@ const NewArrivalTwo = () => {
                                     Sale 50%{" "}
                                 </span>
                                 <Link
-                                    to="/product-details"
+                                    to={P[2].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img9.png" alt="" />
+                                    <img src={P[2].img} alt={P[2].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            O Organics Milk, Whole, Vitamin D
-                                        </Link>
+                                        <Link to={P[2].url} className="link text-line-2">{P[2].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[2].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[2].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[2].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[2].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[2].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"
@@ -252,40 +245,37 @@ const NewArrivalTwo = () => {
                                     Best Sale{" "}
                                 </span>
                                 <Link
-                                    to="/product-details"
+                                    to={P[3].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img10.png" alt="" />
+                                    <img src={P[3].img} alt={P[3].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Whole Grains and Seeds Organic Bread
-                                        </Link>
+                                        <Link to={P[3].url} className="link text-line-2">{P[3].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[3].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[3].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[3].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[3].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[3].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"
@@ -300,40 +290,37 @@ const NewArrivalTwo = () => {
                         <div>
                             <div className="product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[4].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img11.png" alt="" />
+                                    <img src={P[4].img} alt={P[4].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Lucerne Yogurt, Lowfat, Strawberry
-                                        </Link>
+                                        <Link to={P[4].url} className="link text-line-2">{P[4].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[4].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[4].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[4].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[4].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[4].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"
@@ -351,40 +338,37 @@ const NewArrivalTwo = () => {
                                     Sale 50%{" "}
                                 </span>
                                 <Link
-                                    to="/product-details"
+                                    to={P[5].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img12.png" alt="" />
+                                    <img src={P[5].img} alt={P[5].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Nature Valley Whole Grain Oats and Honey Protein
-                                        </Link>
+                                        <Link to={P[5].url} className="link text-line-2">{P[5].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[5].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[5].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[5].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[5].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[5].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"
@@ -402,40 +386,37 @@ const NewArrivalTwo = () => {
                                     Best Sale{" "}
                                 </span>
                                 <Link
-                                    to="/product-details"
+                                    to={P[6].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img10.png" alt="" />
+                                    <img src={P[6].img} alt={P[6].name} />
                                 </Link>
                                 <div className="product-card__content p-sm-2">
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Whole Grains and Seeds Organic Bread
-                                        </Link>
+                                        <Link to={P[6].url} className="link text-line-2">{P[6].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[6].vendor}
                                         </span>
                                     </div>
                                     <div className="product-card__content mt-12">
                                         <div className="product-card__price mb-8">
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[6].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[6].oldPrice}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[6].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[6].reviews})</span>
                                         </div>
                                         <Link
                                             to="/cart"

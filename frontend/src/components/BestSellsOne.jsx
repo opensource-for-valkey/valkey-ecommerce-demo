@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCountdown } from '../helper/Countdown';
+import { useCatalogProducts } from '../helper/catalog'
 
 const BestSellsOne = () => {
+    const P = useCatalogProducts('BestSellsOne', 4);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
 
     useEffect(() => {
@@ -30,10 +32,10 @@ const BestSellsOne = () => {
                                             Sale 50%{" "}
                                         </span>
                                         <Link
-                                            to="/product-details"
+                                            to={P[0].url}
                                             className="product-card__thumb flex-center"
                                         >
-                                            <img src="assets/images/thumbs/best-sell1.png" alt="" />
+                                            <img src={P[0].img} alt={P[0].name} />
                                         </Link>
                                         <div className="countdown" id="countdown6">
                                             <ul className="countdown-list style-three flex-align flex-wrap">
@@ -55,31 +57,28 @@ const BestSellsOne = () => {
                                     </div>
                                     <div className="product-card__content">
                                         <div className="product-card__price mb-16">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[0].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[0].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[0].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[0].reviews})</span>
                                         </div>
                                         <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                            <Link to="/product-details" className="link text-line-2">
-                                                Taylor Farms Broccoli Florets Vegetables
-                                            </Link>
+                                            <Link to={P[0].url} className="link text-line-2">{P[0].name}</Link>
                                         </h6>
                                         <div className="flex-align gap-4">
                                             <span className="text-main-600 text-md d-flex">
                                                 <i className="ph-fill ph-storefront" />
                                             </span>
                                             <span className="text-gray-500 text-xs">
-                                                By Lucky Supermarket
+                                                By {P[0].vendor}
                                             </span>
                                         </div>
                                         <div className="mt-12">
@@ -116,10 +115,10 @@ const BestSellsOne = () => {
                                             Sale 50%{" "}
                                         </span>
                                         <Link
-                                            to="/product-details"
+                                            to={P[1].url}
                                             className="product-card__thumb flex-center"
                                         >
-                                            <img src="assets/images/thumbs/best-sell2.png" alt="" />
+                                            <img src={P[1].img} alt={P[1].name} />
                                         </Link>
                                         <div className="countdown" id="countdown7">
                                             <ul className="countdown-list style-three flex-align flex-wrap">
@@ -141,31 +140,28 @@ const BestSellsOne = () => {
                                     </div>
                                     <div className="product-card__content">
                                         <div className="product-card__price mb-16">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[1].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[1].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[1].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[1].reviews})</span>
                                         </div>
                                         <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                            <Link to="/product-details" className="link text-line-2">
-                                                Taylor Farms Broccoli Florets Vegetables
-                                            </Link>
+                                            <Link to={P[1].url} className="link text-line-2">{P[1].name}</Link>
                                         </h6>
                                         <div className="flex-align gap-4">
                                             <span className="text-main-600 text-md d-flex">
                                                 <i className="ph-fill ph-storefront" />
                                             </span>
                                             <span className="text-gray-500 text-xs">
-                                                By Lucky Supermarket
+                                                By {P[1].vendor}
                                             </span>
                                         </div>
                                         <div className="mt-12">
@@ -202,10 +198,10 @@ const BestSellsOne = () => {
                                             Sale 50%{" "}
                                         </span>
                                         <Link
-                                            to="/product-details"
+                                            to={P[2].url}
                                             className="product-card__thumb flex-center"
                                         >
-                                            <img src="assets/images/thumbs/best-sell3.png" alt="" />
+                                            <img src={P[2].img} alt={P[2].name} />
                                         </Link>
                                         <div className="countdown" id="countdown8">
                                             <ul className="countdown-list style-three flex-align flex-wrap">
@@ -227,31 +223,28 @@ const BestSellsOne = () => {
                                     </div>
                                     <div className="product-card__content">
                                         <div className="product-card__price mb-16">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[2].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[2].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[2].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[2].reviews})</span>
                                         </div>
                                         <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                            <Link to="/product-details" className="link text-line-2">
-                                                Taylor Farms Broccoli Florets Vegetables
-                                            </Link>
+                                            <Link to={P[2].url} className="link text-line-2">{P[2].name}</Link>
                                         </h6>
                                         <div className="flex-align gap-4">
                                             <span className="text-main-600 text-md d-flex">
                                                 <i className="ph-fill ph-storefront" />
                                             </span>
                                             <span className="text-gray-500 text-xs">
-                                                By Lucky Supermarket
+                                                By {P[2].vendor}
                                             </span>
                                         </div>
                                         <div className="mt-12">
@@ -288,10 +281,10 @@ const BestSellsOne = () => {
                                             Sale 50%{" "}
                                         </span>
                                         <Link
-                                            to="/product-details"
+                                            to={P[3].url}
                                             className="product-card__thumb flex-center"
                                         >
-                                            <img src="assets/images/thumbs/best-sell4.png" alt="" />
+                                            <img src={P[3].img} alt={P[3].name} />
                                         </Link>
                                         <div className="countdown" id="countdown9">
                                             <ul className="countdown-list style-three flex-align flex-wrap">
@@ -313,31 +306,28 @@ const BestSellsOne = () => {
                                     </div>
                                     <div className="product-card__content">
                                         <div className="product-card__price mb-16">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[3].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[3].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <div className="flex-align gap-6">
-                                            <span className="text-xs fw-bold text-gray-600">4.8</span>
+                                            <span className="text-xs fw-bold text-gray-600">{P[3].rating}</span>
                                             <span className="text-15 fw-bold text-warning-600 d-flex">
                                                 <i className="ph-fill ph-star" />
                                             </span>
-                                            <span className="text-xs fw-bold text-gray-600">(17k)</span>
+                                            <span className="text-xs fw-bold text-gray-600">({P[3].reviews})</span>
                                         </div>
                                         <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                            <Link to="/product-details" className="link text-line-2">
-                                                Taylor Farms Broccoli Florets Vegetables
-                                            </Link>
+                                            <Link to={P[3].url} className="link text-line-2">{P[3].name}</Link>
                                         </h6>
                                         <div className="flex-align gap-4">
                                             <span className="text-main-600 text-md d-flex">
                                                 <i className="ph-fill ph-storefront" />
                                             </span>
                                             <span className="text-gray-500 text-xs">
-                                                By Lucky Supermarket
+                                                By {P[3].vendor}
                                             </span>
                                         </div>
                                         <div className="mt-12">

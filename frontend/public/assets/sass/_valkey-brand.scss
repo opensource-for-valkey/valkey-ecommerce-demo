@@ -279,3 +279,19 @@ a:hover { color: var(--valkey-purple-indigo); }
     transform: none !important;
   }
 }
+
+/* ---------- Catalog product images (Amazon Berkeley Objects, 256 px) ---------- */
+/* Fit the square product photos into the template's image slots, whatever size they expect.
+   multiply lets the photos' white backgrounds take the card's tint. */
+img[src^="/assets/products/abo/"] {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.feature-item__thumb img[src^="/assets/products/abo/"],
+.vendor-card__item img[src^="/assets/products/abo/"] {
+  max-width: 70% !important;
+  max-height: 70% !important;
+  border-radius: 8px;
+}

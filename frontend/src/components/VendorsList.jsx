@@ -1,7 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useCatalogProducts } from '../helper/catalog'
 
 const VendorsList = () => {
+    const P = useCatalogProducts('VendorsList', 60);
   return (
     <section className='vendors-list py-80'>
       <div className='container container-lg'>
@@ -61,19 +63,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[0].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[1].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[2].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[3].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[4].img} alt='' />
                 </div>
               </div>
             </div>
@@ -103,19 +105,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[5].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[6].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[7].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[8].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[9].img} alt='' />
                 </div>
               </div>
             </div>
@@ -145,19 +147,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[10].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[11].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[12].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[13].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[14].img} alt='' />
                 </div>
               </div>
             </div>
@@ -187,19 +189,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[15].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[16].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[17].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[18].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[19].img} alt='' />
                 </div>
               </div>
             </div>
@@ -229,19 +231,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[20].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[21].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[22].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[23].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[24].img} alt='' />
                 </div>
               </div>
             </div>
@@ -271,19 +273,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[25].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[26].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[27].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[28].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[29].img} alt='' />
                 </div>
               </div>
             </div>
@@ -313,19 +315,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[30].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[31].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[32].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[33].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[34].img} alt='' />
                 </div>
               </div>
             </div>
@@ -355,19 +357,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[35].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[36].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[37].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[38].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[39].img} alt='' />
                 </div>
               </div>
             </div>
@@ -397,19 +399,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[40].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[41].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[42].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[43].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[44].img} alt='' />
                 </div>
               </div>
             </div>
@@ -439,19 +441,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[45].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[46].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[47].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[48].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[49].img} alt='' />
                 </div>
               </div>
             </div>
@@ -481,19 +483,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[50].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[51].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[52].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[53].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[54].img} alt='' />
                 </div>
               </div>
             </div>
@@ -523,19 +525,19 @@ const VendorsList = () => {
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img1.png' alt='' />
+                  <img src={P[55].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img2.png' alt='' />
+                  <img src={P[56].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img3.png' alt='' />
+                  <img src={P[57].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img4.png' alt='' />
+                  <img src={P[58].img} alt='' />
                 </div>
                 <div className='vendor-card__item bg-white rounded-circle flex-center'>
-                  <img src='assets/images/thumbs/vendor-img5.png' alt='' />
+                  <img src={P[59].img} alt='' />
                 </div>
               </div>
             </div>

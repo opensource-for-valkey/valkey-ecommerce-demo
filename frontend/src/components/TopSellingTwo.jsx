@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useCatalogProducts } from '../helper/catalog'
 
 const TopSellingTwo = () => {
+    const P = useCatalogProducts('TopSellingTwo', 5);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (
@@ -115,15 +117,15 @@ const TopSellingTwo = () => {
                                     <div>
                                         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                             <Link
-                                                to="/product-details-two"
+                                                to={P[0].url}
                                                 className="product-card__thumb flex-center rounded-8 bg-gray-50 position-relative"
                                             >
                                                 <span className="product-card__badge bg-tertiary-600 px-8 py-4 text-sm text-white position-absolute inset-inline-start-0 inset-block-start-0">
                                                     Best Seller{" "}
                                                 </span>
                                                 <img
-                                                    src="assets/images/thumbs/product-two-img1.png"
-                                                    alt=""
+                                                    src={P[0].img}
+                                                    alt={P[0].name}
                                                     className="w-auto max-w-unset"
                                                 />
                                             </Link>
@@ -133,12 +135,10 @@ const TopSellingTwo = () => {
                                                 </span>
                                                 <h6 className="title text-lg fw-semibold my-16">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[0].url}
                                                         className="link text-line-2"
                                                         tabIndex={0}
-                                                    >
-                                                        Instax Mini 12 Instant Film Camera - Green
-                                                    </Link>
+                                                    >{P[0].name}</Link>
                                                 </h6>
                                                 <div className="flex-align gap-6">
                                                     <div className="flex-align gap-8">
@@ -158,7 +158,7 @@ const TopSellingTwo = () => {
                                                             <i className="ph-fill ph-star" />
                                                         </span>
                                                     </div>
-                                                    <span className="text-xs fw-medium text-gray-500">4.8</span>
+                                                    <span className="text-xs fw-medium text-gray-500">{P[0].rating}</span>
                                                     <span className="text-xs fw-medium text-gray-500">
                                                         (12K)
                                                     </span>
@@ -167,11 +167,10 @@ const TopSellingTwo = () => {
                                                     Fulfilled by Valkey
                                                 </span>
                                                 <div className="product-card__price mt-16 mb-30">
-                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                        $28.99
+                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[0].oldPrice}
                                                     </span>
                                                     <span className="text-heading text-md fw-semibold ">
-                                                        $14.99{" "}
+                                                        {P[0].price}{" "}
                                                         <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                     </span>
                                                 </div>
@@ -184,15 +183,15 @@ const TopSellingTwo = () => {
                                     <div>
                                         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                             <Link
-                                                to="/product-details-two"
+                                                to={P[1].url}
                                                 className="product-card__thumb flex-center rounded-8 bg-gray-50 position-relative"
                                             >
                                                 <span className="product-card__badge bg-warning-600 px-8 py-4 text-sm text-white position-absolute inset-inline-start-0 inset-block-start-0">
                                                     New
                                                 </span>
                                                 <img
-                                                    src="assets/images/thumbs/product-two-img2.png"
-                                                    alt=""
+                                                    src={P[1].img}
+                                                    alt={P[1].name}
                                                     className="w-auto max-w-unset"
                                                 />
                                             </Link>
@@ -202,12 +201,10 @@ const TopSellingTwo = () => {
                                                 </span>
                                                 <h6 className="title text-lg fw-semibold my-16">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[1].url}
                                                         className="link text-line-2"
                                                         tabIndex={0}
-                                                    >
-                                                        Instax Mini 12 Instant Film Camera - Green
-                                                    </Link>
+                                                    >{P[1].name}</Link>
                                                 </h6>
                                                 <div className="flex-align gap-6">
                                                     <div className="flex-align gap-8">
@@ -227,7 +224,7 @@ const TopSellingTwo = () => {
                                                             <i className="ph-fill ph-star" />
                                                         </span>
                                                     </div>
-                                                    <span className="text-xs fw-medium text-gray-500">4.8</span>
+                                                    <span className="text-xs fw-medium text-gray-500">{P[1].rating}</span>
                                                     <span className="text-xs fw-medium text-gray-500">
                                                         (12K)
                                                     </span>
@@ -236,11 +233,10 @@ const TopSellingTwo = () => {
                                                     Fulfilled by Valkey
                                                 </span>
                                                 <div className="product-card__price mt-16 mb-30">
-                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                        $28.99
+                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[1].oldPrice}
                                                     </span>
                                                     <span className="text-heading text-md fw-semibold ">
-                                                        $14.99{" "}
+                                                        {P[1].price}{" "}
                                                         <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                     </span>
                                                 </div>
@@ -253,15 +249,15 @@ const TopSellingTwo = () => {
                                     <div>
                                         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                             <Link
-                                                to="/product-details-two"
+                                                to={P[2].url}
                                                 className="product-card__thumb flex-center rounded-8 bg-gray-50 position-relative"
                                             >
                                                 <span className="product-card__badge bg-danger-600 px-8 py-4 text-sm text-white position-absolute inset-inline-start-0 inset-block-start-0">
                                                     Sale 50%
                                                 </span>
                                                 <img
-                                                    src="assets/images/thumbs/product-two-img3.png"
-                                                    alt=""
+                                                    src={P[2].img}
+                                                    alt={P[2].name}
                                                     className="w-auto max-w-unset"
                                                 />
                                             </Link>
@@ -271,12 +267,10 @@ const TopSellingTwo = () => {
                                                 </span>
                                                 <h6 className="title text-lg fw-semibold my-16">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[2].url}
                                                         className="link text-line-2"
                                                         tabIndex={0}
-                                                    >
-                                                        Instax Mini 12 Instant Film Camera - Green
-                                                    </Link>
+                                                    >{P[2].name}</Link>
                                                 </h6>
                                                 <div className="flex-align gap-6">
                                                     <div className="flex-align gap-8">
@@ -296,7 +290,7 @@ const TopSellingTwo = () => {
                                                             <i className="ph-fill ph-star" />
                                                         </span>
                                                     </div>
-                                                    <span className="text-xs fw-medium text-gray-500">4.8</span>
+                                                    <span className="text-xs fw-medium text-gray-500">{P[2].rating}</span>
                                                     <span className="text-xs fw-medium text-gray-500">
                                                         (12K)
                                                     </span>
@@ -305,11 +299,10 @@ const TopSellingTwo = () => {
                                                     Fulfilled by Valkey
                                                 </span>
                                                 <div className="product-card__price mt-16 mb-30">
-                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                        $28.99
+                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[2].oldPrice}
                                                     </span>
                                                     <span className="text-heading text-md fw-semibold ">
-                                                        $14.99{" "}
+                                                        {P[2].price}{" "}
                                                         <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                     </span>
                                                 </div>
@@ -322,15 +315,15 @@ const TopSellingTwo = () => {
                                     <div>
                                         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                             <Link
-                                                to="/product-details-two"
+                                                to={P[3].url}
                                                 className="product-card__thumb flex-center rounded-8 bg-gray-50 position-relative"
                                             >
                                                 <span className="product-card__badge bg-success-600 px-8 py-4 text-sm text-white position-absolute inset-inline-start-0 inset-block-start-0">
                                                     Sold
                                                 </span>
                                                 <img
-                                                    src="assets/images/thumbs/product-two-img4.png"
-                                                    alt=""
+                                                    src={P[3].img}
+                                                    alt={P[3].name}
                                                     className="w-auto max-w-unset"
                                                 />
                                             </Link>
@@ -340,12 +333,10 @@ const TopSellingTwo = () => {
                                                 </span>
                                                 <h6 className="title text-lg fw-semibold my-16">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[3].url}
                                                         className="link text-line-2"
                                                         tabIndex={0}
-                                                    >
-                                                        Instax Mini 12 Instant Film Camera - Green
-                                                    </Link>
+                                                    >{P[3].name}</Link>
                                                 </h6>
                                                 <div className="flex-align gap-6">
                                                     <div className="flex-align gap-8">
@@ -365,7 +356,7 @@ const TopSellingTwo = () => {
                                                             <i className="ph-fill ph-star" />
                                                         </span>
                                                     </div>
-                                                    <span className="text-xs fw-medium text-gray-500">4.8</span>
+                                                    <span className="text-xs fw-medium text-gray-500">{P[3].rating}</span>
                                                     <span className="text-xs fw-medium text-gray-500">
                                                         (12K)
                                                     </span>
@@ -374,11 +365,10 @@ const TopSellingTwo = () => {
                                                     Fulfilled by Valkey
                                                 </span>
                                                 <div className="product-card__price mt-16 mb-30">
-                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                        $28.99
+                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[3].oldPrice}
                                                     </span>
                                                     <span className="text-heading text-md fw-semibold ">
-                                                        $14.99{" "}
+                                                        {P[3].price}{" "}
                                                         <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                     </span>
                                                 </div>
@@ -391,15 +381,15 @@ const TopSellingTwo = () => {
                                     <div>
                                         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                             <Link
-                                                to="/product-details-two"
+                                                to={P[4].url}
                                                 className="product-card__thumb flex-center rounded-8 bg-gray-50 position-relative"
                                             >
                                                 <span className="product-card__badge bg-warning-600 px-8 py-4 text-sm text-white position-absolute inset-inline-start-0 inset-block-start-0">
                                                     New
                                                 </span>
                                                 <img
-                                                    src="assets/images/thumbs/product-two-img2.png"
-                                                    alt=""
+                                                    src={P[4].img}
+                                                    alt={P[4].name}
                                                     className="w-auto max-w-unset"
                                                 />
                                             </Link>
@@ -409,12 +399,10 @@ const TopSellingTwo = () => {
                                                 </span>
                                                 <h6 className="title text-lg fw-semibold my-16">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[4].url}
                                                         className="link text-line-2"
                                                         tabIndex={0}
-                                                    >
-                                                        Instax Mini 12 Instant Film Camera - Green
-                                                    </Link>
+                                                    >{P[4].name}</Link>
                                                 </h6>
                                                 <div className="flex-align gap-6">
                                                     <div className="flex-align gap-8">
@@ -434,7 +422,7 @@ const TopSellingTwo = () => {
                                                             <i className="ph-fill ph-star" />
                                                         </span>
                                                     </div>
-                                                    <span className="text-xs fw-medium text-gray-500">4.8</span>
+                                                    <span className="text-xs fw-medium text-gray-500">{P[4].rating}</span>
                                                     <span className="text-xs fw-medium text-gray-500">
                                                         (12K)
                                                     </span>
@@ -443,11 +431,10 @@ const TopSellingTwo = () => {
                                                     Fulfilled by Valkey
                                                 </span>
                                                 <div className="product-card__price mt-16 mb-30">
-                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                        $28.99
+                                                    <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[4].oldPrice}
                                                     </span>
                                                     <span className="text-heading text-md fw-semibold ">
-                                                        $14.99{" "}
+                                                        {P[4].price}{" "}
                                                         <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                     </span>
                                                 </div>

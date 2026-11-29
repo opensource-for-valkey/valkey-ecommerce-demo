@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Slider from "react-slick";
+import { useCatalogCategories } from '../helper/catalog'
 
 const FeatureThree = () => {
+    const C = useCatalogCategories(7);
   const NextArrow = ({ onClick }) => (
     <button
       onClick={onClick}
@@ -96,128 +98,114 @@ const FeatureThree = () => {
             <Slider {...settings}>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb bg-yellow-light max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[0].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img1.png'
-                      alt=''
+                      src={C[0].img}
+                      alt={C[0].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Men's Fashion
-                    </Link>
+                    <Link to={C[0].url} className='text-inherit'>{C[0].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>180 Items</span>
+                  <span className='text-sm text-gray-900'>{C[0].count} Products</span>
                 </div>
               </div>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb bg-danger-light max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[1].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img2.png'
-                      alt=''
+                      src={C[1].img}
+                      alt={C[1].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Women's Fashion
-                    </Link>
+                    <Link to={C[1].url} className='text-inherit'>{C[1].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>220 Items</span>
+                  <span className='text-sm text-gray-900'>{C[1].count} Products</span>
                 </div>
               </div>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb bg-purple-light max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[2].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img3.png'
-                      alt=''
+                      src={C[2].img}
+                      alt={C[2].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Kid’s Fashion
-                    </Link>
+                    <Link to={C[2].url} className='text-inherit'>{C[2].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>205 Items</span>
+                  <span className='text-sm text-gray-900'>{C[2].count} Products</span>
                 </div>
               </div>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb bg-danger-light max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[3].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img4.png'
-                      alt=''
+                      src={C[3].img}
+                      alt={C[3].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Fashion Glass
-                    </Link>
+                    <Link to={C[3].url} className='text-inherit'>{C[3].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>68 Items</span>
+                  <span className='text-sm text-gray-900'>{C[3].count} Products</span>
                 </div>
               </div>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb bg-warning-light max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[4].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img5.png'
-                      alt=''
+                      src={C[4].img}
+                      alt={C[4].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Shoes Collection
-                    </Link>
+                    <Link to={C[4].url} className='text-inherit'>{C[4].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>190 Items</span>
+                  <span className='text-sm text-gray-900'>{C[4].count} Products</span>
                 </div>
               </div>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb bg-success-light max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[5].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img6.png'
-                      alt=''
+                      src={C[5].img}
+                      alt={C[5].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Bag Collection
-                    </Link>
+                    <Link to={C[5].url} className='text-inherit'>{C[5].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>128 Items</span>
+                  <span className='text-sm text-gray-900'>{C[5].count} Products</span>
                 </div>
               </div>
               <div className='feature-item text-center'>
                 <div className='feature-item__thumb max-w-260 max-h-260 rounded-circle w-100 h-100'>
-                  <Link to='/shop' className='w-100 h-100 flex-center'>
+                  <Link to={C[6].url} className='w-100 h-100 flex-center'>
                     <img
-                      src='assets/images/thumbs/features-three-img3.png'
-                      alt=''
+                      src={C[6].img}
+                      alt={C[6].name}
                     />
                   </Link>
                 </div>
                 <div className='feature-item__content mt-20'>
                   <h6 className='text-lg mb-8'>
-                    <Link to='/shop' className='text-inherit'>
-                      Men's Fashion
-                    </Link>
+                    <Link to={C[6].url} className='text-inherit'>{C[6].name}</Link>
                   </h6>
-                  <span className='text-sm text-gray-900'>180 Items</span>
+                  <span className='text-sm text-gray-900'>{C[6].count} Products</span>
                 </div>
               </div>
             </Slider>

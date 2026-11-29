@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import ReactSlider from "react-slider";
+import { useCatalogProducts } from '../helper/catalog'
 
 const VendorsListTwo = () => {
+    const P = useCatalogProducts('VendorsListTwo', 20);
   let [active, setActive] = useState(false);
   let sidebarController = () => {
     setActive(!active);
@@ -459,44 +461,39 @@ const VendorsListTwo = () => {
               <div className='col'>
                 <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                   <Link
-                    to='/product-details'
+                    to={P[0].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img7.png' alt='' />
+                    <img src={P[0].img} alt={P[0].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[0].url} className='link text-line-2'>{P[0].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[0].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[0].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[0].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[0].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[0].reviews})
                         </span>
                       </div>
                       <Link
@@ -515,44 +512,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[1].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img8.png' alt='' />
+                    <img src={P[1].img} alt={P[1].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Marcel's Modern Pantry Almond Unsweetened
-                      </Link>
+                      <Link to={P[1].url} className='link text-line-2'>{P[1].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[1].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[1].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[1].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[1].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[1].reviews})
                         </span>
                       </div>
                       <Link
@@ -571,44 +563,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[2].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img9.png' alt='' />
+                    <img src={P[2].img} alt={P[2].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        O Organics Milk, Whole, Vitamin D
-                      </Link>
+                      <Link to={P[2].url} className='link text-line-2'>{P[2].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[2].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[2].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[2].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[2].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[2].reviews})
                         </span>
                       </div>
                       <Link
@@ -627,44 +614,39 @@ const VendorsListTwo = () => {
                     Best Sale
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[3].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img10.png' alt='' />
+                    <img src={P[3].img} alt={P[3].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Whole Grains and Seeds Organic Bread
-                      </Link>
+                      <Link to={P[3].url} className='link text-line-2'>{P[3].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[3].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[3].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[3].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[3].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[3].reviews})
                         </span>
                       </div>
                       <Link
@@ -680,44 +662,39 @@ const VendorsListTwo = () => {
               <div className='col'>
                 <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                   <Link
-                    to='/product-details'
+                    to={P[4].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img11.png' alt='' />
+                    <img src={P[4].img} alt={P[4].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Lucerne Yogurt, Lowfat, Strawberry
-                      </Link>
+                      <Link to={P[4].url} className='link text-line-2'>{P[4].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[4].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[4].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[4].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[4].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[4].reviews})
                         </span>
                       </div>
                       <Link
@@ -733,44 +710,39 @@ const VendorsListTwo = () => {
               <div className='col'>
                 <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                   <Link
-                    to='/product-details'
+                    to={P[5].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img13.png' alt='' />
+                    <img src={P[5].img} alt={P[5].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[5].url} className='link text-line-2'>{P[5].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[5].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[5].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[5].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[5].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[5].reviews})
                         </span>
                       </div>
                       <Link
@@ -789,44 +761,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[6].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img14.png' alt='' />
+                    <img src={P[6].img} alt={P[6].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[6].url} className='link text-line-2'>{P[6].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[6].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[6].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[6].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[6].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[6].reviews})
                         </span>
                       </div>
                       <Link
@@ -845,44 +812,39 @@ const VendorsListTwo = () => {
                     New
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[7].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img15.png' alt='' />
+                    <img src={P[7].img} alt={P[7].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[7].url} className='link text-line-2'>{P[7].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[7].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[7].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[7].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[7].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[7].reviews})
                         </span>
                       </div>
                       <Link
@@ -901,44 +863,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[8].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img16.png' alt='' />
+                    <img src={P[8].img} alt={P[8].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Good &amp; Gather Farmed Atlantic Salmon
-                      </Link>
+                      <Link to={P[8].url} className='link text-line-2'>{P[8].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[8].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[8].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[8].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[8].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[8].reviews})
                         </span>
                       </div>
                       <Link
@@ -957,44 +914,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[9].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img17.png' alt='' />
+                    <img src={P[9].img} alt={P[9].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Market Pantry 41/50 Raw Tail-Off Large Raw Shrimp
-                      </Link>
+                      <Link to={P[9].url} className='link text-line-2'>{P[9].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[9].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[9].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[9].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[9].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[9].reviews})
                         </span>
                       </div>
                       <Link
@@ -1010,100 +962,39 @@ const VendorsListTwo = () => {
               <div className='col'>
                 <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                   <Link
-                    to='/product-details'
+                    to={P[10].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img7.png' alt='' />
+                    <img src={P[10].img} alt={P[10].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[10].url} className='link text-line-2'>{P[10].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[10].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[10].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[10].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[10].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
-                        </span>
-                      </div>
-                      <Link
-                        to='/cart'
-                        className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
-                      >
-                        Add To Cart <i className='ph ph-shopping-cart' />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className='col'>
-                <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
-                  <span className='product-card__badge bg-danger-600 px-8 py-4 text-sm text-white'>
-                    Sale 50%
-                  </span>
-                  <Link
-                    to='/product-details'
-                    className='product-card__thumb flex-center'
-                  >
-                    <img src='assets/images/thumbs/product-img8.png' alt='' />
-                  </Link>
-                  <div className='product-card__content p-sm-2 w-100'>
-                    <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Marcel's Modern Pantry Almond Unsweetened
-                      </Link>
-                    </h6>
-                    <div className='flex-align gap-4'>
-                      <span className='text-main-600 text-md d-flex'>
-                        <i className='ph-fill ph-storefront' />
-                      </span>
-                      <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
-                      </span>
-                    </div>
-                    <div className='product-card__content mt-12'>
-                      <div className='product-card__price mb-8'>
-                        <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
-                          <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
-                        </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
-                        </span>
-                      </div>
-                      <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
-                        <span className='text-15 fw-bold text-warning-600 d-flex'>
-                          <i className='ph-fill ph-star' />
-                        </span>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[10].reviews})
                         </span>
                       </div>
                       <Link
@@ -1122,44 +1013,90 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[11].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img9.png' alt='' />
+                    <img src={P[11].img} alt={P[11].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        O Organics Milk, Whole, Vitamin D
-                      </Link>
+                      <Link to={P[11].url} className='link text-line-2'>{P[11].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[11].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[11].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[11].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[11].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[11].reviews})
+                        </span>
+                      </div>
+                      <Link
+                        to='/cart'
+                        className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
+                      >
+                        Add To Cart <i className='ph ph-shopping-cart' />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className='col'>
+                <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
+                  <span className='product-card__badge bg-danger-600 px-8 py-4 text-sm text-white'>
+                    Sale 50%
+                  </span>
+                  <Link
+                    to={P[12].url}
+                    className='product-card__thumb flex-center'
+                  >
+                    <img src={P[12].img} alt={P[12].name} />
+                  </Link>
+                  <div className='product-card__content p-sm-2 w-100'>
+                    <h6 className='title text-lg fw-semibold mt-12 mb-8'>
+                      <Link to={P[12].url} className='link text-line-2'>{P[12].name}</Link>
+                    </h6>
+                    <div className='flex-align gap-4'>
+                      <span className='text-main-600 text-md d-flex'>
+                        <i className='ph-fill ph-storefront' />
+                      </span>
+                      <span className='text-gray-500 text-xs'>
+                        By {P[12].vendor}
+                      </span>
+                    </div>
+                    <div className='product-card__content mt-12'>
+                      <div className='product-card__price mb-8'>
+                        <span className='text-heading text-md fw-semibold '>
+                          {P[12].price}{" "}
+                          <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                        </span>
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[12].oldPrice}
+                        </span>
+                      </div>
+                      <div className='flex-align gap-6'>
+                        <span className='text-xs fw-bold text-gray-600'>{P[12].rating}</span>
+                        <span className='text-15 fw-bold text-warning-600 d-flex'>
+                          <i className='ph-fill ph-star' />
+                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>
+                          ({P[12].reviews})
                         </span>
                       </div>
                       <Link
@@ -1178,44 +1115,39 @@ const VendorsListTwo = () => {
                     Best Sale
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[13].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img10.png' alt='' />
+                    <img src={P[13].img} alt={P[13].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Whole Grains and Seeds Organic Bread
-                      </Link>
+                      <Link to={P[13].url} className='link text-line-2'>{P[13].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[13].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[13].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[13].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[13].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[13].reviews})
                         </span>
                       </div>
                       <Link
@@ -1231,44 +1163,39 @@ const VendorsListTwo = () => {
               <div className='col'>
                 <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                   <Link
-                    to='/product-details'
+                    to={P[14].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img11.png' alt='' />
+                    <img src={P[14].img} alt={P[14].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Lucerne Yogurt, Lowfat, Strawberry
-                      </Link>
+                      <Link to={P[14].url} className='link text-line-2'>{P[14].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[14].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[14].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[14].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[14].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[14].reviews})
                         </span>
                       </div>
                       <Link
@@ -1284,44 +1211,39 @@ const VendorsListTwo = () => {
               <div className='col'>
                 <div className='product-card h-100 p-8 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                   <Link
-                    to='/product-details'
+                    to={P[15].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img13.png' alt='' />
+                    <img src={P[15].img} alt={P[15].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[15].url} className='link text-line-2'>{P[15].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[15].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[15].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[15].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[15].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[15].reviews})
                         </span>
                       </div>
                       <Link
@@ -1340,44 +1262,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[16].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img14.png' alt='' />
+                    <img src={P[16].img} alt={P[16].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[16].url} className='link text-line-2'>{P[16].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[16].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[16].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[16].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[16].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[16].reviews})
                         </span>
                       </div>
                       <Link
@@ -1396,44 +1313,39 @@ const VendorsListTwo = () => {
                     New
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[17].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img15.png' alt='' />
+                    <img src={P[17].img} alt={P[17].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        C-500 Antioxidant Protect Dietary Supplement
-                      </Link>
+                      <Link to={P[17].url} className='link text-line-2'>{P[17].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[17].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[17].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[17].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[17].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[17].reviews})
                         </span>
                       </div>
                       <Link
@@ -1452,44 +1364,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[18].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img16.png' alt='' />
+                    <img src={P[18].img} alt={P[18].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Good &amp; Gather Farmed Atlantic Salmon
-                      </Link>
+                      <Link to={P[18].url} className='link text-line-2'>{P[18].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[18].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[18].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[18].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[18].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[18].reviews})
                         </span>
                       </div>
                       <Link
@@ -1508,44 +1415,39 @@ const VendorsListTwo = () => {
                     Sale 50%
                   </span>
                   <Link
-                    to='/product-details'
+                    to={P[19].url}
                     className='product-card__thumb flex-center'
                   >
-                    <img src='assets/images/thumbs/product-img17.png' alt='' />
+                    <img src={P[19].img} alt={P[19].name} />
                   </Link>
                   <div className='product-card__content p-sm-2 w-100'>
                     <h6 className='title text-lg fw-semibold mt-12 mb-8'>
-                      <Link to='/product-details' className='link text-line-2'>
-                        Market Pantry 41/50 Raw Tail-Off Large Raw Shrimp
-                      </Link>
+                      <Link to={P[19].url} className='link text-line-2'>{P[19].name}</Link>
                     </h6>
                     <div className='flex-align gap-4'>
                       <span className='text-main-600 text-md d-flex'>
                         <i className='ph-fill ph-storefront' />
                       </span>
                       <span className='text-gray-500 text-xs'>
-                        By Lucky Supermarket
+                        By {P[19].vendor}
                       </span>
                     </div>
                     <div className='product-card__content mt-12'>
                       <div className='product-card__price mb-8'>
                         <span className='text-heading text-md fw-semibold '>
-                          $14.99{" "}
+                          {P[19].price}{" "}
                           <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                         </span>
-                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                          $28.99
+                        <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[19].oldPrice}
                         </span>
                       </div>
                       <div className='flex-align gap-6'>
-                        <span className='text-xs fw-bold text-gray-600'>
-                          4.8
-                        </span>
+                        <span className='text-xs fw-bold text-gray-600'>{P[19].rating}</span>
                         <span className='text-15 fw-bold text-warning-600 d-flex'>
                           <i className='ph-fill ph-star' />
                         </span>
                         <span className='text-xs fw-bold text-gray-600'>
-                          (17k)
+                          ({P[19].reviews})
                         </span>
                       </div>
                       <Link

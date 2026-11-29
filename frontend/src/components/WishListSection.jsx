@@ -1,7 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useCatalogProducts } from '../helper/catalog'
 
 const WishListSection = () => {
+    const P = useCatalogProducts('WishListSection', 4);
   return (
     <section className='cart py-80'>
       <div className='container container-lg'>
@@ -41,32 +43,28 @@ const WishListSection = () => {
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <div className='table-product d-flex align-items-center gap-24'>
                           <Link
-                            to='/product-details-two'
+                            to={P[0].url}
                             className='table-product__thumb border border-gray-100 rounded-8 flex-center '
                           >
                             <img
-                              src='assets/images/thumbs/product-two-img1.png'
-                              alt=''
+                              src={P[0].img}
+                              alt={P[0].name}
                             />
                           </Link>
                           <div className='table-product__content text-start'>
                             <h6 className='title text-lg fw-semibold mb-8'>
                               <Link
-                                to='/product-details'
+                                to={P[0].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Taylor Farms Broccoli Florets Vegetables
-                              </Link>
+                              >{P[0].name}</Link>
                             </h6>
                             <div className='flex-align gap-16 mb-16'>
                               <div className='flex-align gap-6'>
                                 <span className='text-md fw-medium text-warning-600 d-flex'>
                                   <i className='ph-fill ph-star' />
                                 </span>
-                                <span className='text-md fw-semibold text-gray-900'>
-                                  4.8
-                                </span>
+                                <span className='text-md fw-semibold text-gray-900'>{P[0].rating}</span>
                               </div>
                               <span className='text-sm fw-medium text-gray-200'>
                                 |
@@ -94,7 +92,7 @@ const WishListSection = () => {
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <span className='text-lg h6 mb-0 fw-semibold'>
-                          $125.00
+                          {P[0].price}
                         </span>
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
@@ -124,32 +122,28 @@ const WishListSection = () => {
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <div className='table-product d-flex align-items-center gap-24'>
                           <Link
-                            to='/product-details-two'
+                            to={P[1].url}
                             className='table-product__thumb border border-gray-100 rounded-8 flex-center '
                           >
                             <img
-                              src='assets/images/thumbs/product-two-img3.png'
-                              alt=''
+                              src={P[1].img}
+                              alt={P[1].name}
                             />
                           </Link>
                           <div className='table-product__content text-start'>
                             <h6 className='title text-lg fw-semibold mb-8'>
                               <Link
-                                to='/product-details'
+                                to={P[1].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Smart Phone With Intel Celeron
-                              </Link>
+                              >{P[1].name}</Link>
                             </h6>
                             <div className='flex-align gap-16 mb-16'>
                               <div className='flex-align gap-6'>
                                 <span className='text-md fw-medium text-warning-600 d-flex'>
                                   <i className='ph-fill ph-star' />
                                 </span>
-                                <span className='text-md fw-semibold text-gray-900'>
-                                  4.8
-                                </span>
+                                <span className='text-md fw-semibold text-gray-900'>{P[1].rating}</span>
                               </div>
                               <span className='text-sm fw-medium text-gray-200'>
                                 |
@@ -177,7 +171,7 @@ const WishListSection = () => {
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <span className='text-lg h6 mb-0 fw-semibold'>
-                          $125.00
+                          {P[1].price}
                         </span>
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
@@ -207,32 +201,28 @@ const WishListSection = () => {
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <div className='table-product d-flex align-items-center gap-24'>
                           <Link
-                            to='/product-details-two'
+                            to={P[2].url}
                             className='table-product__thumb border border-gray-100 rounded-8 flex-center '
                           >
                             <img
-                              src='assets/images/thumbs/product-two-img14.png'
-                              alt=''
+                              src={P[2].img}
+                              alt={P[2].name}
                             />
                           </Link>
                           <div className='table-product__content text-start'>
                             <h6 className='title text-lg fw-semibold mb-8'>
                               <Link
-                                to='/product-details'
+                                to={P[2].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                HP Chromebook With Intel Celeron
-                              </Link>
+                              >{P[2].name}</Link>
                             </h6>
                             <div className='flex-align gap-16 mb-16'>
                               <div className='flex-align gap-6'>
                                 <span className='text-md fw-medium text-warning-600 d-flex'>
                                   <i className='ph-fill ph-star' />
                                 </span>
-                                <span className='text-md fw-semibold text-gray-900'>
-                                  4.8
-                                </span>
+                                <span className='text-md fw-semibold text-gray-900'>{P[2].rating}</span>
                               </div>
                               <span className='text-sm fw-medium text-gray-200'>
                                 |
@@ -260,7 +250,7 @@ const WishListSection = () => {
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <span className='text-lg h6 mb-0 fw-semibold'>
-                          $125.00
+                          {P[2].price}
                         </span>
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
@@ -290,32 +280,28 @@ const WishListSection = () => {
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <div className='table-product d-flex align-items-center gap-24'>
                           <Link
-                            to='/product-details-two'
+                            to={P[3].url}
                             className='table-product__thumb border border-gray-100 rounded-8 flex-center '
                           >
                             <img
-                              src='assets/images/thumbs/product-two-img2.png'
-                              alt=''
+                              src={P[3].img}
+                              alt={P[3].name}
                             />
                           </Link>
                           <div className='table-product__content text-start'>
                             <h6 className='title text-lg fw-semibold mb-8'>
                               <Link
-                                to='/product-details'
+                                to={P[3].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Smart watch With Intel Celeron
-                              </Link>
+                              >{P[3].name}</Link>
                             </h6>
                             <div className='flex-align gap-16 mb-16'>
                               <div className='flex-align gap-6'>
                                 <span className='text-md fw-medium text-warning-600 d-flex'>
                                   <i className='ph-fill ph-star' />
                                 </span>
-                                <span className='text-md fw-semibold text-gray-900'>
-                                  4.8
-                                </span>
+                                <span className='text-md fw-semibold text-gray-900'>{P[3].rating}</span>
                               </div>
                               <span className='text-sm fw-medium text-gray-200'>
                                 |
@@ -343,7 +329,7 @@ const WishListSection = () => {
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
                         <span className='text-lg h6 mb-0 fw-semibold'>
-                          $125.00
+                          {P[3].price}
                         </span>
                       </td>
                       <td className='px-40 py-32 border-end border-neutral-100'>
