@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 
 const SampleNextArrow = memo(function SampleNextArrow(props) {
@@ -31,6 +32,7 @@ const SamplePrevArrow = memo(function SamplePrevArrow(props) {
 });
 
 const DealsOne = () => {
+    const B = useBannerProducts('DealsOne', 2, { deals: true, sameCategory: true });
     const P = useCatalogProducts('DealsOne', 7);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
 
@@ -109,10 +111,10 @@ const DealsOne = () => {
                             className="position-absolute inset-block-start-0 inset-block-start-0 w-100 h-100 z-n1 object-fit-cover"
                         />
                         <div className="d-lg-block d-none ps-32 flex-shrink-0">
-                            <img src="assets/images/thumbs/week-deal-img1.png" alt="" />
+                            <img src={B[0].img} style={{ '--slot-w': '195px', '--slot-h': '171px' }} alt="" />
                         </div>
                         <div className="deal-week-box__content px-sm-4 d-block w-100 text-center">
-                            <h6 className="mb-20">Apple AirPods Max, Over Ear Headphones</h6>
+                            <h6 className="mb-20">Deals of the week in {B[0].category}: {B[0].shortName}</h6>
                             <div className="countdown mt-20" id="countdown4">
                                 <ul className="countdown-list style-four flex-center flex-wrap">
                                     <li className="countdown-list__item flex-align flex-column text-sm fw-medium text-white rounded-circle bg-neutral-600">
@@ -136,7 +138,7 @@ const DealsOne = () => {
                         </div>
                         <div className="d-lg-block d-none flex-shrink-0 pe-xl-5">
                             <div className="me-xxl-5">
-                                <img src="assets/images/thumbs/week-deal-img2.png" alt="" />
+                                <img src={B[1].img} style={{ '--slot-w': '301px', '--slot-h': '227px' }} alt="" />
                             </div>
                         </div>
                     </div>

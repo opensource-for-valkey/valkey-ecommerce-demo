@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 
 
@@ -33,6 +34,7 @@ const SamplePrevArrow = memo((props) => {
 
 
 const HotDealsOne = () => {
+    const B = useBannerProducts('HotDealsOne', 1, { deals: true });
     const P = useCatalogProducts('HotDealsOne', 5);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
 
@@ -102,10 +104,10 @@ const HotDealsOne = () => {
                                 className="position-absolute inset-block-start-0 inset-inline-start-0 z-n1 w-100 h-100 opacity-6"
                             />
                             <div className="hot-deals__thumb">
-                                <img src="assets/images/thumbs/hot-deals-img.png" alt="" />
+                                <img src={B[0].img} style={{ '--slot-w': '235px', '--slot-h': '180px' }} alt="" />
                             </div>
                             <div className="py-xl-4">
-                                <h4 className="text-white mb-8">Fresh Vegetables</h4>
+                                <h4 className="text-white mb-8">{B[0].shortName}</h4><p className="text-white mb-8">{B[0].discountLabel}, now {B[0].price}</p>
                                 <div className="countdown my-32" id="countdown4">
                                     <ul className="countdown-list flex-center flex-wrap">
                                         <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium colon-white">

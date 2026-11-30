@@ -68,6 +68,7 @@ The generated files are committed, so the site works right after cloning:
 | `frontend/public/data/catalog/categories.json` | Two-level category tree |
 | `frontend/public/data/catalog/vendors.json` | Six fictional Hyderabad sellers |
 | `frontend/public/assets/products/abo/` | Product images (256 px) |
+| `frontend/public/assets/products/abo-large/` | 640 px images for banners (84 products; made with `ffmpeg`) |
 
 Load the catalog into Valkey (product JSON documents, category Path Hash, stock counters, listing indexes and the `idx:products` search index):
 
@@ -81,7 +82,7 @@ Rebuild it, for example with more products per subcategory (downloads about 90 M
 scripts/import-catalog.sh -n 24
 ```
 
-Both scripts need `gum` and Node.js.
+Both scripts need `gum` and Node.js. The import also uses `ffmpeg` for the banner images; without it, banners fall back to the small images.
 
 ## Running Tests
 

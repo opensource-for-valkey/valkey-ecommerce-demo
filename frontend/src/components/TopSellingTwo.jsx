@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const TopSellingTwo = () => {
+    const B = useBannerProducts('TopSellingTwo', 1, { deals: true });
     const P = useCatalogProducts('TopSellingTwo', 5);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -79,18 +81,18 @@ const TopSellingTwo = () => {
                             />
                             <div className="py-xl-4 text-center">
                                 <span className="h6 mb-20 text-white">
-                                    Insta360 GO 3S Action Camera - White
+                                    {B[0].shortName}
                                 </span>
                                 <div className="flex-center gap-12 text-white">
                                     <span className="">FROM</span>
-                                    <h4 className="mb-8 text-white">$430</h4>
+                                    <h4 className="mb-8 text-white">{B[0].price}</h4>
                                     <span className="badge-style-two position-relative me-8 bg-main-two-600 text-white text-sm py-2 px-8 rounded-4">
-                                        20% off
+                                        {B[0].discountLabel}
                                     </span>
                                 </div>
                             </div>
                             <img
-                                src="assets/images/thumbs/recommended-img.png"
+                                src={B[0].img} style={{ '--slot-w': '390px', '--slot-h': '398px' }}
                                 alt=""
                                 className="mt-48 d-xxl-block d-none"
                             />

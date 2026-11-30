@@ -295,3 +295,30 @@ img[src^="/assets/products/abo/"] {
   max-height: 70% !important;
   border-radius: 8px;
 }
+
+/* Banner photos (640 px): never larger than the slot the template's placeholder had
+   (--slot-w / --slot-h set inline), and never wider than their column. */
+img[src^="/assets/products/abo-large/"] {
+  width: auto !important;
+  height: auto !important;
+  max-width: min(100%, var(--slot-w, 100%)) !important;
+  max-height: var(--slot-h, 420px) !important;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* Promotional tiles: the photo sits on the right over a quiet brand gradient, the title on the left. */
+.promotional-banner-item {
+  background: var(--valkey-light-misty-lavender);
+}
+.promotional-banner-item > img[src^="/assets/products/abo-large/"] {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: right bottom;
+  padding: 16px 16px 16px 40%;
+  mix-blend-mode: multiply;
+  border-radius: 0;
+}

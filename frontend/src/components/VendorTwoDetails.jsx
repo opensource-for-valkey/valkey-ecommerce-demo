@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
 
 const VendorTwoDetails = () => {
+    const Q = useCatalogProducts('VendorTwoDetailsBestSelling', 6);
     const P = useCatalogProducts('VendorTwoDetails', 12);
   let [grid, setGrid] = useState(false);
 
@@ -243,16 +244,14 @@ const VendorTwoDetails = () => {
                       className='w-100 h-100 rounded-4 overflow-hidden w-76 h-76 flex-shrink-0 bg-color-three flex-center'
                     >
                       <img
-                        src='assets/images/thumbs/best-selling-img1.png'
+                        src={Q[0].img}
                         alt=''
                         className=''
                       />
                     </Link>
                     <div className='flex-grow-1'>
                       <h6 className='text-lg mb-8 fw-medium'>
-                        <Link to='/product-details-two' className='text-line-3'>
-                          Man Fashion Shoe
-                        </Link>
+                        <Link to={Q[0].url} className='text-line-3'>{Q[0].shortName}</Link>
                       </h6>
                       <div className='flex-align gap-6'>
                         <div className='flex-align gap-4'>
@@ -279,7 +278,7 @@ const VendorTwoDetails = () => {
                           (12K)
                         </span>
                       </div>
-                      <h6 className='text-md mb-0 mt-4'>$25</h6>
+                      <h6 className='text-md mb-0 mt-4'>{Q[0].price}</h6>
                     </div>
                   </div>
                   <div className='d-flex align-items-center flex-sm-nowrap flex-wrap gap-16'>
@@ -288,16 +287,14 @@ const VendorTwoDetails = () => {
                       className='w-100 h-100 rounded-4 overflow-hidden w-76 h-76 flex-shrink-0 bg-color-three flex-center'
                     >
                       <img
-                        src='assets/images/thumbs/best-selling-img2.png'
+                        src={Q[1].img}
                         alt=''
                         className=''
                       />
                     </Link>
                     <div className='flex-grow-1'>
                       <h6 className='text-lg mb-8 fw-medium'>
-                        <Link to='/product-details-two' className='text-line-3'>
-                          Woman Fashion Bag
-                        </Link>
+                        <Link to={Q[1].url} className='text-line-3'>{Q[1].shortName}</Link>
                       </h6>
                       <div className='flex-align gap-6'>
                         <div className='flex-align gap-4'>
@@ -324,7 +321,7 @@ const VendorTwoDetails = () => {
                           (12K)
                         </span>
                       </div>
-                      <h6 className='text-md mb-0 mt-4'>$25</h6>
+                      <h6 className='text-md mb-0 mt-4'>{Q[1].price}</h6>
                     </div>
                   </div>
                   <div className='d-flex align-items-center flex-sm-nowrap flex-wrap gap-16'>
@@ -333,16 +330,14 @@ const VendorTwoDetails = () => {
                       className='w-100 h-100 rounded-4 overflow-hidden w-76 h-76 flex-shrink-0 bg-color-three flex-center'
                     >
                       <img
-                        src='assets/images/thumbs/best-selling-img3.png'
+                        src={Q[2].img}
                         alt=''
                         className=''
                       />
                     </Link>
                     <div className='flex-grow-1'>
                       <h6 className='text-lg mb-8 fw-medium'>
-                        <Link to='/product-details-two' className='text-line-3'>
-                          Woman Fashion Tops
-                        </Link>
+                        <Link to={Q[2].url} className='text-line-3'>{Q[2].shortName}</Link>
                       </h6>
                       <div className='flex-align gap-6'>
                         <div className='flex-align gap-4'>
@@ -369,7 +364,7 @@ const VendorTwoDetails = () => {
                           (12K)
                         </span>
                       </div>
-                      <h6 className='text-md mb-0 mt-4'>$25</h6>
+                      <h6 className='text-md mb-0 mt-4'>{Q[2].price}</h6>
                     </div>
                   </div>
                   <div className='d-flex align-items-center flex-sm-nowrap flex-wrap gap-16'>
@@ -378,16 +373,14 @@ const VendorTwoDetails = () => {
                       className='w-100 h-100 rounded-4 overflow-hidden w-76 h-76 flex-shrink-0 bg-color-three flex-center'
                     >
                       <img
-                        src='assets/images/thumbs/best-selling-img4.png'
+                        src={Q[3].img}
                         alt=''
                         className=''
                       />
                     </Link>
                     <div className='flex-grow-1'>
                       <h6 className='text-lg mb-8 fw-medium'>
-                        <Link to='/product-details-two' className='text-line-3'>
-                          Woman Fashion Hat
-                        </Link>
+                        <Link to={Q[3].url} className='text-line-3'>{Q[3].shortName}</Link>
                       </h6>
                       <div className='flex-align gap-6'>
                         <div className='flex-align gap-4'>
@@ -414,7 +407,7 @@ const VendorTwoDetails = () => {
                           (12K)
                         </span>
                       </div>
-                      <h6 className='text-md mb-0 mt-4'>$25</h6>
+                      <h6 className='text-md mb-0 mt-4'>{Q[3].price}</h6>
                     </div>
                   </div>
                   <div className='d-flex align-items-center flex-sm-nowrap flex-wrap gap-16'>
@@ -423,16 +416,14 @@ const VendorTwoDetails = () => {
                       className='w-100 h-100 rounded-4 overflow-hidden w-76 h-76 flex-shrink-0 bg-color-three flex-center'
                     >
                       <img
-                        src='assets/images/thumbs/best-selling-img5.png'
+                        src={Q[4].img}
                         alt=''
                         className=''
                       />
                     </Link>
                     <div className='flex-grow-1'>
                       <h6 className='text-lg mb-8 fw-medium'>
-                        <Link to='/product-details-two' className='text-line-3'>
-                          Woman Fashion
-                        </Link>
+                        <Link to={Q[4].url} className='text-line-3'>{Q[4].shortName}</Link>
                       </h6>
                       <div className='flex-align gap-6'>
                         <div className='flex-align gap-4'>
@@ -459,7 +450,7 @@ const VendorTwoDetails = () => {
                           (12K)
                         </span>
                       </div>
-                      <h6 className='text-md mb-0 mt-4'>$25</h6>
+                      <h6 className='text-md mb-0 mt-4'>{Q[4].price}</h6>
                     </div>
                   </div>
                   <div className='d-flex align-items-center flex-sm-nowrap flex-wrap gap-16'>
@@ -468,16 +459,14 @@ const VendorTwoDetails = () => {
                       className='w-100 h-100 rounded-4 overflow-hidden w-76 h-76 flex-shrink-0 bg-color-three flex-center'
                     >
                       <img
-                        src='assets/images/thumbs/best-selling-img6.png'
+                        src={Q[5].img}
                         alt=''
                         className=''
                       />
                     </Link>
                     <div className='flex-grow-1'>
                       <h6 className='text-lg mb-8 fw-medium'>
-                        <Link to='/product-details-two' className='text-line-3'>
-                          Woman Fashion Bag
-                        </Link>
+                        <Link to={Q[5].url} className='text-line-3'>{Q[5].shortName}</Link>
                       </h6>
                       <div className='flex-align gap-6'>
                         <div className='flex-align gap-4'>
@@ -504,7 +493,7 @@ const VendorTwoDetails = () => {
                           (12K)
                         </span>
                       </div>
-                      <h6 className='text-md mb-0 mt-4'>$25</h6>
+                      <h6 className='text-md mb-0 mt-4'>{Q[5].price}</h6>
                     </div>
                   </div>
                 </div>

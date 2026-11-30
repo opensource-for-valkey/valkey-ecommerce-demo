@@ -1,7 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from "react-slick";
+import { useBannerProducts } from '../helper/catalog'
 const BannerOne = () => {
+    const B = useBannerProducts('BannerOne', 2);
 
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -68,7 +70,7 @@ const BannerOne = () => {
                                 <div className="banner-slider__inner flex-between position-relative">
                                     <div className="banner-item__content">
                                         <h1 className="banner-item__title bounce">
-                                            Daily Grocery Order and Get Express Delivery
+                                            Home, style and pantry picks, delivered across Hyderabad
                                         </h1>
                                         <Link
                                             to="/shop"
@@ -81,7 +83,7 @@ const BannerOne = () => {
                                         </Link>
                                     </div>
                                     <div className="banner-item__thumb">
-                                        <img src="assets/images/thumbs/banner-img1.png" alt="" />
+                                        <img src={B[0].img} style={{ '--slot-w': '597px', '--slot-h': '354px' }} alt="" />
                                     </div>
                                 </div>
                             </div>
@@ -89,20 +91,20 @@ const BannerOne = () => {
                                 <div className="banner-slider__inner flex-between position-relative">
                                     <div className="banner-item__content">
                                         <h1 className="banner-item__title">
-                                            Daily Grocery Order and Get Express Delivery
+                                            {B[1].shortName}
                                         </h1>
                                         <Link
-                                            to="/shop"
+                                            to={B[1].categoryUrl}
                                             className="btn btn-main d-inline-flex align-items-center rounded-pill gap-8"
                                         >
-                                            Explore Shop{" "}
+                                            Shop {B[1].category}{" "}
                                             <span className="icon text-xl d-flex">
                                                 <i className="ph ph-shopping-cart-simple" />{" "}
                                             </span>
                                         </Link>
                                     </div>
                                     <div className="banner-item__thumb">
-                                        <img src="assets/images/thumbs/banner-img3.png" alt="" />
+                                        <img src={B[1].img} style={{ '--slot-w': '534px', '--slot-h': '270px' }} alt="" />
                                     </div>
                                 </div>
                             </div>

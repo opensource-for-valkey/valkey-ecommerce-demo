@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const FeaturedOne = () => {
+    const B = useBannerProducts('FeaturedOne', 1, { deals: true });
     const P = useCatalogProducts('FeaturedOne', 6);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -452,13 +454,13 @@ const FeaturedOne = () => {
                             />
                             <div className="py-xl-4 text-center">
                                 <span className="h6 mb-20 text-white">
-                                    iPhone Smart Phone - Red
+                                    {B[0].shortName}
                                 </span>
                                 <div className="flex-center gap-12 text-white">
                                     <span className="">FROM</span>
-                                    <h4 className="mb-8 text-white">{P[5].price}</h4>
+                                    <h4 className="mb-8 text-white">{B[0].price}</h4>
                                     <span className="badge-style-two position-relative me-8 bg-main-two-600 text-white text-sm py-2 px-8 rounded-4">
-                                        20% off
+                                        {B[0].discountLabel}
                                     </span>
                                 </div>
                                 <Link
@@ -473,7 +475,7 @@ const FeaturedOne = () => {
                                 </Link>
                             </div>
                             <img
-                                src="assets/images/thumbs/featured-product-img.png"
+                                src={B[0].img} style={{ '--slot-w': '225px', '--slot-h': '449px' }}
                                 alt=""
                                 className="d-xxl-inline-flex d-none"
                             />

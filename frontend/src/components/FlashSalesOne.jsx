@@ -97,7 +97,7 @@ const FlashSalesOne = () => {
                                     <img src={P[0].img} alt="" />
                                 </div>
                                 <div className="flash-sales-item__content ms-sm-auto">
-                                    <h6 className="text-32 mb-20">Fresh Vegetables</h6>
+                                    <h6 className="text-32 mb-20">{P[0].shortName}</h6>
                                     <div className="countdown" id="countdown1">
                                         <ul className="countdown-list flex-align flex-wrap">
                                             <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium">
@@ -141,7 +141,7 @@ const FlashSalesOne = () => {
                                     <img src={P[1].img} alt="" />
                                 </div>
                                 <div className="flash-sales-item__content ms-sm-auto">
-                                    <h6 className="text-32 mb-20">Daily Snacks</h6>
+                                    <h6 className="text-32 mb-20">{P[1].shortName}</h6>
                                     <div className="countdown" id="countdown2">
                                         <ul className="countdown-list flex-align flex-wrap">
                                             <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium">
@@ -185,7 +185,7 @@ const FlashSalesOne = () => {
                                     <img src={P[2].img} alt="" />
                                 </div>
                                 <div className="flash-sales-item__content ms-sm-auto">
-                                    <h6 className="text-32 mb-20">Daily Snacks</h6>
+                                    <h6 className="text-32 mb-20">{P[2].shortName}</h6>
                                     <div className="countdown" id="countdown3">
                                         <ul className="countdown-list flex-align flex-wrap">
                                             <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium">

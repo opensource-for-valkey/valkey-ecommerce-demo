@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const TopSellingOne = () => {
+    const B = useBannerProducts('TopSellingOne', 1);
     const P = useCatalogProducts('TopSellingOne', 5);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -93,10 +95,10 @@ const TopSellingOne = () => {
                                     className="position-absolute inset-block-start-0 inset-inline-start-0 z-n1 w-100 h-100"
                                 />
                                 <div className="py-xl-4">
-                                    <h6 className="mb-4 fw-semibold">Polaroid Now+ Gen 2 - White</h6>
-                                    <h5 className="mb-40 fw-semibold">Fresh Vegetables</h5>
+                                    <h6 className="mb-4 fw-semibold">{B[0].shortName}</h6>
+                                    <h5 className="mb-40 fw-semibold">{B[0].price}</h5>
                                     <Link
-                                        to="/cart"
+                                        to={B[0].url}
                                         className="btn text-heading border-neutral-600 hover-bg-neutral-600 hover-text-white py-16 px-24 flex-center d-inline-flex rounded-pill gap-8 fw-medium"
                                         tabIndex={0}
                                     >
@@ -104,7 +106,7 @@ const TopSellingOne = () => {
                                     </Link>
                                 </div>
                                 <div className="d-md-block d-none mt-36">
-                                    <img src="assets/images/thumbs/deal-img.png" alt="" />
+                                    <img src={B[0].img} style={{ '--slot-w': '303px', '--slot-h': '213px' }} alt="" />
                                 </div>
                             </div>
                         </div>

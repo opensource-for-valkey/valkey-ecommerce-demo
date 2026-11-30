@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { getCountdown } from "../helper/Countdown";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const DealsSection = () => {
+    const B = useBannerProducts('DealsSection', 1, { categories: ['shoes', 'jewelry', 'bags-travel'], deals: true });
     const P = useCatalogProducts('DealsSection', 3);
   const [timeLeft, setTimeLeft] = useState(getCountdown());
 
@@ -178,7 +180,7 @@ const DealsSection = () => {
                 </ul>
                 <div className='text-end'>
                   <img
-                    src='assets/images/thumbs/deals-img.png'
+                    src={B[0].img} style={{ '--slot-w': '501px', '--slot-h': '729px' }}
                     alt=''
                     className='pe-xxl-5 pe-lg-4 deals__img'
                   />
@@ -197,8 +199,7 @@ const DealsSection = () => {
                         Deal of The Day
                       </h3>
                       <p className='text-neutral-600'>
-                        Deal of the day for deals on consumer fashion cloths for
-                        many other great daily offers
+                        {B[0].shortName}: {B[0].discountLabel}, now {B[0].price}.
                       </p>
                     </div>
                     <div className='mt-48'>

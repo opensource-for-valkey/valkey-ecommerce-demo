@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const TrendingOne = () => {
+    const B = useBannerProducts('TrendingOne', 2, { deals: true });
     const P = useCatalogProducts('TrendingOne', 42);
     return (
         <section className="trending-productss pt-80">
@@ -119,16 +121,15 @@ const TrendingOne = () => {
                     </div>
                     <div className="trending-products-box rounded-16 overflow-hidden flex-between position-relative mb-24">
                         <div className="d-md-block d-none ps-xxl-5 ps-md-4">
-                            <img src="assets/images/thumbs/trending-products-img1.png" alt="" />
+                            <img src={B[0].img} style={{ '--slot-w': '462px', '--slot-h': '227px' }} alt="" />
                         </div>
                         <div className="trending-products-box__content px-4 d-block w-100 text-center py-32">
                             <h6 className="mb-0 trending-products-box__title">
-                                Laptop Pro <span className="h4 mb-0 fw-semibold">20%</span> off All
-                                Time On Order Now $980
+                                {B[0].shortName}: <span className="h4 mb-0 fw-semibold">{B[0].discountLabel}</span>, now {B[0].price}
                             </h6>
                         </div>
                         <div className="d-md-block d-none pe-xxl-5 me-xxl-5 pe-md-4">
-                            <img src="assets/images/thumbs/trending-products-img2.png" alt="" />
+                            <img src={B[1].img} style={{ '--slot-w': '379px', '--slot-h': '227px' }} alt="" />
                         </div>
                     </div>
                     <div className="tab-content" id="pills-tabContent">

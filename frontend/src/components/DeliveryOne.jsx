@@ -1,7 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useBannerProducts } from '../helper/catalog'
 
 const DeliveryOne = () => {
+    const B = useBannerProducts('DeliveryOne', 2, { categories: ['grocery'] });
     return (
         <div className="delivery-section">
             <div className="container container-lg">
@@ -14,15 +16,15 @@ const DeliveryOne = () => {
                     <div className="row align-items-center">
                         <div className="col-md-3 d-md-block d-none">
                             <div className="delivery__man text-center">
-                                <img src="assets/images/thumbs/delivery-man.png" alt="" />
+                                <img src={B[1].img} style={{ '--slot-w': '296px', '--slot-h': '311px' }} alt="" />
                             </div>
                         </div>
                         <div className="col-md-5 col-sm-7">
                             <div className="text-center">
                                 <h4 className="text-white mb-8">
-                                    We Delivery on Next Day from 10:00 AM to 08:00 PM
+                                    Next-day delivery, 10:00 AM to 8:00 PM
                                 </h4>
-                                <p className="text-white">For Orders starts from $100</p>
+                                <p className="text-white">Free on orders over ₹999</p>
                                 <Link
                                     to="/shop"
                                     className="mt-16 btn btn-main-two fw-medium d-inline-flex align-items-center rounded-pill gap-8"
@@ -36,7 +38,7 @@ const DeliveryOne = () => {
                             </div>
                         </div>
                         <div className="col-md-4 col-sm-5 d-sm-block d-none">
-                            <img src="assets/images/thumbs/special-snacks-img.png" alt="" />
+                            <img src={B[0].img} style={{ '--slot-w': '511px', '--slot-h': '250px' }} alt="" />
                         </div>
                     </div>
                 </div>

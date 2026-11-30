@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const NewArrivalThree = () => {
+    const B = useBannerProducts('NewArrivalThree', 14, { categories: ['shoes', 'jewelry', 'bags-travel'], deals: true });
     const P = useCatalogProducts('NewArrivalThree', 42);
   return (
     <section className='new-arrival-three py-120 overflow-hidden'>
@@ -130,14 +132,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[0].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[0].discountLabel}</h5>
                         <Link
                           to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
@@ -793,7 +795,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[1].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -801,7 +803,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[1].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -817,7 +819,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[1].discount ? <>{B[1].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -843,14 +845,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[2].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[2].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -1505,7 +1507,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[3].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -1513,7 +1515,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[3].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -1529,7 +1531,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[3].discount ? <>{B[3].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -1555,14 +1557,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[4].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[4].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -2217,7 +2219,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[5].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -2225,7 +2227,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[5].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -2241,7 +2243,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[5].discount ? <>{B[5].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -2267,14 +2269,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[6].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[6].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -2929,7 +2931,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[7].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -2937,7 +2939,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[7].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -2953,7 +2955,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[7].discount ? <>{B[7].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -2979,14 +2981,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[8].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[8].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -3641,7 +3643,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[9].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -3649,7 +3651,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[9].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -3665,7 +3667,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[9].discount ? <>{B[9].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -3691,14 +3693,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[10].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[10].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -4353,7 +4355,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[11].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -4361,7 +4363,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[11].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -4377,7 +4379,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[11].discount ? <>{B[11].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -4403,14 +4405,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[12].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[12].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -5065,7 +5067,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[13].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -5073,7 +5075,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[13].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -5089,7 +5091,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[13].discount ? <>{B[13].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>

@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const BestSellsOne = () => {
+    const B = useBannerProducts('BestSellsOne', 1, { categories: ['grocery'] });
     const P = useCatalogProducts('BestSellsOne', 4);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
 
@@ -368,11 +370,11 @@ const BestSellsOne = () => {
                                     className="position-absolute inset-block-start-0 inset-inline-start-0 z-n1 w-100 h-100 cover-img"
                                 />
                                 <div className="d-xxl-block d-none">
-                                    <img src="assets/images/thumbs/special-snacks-img.png" alt="" />
+                                    <img src={B[0].img} style={{ '--slot-w': '511px', '--slot-h': '250px' }} alt="" />
                                 </div>
                             </div>
                             <div className="py-xl-4">
-                                <h4 className="mb-8">Special Snacks</h4>
+                                <h4 className="mb-8">{B[0].shortName}</h4>
                                 <div className="countdown my-32" id="countdown5">
                                     <ul className="countdown-list style-two flex-center flex-wrap">
 

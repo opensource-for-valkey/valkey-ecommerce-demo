@@ -5,14 +5,16 @@
 // picks a deterministic sample per category, and writes:
 //   frontend/public/data/catalog/{categories,vendors,products}.json
 //   frontend/public/assets/products/abo/<image_id>.jpg   (ABO "small" images, up to 256 px)
+//   frontend/public/assets/products/abo-large/<image_id>.jpg  (640 px banner images; needs ffmpeg)
 //
 // Names, descriptions, brands, attributes, keywords and images come from ABO
 // (Amazon.com, CC BY 4.0). Prices, ratings, inventory, vendors and IDs are synthetic.
 //
 // Usage: node scripts/catalog/build-catalog.mjs --abo-dir .cache/abo [--per-category 12]
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
@@ -22,8 +24,15 @@ import { createGunzip } from 'node:zlib';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT_DATA = path.join(ROOT, 'frontend', 'public', 'data', 'catalog');
 const OUT_IMAGES = path.join(ROOT, 'frontend', 'public', 'assets', 'products', 'abo');
+const OUT_LARGE = path.join(ROOT, 'frontend', 'public', 'assets', 'products', 'abo-large');
 const IMAGE_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/small/';
+const ORIGINAL_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/original/';
 const IMAGE_URL_PATH = '/assets/products/abo/';
+const LARGE_URL_PATH = '/assets/products/abo-large/';
+// Banners need bigger photos than the 256 px "small" set: the most popular products of each
+// top-level category also get a 640 px image, resized from the original with ffmpeg.
+const LARGE_PER_CATEGORY = 6;
+const LARGE_SIZE = 640;
 const IMAGES_PER_PRODUCT = 2;
 
 const args = Object.fromEntries(
@@ -335,6 +344,54 @@ async function downloadImages(jobs) {
   return fetched;
 }
 
+function hasFfmpeg() {
+  try {
+    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Download the original of each primary image and resize it to LARGE_SIZE px (longest side).
+async function makeLargeImages(products, categories, images) {
+  if (!hasFfmpeg()) {
+    console.error('ffmpeg not found: skipping banner images (banners fall back to the small images)');
+    return 0;
+  }
+  mkdirSync(OUT_LARGE, { recursive: true });
+  const topOf = new Map(categories.map((c) => [c.id, c.parentId ?? c.id]));
+  const groups = new Map();
+  for (const p of products) {
+    const top = topOf.get(p.categoryId);
+    if (!groups.has(top)) groups.set(top, []);
+    groups.get(top).push(p);
+  }
+  let made = 0;
+  for (const list of groups.values()) {
+    for (const p of list.sort((a, b) => b.popularity - a.popularity).slice(0, LARGE_PER_CATEGORY)) {
+      const primary = p.images[0];
+      const imageId = path.parse(primary.url).name;
+      const target = path.join(OUT_LARGE, `${imageId}.jpg`);
+      if (!existsSync(target)) {
+        const res = await fetch(ORIGINAL_BASE_URL + images.get(imageId).path);
+        if (!res.ok) throw new Error(`Original image ${imageId}: HTTP ${res.status}`);
+        const source = `${target}.src`;
+        await writeFile(source, Buffer.from(await res.arrayBuffer()));
+        execFileSync('ffmpeg', [
+          '-v', 'error', '-y', '-i', source,
+          '-vf', `scale='min(${LARGE_SIZE},iw)':'min(${LARGE_SIZE},ih)':force_original_aspect_ratio=decrease`,
+          '-q:v', '4', target,
+        ]);
+        rmSync(source);
+        made += 1;
+      }
+      primary.largeUrl = `${LARGE_URL_PATH}${imageId}.jpg`;
+    }
+  }
+  return made;
+}
+
 async function main() {
   const images = await loadImages();
   const { categories, childBySlug } = buildCategories();
@@ -361,6 +418,7 @@ async function main() {
     }
   }
   const fetched = await downloadImages(jobs);
+  const large = await makeLargeImages(products, categories, images);
 
   mkdirSync(OUT_DATA, { recursive: true });
   const write = (name, data) => writeFileSync(path.join(OUT_DATA, name), `${JSON.stringify(data, null, 2)}\n`);
@@ -368,7 +426,7 @@ async function main() {
   write('vendors.json', vendors);
   write('products.json', products);
 
-  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, products: products.length, images: jobs.length, imagesDownloaded: fetched }));
+  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, products: products.length, images: jobs.length, imagesDownloaded: fetched, bannerImagesMade: large }));
 }
 
 main().catch((err) => { console.error(err.message); process.exit(1); });

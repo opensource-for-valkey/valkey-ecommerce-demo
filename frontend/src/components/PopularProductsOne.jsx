@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogCategories } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const PopularProductsOne = () => {
+    const B = useBannerProducts('PopularProductsOne', 2, { deals: true });
     const C = useCatalogCategories(8);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
 
@@ -38,12 +40,12 @@ const PopularProductsOne = () => {
                             className="position-absolute inset-block-start-0 inset-block-start-0 w-100 h-100 z-n1"
                         />
                         <div className="d-lg-block d-none ps-32">
-                            <img src="assets/images/thumbs/expensive-offer1.png" alt="" />
+                            <img src={B[0].img} style={{ '--slot-w': '479px', '--slot-h': '227px' }} alt="" />
                         </div>
                         <div className="popular-products-box__content px-sm-4 d-block w-100 text-center py-20">
                             <div className="flex-align gap-16 justify-content-center">
                                 <h6 className="mb-0">Exclusive Offer</h6>
-                                <h4 className="mb-0">45% OFF</h4>
+                                <h4 className="mb-0">{B[0].discount ? `${B[0].discount}% OFF` : B[0].price}</h4>
                             </div>
                             <div className="countdown mt-4" id="countdown10">
                                 <ul className="countdown-list style-four flex-center flex-wrap">
@@ -67,7 +69,7 @@ const PopularProductsOne = () => {
                             </div>
                         </div>
                         <div className="d-lg-block d-none ">
-                            <img src="assets/images/thumbs/expensive-offer2.png" alt="" />
+                            <img src={B[1].img} style={{ '--slot-w': '479px', '--slot-h': '227px' }} alt="" />
                         </div>
                     </div>
                     <div className="row gy-4">
