@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Slider from "react-slick";
+import { useBannerProducts } from '../helper/catalog'
 
 const InstagramSection = () => {
+    const B = useBannerProducts('InstagramSection', 5, { categories: ['shoes', 'jewelry', 'bags-travel'] });
   const NextArrow = ({ onClick }) => (
     <button
       onClick={onClick}
@@ -94,7 +96,7 @@ const InstagramSection = () => {
           <Slider {...settings}>
             <div>
               <div className='instagram-item rounded-24 overflow-hidden position-relative'>
-                <img src='assets/images/thumbs/instagram-img1.png' alt='' />
+                <img src={B[0].img} alt='' />
                 <Link
                   to='https://www.instagram.com'
                   className='w-72 h-72 bg-black bg-opacity-50 text-white text-32 position-absolute top-50 start-50 translate-middle flex-center rounded-circle hover-bg-main-two-600 hover-text-white'
@@ -105,7 +107,7 @@ const InstagramSection = () => {
             </div>
             <div>
               <div className='instagram-item rounded-24 overflow-hidden position-relative'>
-                <img src='assets/images/thumbs/instagram-img2.png' alt='' />
+                <img src={B[1].img} alt='' />
                 <Link
                   to='https://www.instagram.com'
                   className='w-72 h-72 bg-black bg-opacity-50 text-white text-32 position-absolute top-50 start-50 translate-middle flex-center rounded-circle hover-bg-main-two-600 hover-text-white'
@@ -116,7 +118,7 @@ const InstagramSection = () => {
             </div>
             <div>
               <div className='instagram-item rounded-24 overflow-hidden position-relative'>
-                <img src='assets/images/thumbs/instagram-img3.png' alt='' />
+                <img src={B[2].img} alt='' />
                 <Link
                   to='https://www.instagram.com'
                   className='w-72 h-72 bg-black bg-opacity-50 text-white text-32 position-absolute top-50 start-50 translate-middle flex-center rounded-circle hover-bg-main-two-600 hover-text-white'
@@ -127,7 +129,7 @@ const InstagramSection = () => {
             </div>
             <div>
               <div className='instagram-item rounded-24 overflow-hidden position-relative'>
-                <img src='assets/images/thumbs/instagram-img4.png' alt='' />
+                <img src={B[3].img} alt='' />
                 <Link
                   to='https://www.instagram.com'
                   className='w-72 h-72 bg-black bg-opacity-50 text-white text-32 position-absolute top-50 start-50 translate-middle flex-center rounded-circle hover-bg-main-two-600 hover-text-white'
@@ -138,7 +140,7 @@ const InstagramSection = () => {
             </div>
             <div>
               <div className='instagram-item rounded-24 overflow-hidden position-relative'>
-                <img src='assets/images/thumbs/instagram-img2.png' alt='' />
+                <img src={B[4].img} alt='' />
                 <Link
                   to='https://www.instagram.com'
                   className='w-72 h-72 bg-black bg-opacity-50 text-white text-32 position-absolute top-50 start-50 translate-middle flex-center rounded-circle hover-bg-main-two-600 hover-text-white'

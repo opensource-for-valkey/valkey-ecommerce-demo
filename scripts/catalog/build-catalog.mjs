@@ -6,6 +6,7 @@
 //   frontend/public/data/catalog/{categories,vendors,products}.json
 //   frontend/public/assets/products/abo/<image_id>.jpg   (ABO "small" images, up to 256 px)
 //   frontend/public/assets/products/abo-large/<image_id>.jpg  (640 px banner images; needs ffmpeg)
+//   frontend/public/assets/images/catalog/*.svg  (text badges standing in for vendor and brand logos)
 //
 // Names, descriptions, brands, attributes, keywords and images come from ABO
 // (Amazon.com, CC BY 4.0). Prices, ratings, inventory, vendors and IDs are synthetic.
@@ -25,6 +26,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const OUT_DATA = path.join(ROOT, 'frontend', 'public', 'data', 'catalog');
 const OUT_IMAGES = path.join(ROOT, 'frontend', 'public', 'assets', 'products', 'abo');
 const OUT_LARGE = path.join(ROOT, 'frontend', 'public', 'assets', 'products', 'abo-large');
+const OUT_BADGES = path.join(ROOT, 'frontend', 'public', 'assets', 'images', 'catalog');
+const BADGE_URL_PATH = '/assets/images/catalog/';
+const TOP_BRANDS = 12;
 const IMAGE_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/small/';
 const ORIGINAL_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/original/';
 const IMAGE_URL_PATH = '/assets/products/abo/';
@@ -392,6 +396,98 @@ async function makeLargeImages(products, categories, images) {
   return made;
 }
 
+// ---------------------------------------------------------------- text badges
+// The dataset has no logos, so vendors get an initials badge and brands a wordmark tile,
+// drawn in Valkey brand colours.
+const xml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FONT = `font-family="Play, 'Arial Narrow', Arial, sans-serif" font-weight="700"`;
+const BADGE_COLOURS = [
+  ['#30176E', '#FFFDFA'], // ValkeyPurpleIndigo / ValkeyBestWhite
+  ['#1A2026', '#FFFDFA'], // ValkeyBlackDenim
+  ['#642637', '#FFFDFA'], // ValkeyPalaceBurgundy
+  ['#6983FF', '#1A2026'], // ValkeyBlueAura / ValkeyBlackDenim
+];
+
+function initials(name) {
+  const words = name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w && !['co', 'the', 'and', 'of'].includes(w.toLowerCase()));
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase();
+}
+
+function vendorBadge(name, i) {
+  const [bg, fg] = BADGE_COLOURS[i % BADGE_COLOURS.length];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="${xml(name)}">`
+    + `<circle cx="64" cy="64" r="64" fill="${bg}"/>`
+    + `<text x="64" y="64" dy=".35em" text-anchor="middle" ${FONT} font-size="50" fill="${fg}">${xml(initials(name))}</text></svg>\n`;
+}
+
+function brandBadge(name) {
+  // Up to two lines, sized to fit a 300 x 150 tile.
+  const words = name.split(/\s+/);
+  let lines = [name];
+  if (name.length > 14 && words.length > 1) {
+    let best = null;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(' ');
+      const b = words.slice(k).join(' ');
+      const w = Math.max(a.length, b.length);
+      if (!best || w < best[0]) best = [w, [a, b]];
+    }
+    lines = best[1];
+  }
+  const longest = Math.max(...lines.map((l) => l.length));
+  const size = Math.min(44, Math.floor(250 / (longest * 0.58)));
+  const lineHeight = size * 1.15;
+  const top = 75 - ((lines.length - 1) * lineHeight) / 2;
+  const text = lines
+    .map((l, j) => `<text x="150" y="${(top + j * lineHeight).toFixed(1)}" dy=".35em" text-anchor="middle" ${FONT} font-size="${size}" fill="#1A2026">${xml(l)}</text>`)
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" width="300" height="150" role="img" aria-label="${xml(name)}">`
+    + `<rect x="1" y="1" width="298" height="148" rx="16" fill="#F7FBFE" stroke="#D3DDE7" stroke-width="2"/>${text}</svg>\n`;
+}
+
+function appBadge(platform) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 80" width="270" height="80" role="img" aria-label="${platform} app coming soon">`
+    + `<rect x="1" y="1" width="268" height="78" rx="14" fill="#30176E" stroke="#6983FF" stroke-width="2"/>`
+    + `<text x="135" y="30" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-size="16" fill="#D3DDE7">Coming soon</text>`
+    + `<text x="135" y="58" text-anchor="middle" ${FONT} font-size="26" fill="#FFFDFA">${platform} app</text></svg>\n`;
+}
+
+function paymentBadge() {
+  const methods = ['UPI', 'Cards', 'Net banking', 'Cash on delivery'];
+  let x = 1;
+  const pills = methods.map((m) => {
+    const w = Math.round(m.length * 8.2 + 22);
+    const pill = `<rect x="${x}" y="1" width="${w}" height="32" rx="16" fill="#2D2471" stroke="#6983FF"/>`
+      + `<text x="${x + w / 2}" y="17" dy=".35em" text-anchor="middle" font-family="'Open Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#F7FBFE">${m}</text>`;
+    x += w + 8;
+    return pill;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x - 7} 34" width="${x - 7}" height="34" role="img" aria-label="UPI, cards, net banking and cash on delivery">${pills}</svg>\n`;
+}
+
+function writeBadges(vendors, products) {
+  mkdirSync(OUT_BADGES, { recursive: true });
+  vendors.forEach((v, i) => {
+    writeFileSync(path.join(OUT_BADGES, `vendor-${v.slug}.svg`), vendorBadge(v.name, i));
+    v.logo = `${BADGE_URL_PATH}vendor-${v.slug}.svg`;
+  });
+  const counts = new Map();
+  for (const p of products) if (p.brand !== 'Unbranded') counts.set(p.brand, (counts.get(p.brand) ?? 0) + 1);
+  const brands = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, TOP_BRANDS)
+    .map(([name, productCount]) => {
+      const slug = slugify(name);
+      writeFileSync(path.join(OUT_BADGES, `brand-${slug}.svg`), brandBadge(name));
+      return { name, slug, productCount, logo: `${BADGE_URL_PATH}brand-${slug}.svg` };
+    });
+  writeFileSync(path.join(OUT_BADGES, 'payment-methods.svg'), paymentBadge());
+  for (const platform of ['iOS', 'Android']) {
+    writeFileSync(path.join(OUT_BADGES, `app-${platform.toLowerCase()}-soon.svg`), appBadge(platform));
+  }
+  return brands;
+}
+
 async function main() {
   const images = await loadImages();
   const { categories, childBySlug } = buildCategories();
@@ -420,13 +516,16 @@ async function main() {
   const fetched = await downloadImages(jobs);
   const large = await makeLargeImages(products, categories, images);
 
+  const brands = writeBadges(vendors, products);
+
   mkdirSync(OUT_DATA, { recursive: true });
   const write = (name, data) => writeFileSync(path.join(OUT_DATA, name), `${JSON.stringify(data, null, 2)}\n`);
   write('categories.json', categories);
   write('vendors.json', vendors);
   write('products.json', products);
+  write('brands.json', brands);
 
-  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, products: products.length, images: jobs.length, imagesDownloaded: fetched, bannerImagesMade: large }));
+  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, brands: brands.length, products: products.length, images: jobs.length, imagesDownloaded: fetched, bannerImagesMade: large }));
 }
 
 main().catch((err) => { console.error(err.message); process.exit(1); });

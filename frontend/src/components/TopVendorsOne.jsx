@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogProducts } from '../helper/catalog'
+import { useCatalogVendors } from '../helper/catalog'
 
 const TopVendorsOne = () => {
+    const V = useCatalogVendors(8);
     const P = useCatalogProducts('TopVendorsOne', 40);
     return (
         <section className="top-vendors py-80">
@@ -23,11 +25,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo1.png"
-                                    alt=""
+                                    src={V[0].logo}
+                                    alt={V[0].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Organic Market</h6>
+                                <h6 className="title mt-32">{V[0].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -35,7 +37,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -61,11 +63,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo2.png"
-                                    alt=""
+                                    src={V[1].logo}
+                                    alt={V[1].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Safeway</h6>
+                                <h6 className="title mt-32">{V[1].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -73,7 +75,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -99,11 +101,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo3.png"
-                                    alt=""
+                                    src={V[2].logo}
+                                    alt={V[2].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Food Max</h6>
+                                <h6 className="title mt-32">{V[2].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -111,7 +113,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -137,11 +139,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo4.png"
-                                    alt=""
+                                    src={V[3].logo}
+                                    alt={V[3].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">HRmart</h6>
+                                <h6 className="title mt-32">{V[3].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -149,7 +151,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -175,11 +177,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo5.png"
-                                    alt=""
+                                    src={V[4].logo}
+                                    alt={V[4].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Lucky Supermarket</h6>
+                                <h6 className="title mt-32">{V[4].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -187,7 +189,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -213,11 +215,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo6.png"
-                                    alt=""
+                                    src={V[5].logo}
+                                    alt={V[5].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Arico Farmer</h6>
+                                <h6 className="title mt-32">{V[5].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -225,7 +227,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -251,11 +253,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo7.png"
-                                    alt=""
+                                    src={V[6].logo}
+                                    alt={V[6].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Farmer Market</h6>
+                                <h6 className="title mt-32">{V[6].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -263,7 +265,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -289,11 +291,11 @@ const TopVendorsOne = () => {
                         <div className="vendor-card text-center px-16 pb-24">
                             <div className="">
                                 <img
-                                    src="assets/images/thumbs/vendor-logo8.png"
-                                    alt=""
+                                    src={V[7].logo}
+                                    alt={V[7].name}
                                     className="vendor-card__logo m-12"
                                 />
-                                <h6 className="title mt-32">Foodsco</h6>
+                                <h6 className="title mt-32">{V[7].name}</h6>
                                 <span className="text-heading text-sm d-block">
                                     Delivery by 6:15am
                                 </span>
@@ -301,7 +303,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    $5 off Snack &amp; Candy
+                                    ₹100 off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">

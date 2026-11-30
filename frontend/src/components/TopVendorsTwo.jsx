@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
+import { useCatalogVendors } from '../helper/catalog'
 
 const TopVendorsTwo = () => {
+    const V = useCatalogVendors(4);
     const P = useCatalogProducts('TopVendorsTwo', 24);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -65,11 +67,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[0].logo}
+                                        alt={V[0].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Organic Market</h6>
+                                    <h6 className="title mt-32 text-lg">{V[0].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -139,11 +141,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[1].logo}
+                                        alt={V[1].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Best Buy</h6>
+                                    <h6 className="title mt-32 text-lg">{V[1].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -212,11 +214,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[2].logo}
+                                        alt={V[2].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Organic Market</h6>
+                                    <h6 className="title mt-32 text-lg">{V[2].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -285,11 +287,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[3].logo}
+                                        alt={V[3].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Best Buy</h6>
+                                    <h6 className="title mt-32 text-lg">{V[3].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />

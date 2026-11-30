@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
+import { useCatalogVendors } from '../helper/catalog'
 
 const VendorTwoDetails = () => {
+    const V = useCatalogVendors(1);
     const Q = useCatalogProducts('VendorTwoDetailsBestSelling', 6);
     const P = useCatalogProducts('VendorTwoDetails', 12);
   let [grid, setGrid] = useState(false);
@@ -31,8 +33,8 @@ const VendorTwoDetails = () => {
                 <div className='d-flex align-items-center justify-content-between'>
                   <span className='w-80 h-80 flex-center bg-white rounded-8 flex-shrink-0'>
                     <img
-                      src='assets/images/thumbs/vendors-two-icon1.png'
-                      alt=''
+                      src={V[0].logo}
+                      alt={V[0].name}
                     />
                   </span>
                   <div className='d-flex flex-column gap-24'>

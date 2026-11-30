@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
+import { useCatalogVendors } from '../helper/catalog'
 
 const VendorsList = () => {
+    const V = useCatalogVendors(12);
     const P = useCatalogProducts('VendorsList', 60);
   return (
     <section className='vendors-list py-80'>
@@ -42,13 +44,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo1.png'
-                  alt=''
+                  src={V[0].logo}
+                  alt={V[0].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Organic Market
+                  <Link to={V[0].url} className=''>
+                    {V[0].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -58,7 +60,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -84,13 +86,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo2.png'
-                  alt=''
+                  src={V[1].logo}
+                  alt={V[1].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Safeway
+                  <Link to={V[1].url} className=''>
+                    {V[1].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -100,7 +102,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -126,13 +128,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo3.png'
-                  alt=''
+                  src={V[2].logo}
+                  alt={V[2].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Food Max
+                  <Link to={V[2].url} className=''>
+                    {V[2].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -142,7 +144,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -168,13 +170,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo4.png'
-                  alt=''
+                  src={V[3].logo}
+                  alt={V[3].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    HRmart
+                  <Link to={V[3].url} className=''>
+                    {V[3].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -184,7 +186,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -210,13 +212,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo5.png'
-                  alt=''
+                  src={V[4].logo}
+                  alt={V[4].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Lucky Supermarket
+                  <Link to={V[4].url} className=''>
+                    {V[4].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -226,7 +228,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -252,13 +254,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo6.png'
-                  alt=''
+                  src={V[5].logo}
+                  alt={V[5].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Arico Farmer
+                  <Link to={V[5].url} className=''>
+                    {V[5].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -268,7 +270,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -294,13 +296,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo7.png'
-                  alt=''
+                  src={V[6].logo}
+                  alt={V[6].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Farmer Market
+                  <Link to={V[6].url} className=''>
+                    {V[6].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -310,7 +312,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -336,13 +338,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo8.png'
-                  alt=''
+                  src={V[7].logo}
+                  alt={V[7].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Foodsco
+                  <Link to={V[7].url} className=''>
+                    {V[7].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -352,7 +354,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -378,13 +380,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo1.png'
-                  alt=''
+                  src={V[8].logo}
+                  alt={V[8].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Organic Market
+                  <Link to={V[8].url} className=''>
+                    {V[8].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -394,7 +396,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -420,13 +422,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo2.png'
-                  alt=''
+                  src={V[9].logo}
+                  alt={V[9].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Safeway
+                  <Link to={V[9].url} className=''>
+                    {V[9].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -436,7 +438,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -462,13 +464,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo3.png'
-                  alt=''
+                  src={V[10].logo}
+                  alt={V[10].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    Food Max
+                  <Link to={V[10].url} className=''>
+                    {V[10].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -478,7 +480,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -504,13 +506,13 @@ const VendorsList = () => {
             <div className='vendor-card text-center px-16 pb-24'>
               <div className=''>
                 <img
-                  src='assets/images/thumbs/vendor-logo4.png'
-                  alt=''
+                  src={V[11].logo}
+                  alt={V[11].name}
                   className='vendor-card__logo m-12'
                 />
                 <h6 className='title mt-32'>
-                  <Link to='/vendor-details' className=''>
-                    HRmart
+                  <Link to={V[11].url} className=''>
+                    {V[11].name}
                   </Link>
                 </h6>
                 <span className='text-heading text-sm d-block'>
@@ -520,7 +522,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  $5 off Snack &amp; Candy
+                  ₹100 off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>

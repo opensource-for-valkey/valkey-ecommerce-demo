@@ -14,7 +14,7 @@ const ShippingTwo = () => {
                             <div className="">
                                 <h6 className="mb-0">Free Shipping</h6>
                                 <span className="text-sm text-heading">
-                                    Free shipping all over the US
+                                    On orders over ₹999 across Hyderabad
                                 </span>
                             </div>
                         </div>
@@ -27,7 +27,7 @@ const ShippingTwo = () => {
                             <div className="">
                                 <h6 className="mb-0"> 100% Satisfaction</h6>
                                 <span className="text-sm text-heading">
-                                    Free shipping all over the US
+                                    Easy 7-day returns
                                 </span>
                             </div>
                         </div>
@@ -40,7 +40,7 @@ const ShippingTwo = () => {
                             <div className="">
                                 <h6 className="mb-0"> Secure Payments</h6>
                                 <span className="text-sm text-heading">
-                                    Free shipping all over the US
+                                    UPI, cards and net banking
                                 </span>
                             </div>
                         </div>
@@ -53,7 +53,7 @@ const ShippingTwo = () => {
                             <div className="">
                                 <h6 className="mb-0"> 24/7 Support</h6>
                                 <span className="text-sm text-heading">
-                                    Free shipping all over the US
+                                    Chat, phone or email, any time
                                 </span>
                             </div>
                         </div>

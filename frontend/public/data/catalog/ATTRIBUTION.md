@@ -24,4 +24,4 @@ subcategories and changed them as follows:
 
 Each product keeps its original ABO item ID in `source.itemId`.
 
-`categories.json` and `vendors.json` are original to this project.
+`categories.json` and `vendors.json` are original to this project. `brands.json` lists the 12 most common brand names in the sample. The vendor, brand, app and payment badges in `frontend/public/assets/images/catalog/` are plain text drawn by `scripts/catalog/build-catalog.mjs`; they are not the brands' logos.

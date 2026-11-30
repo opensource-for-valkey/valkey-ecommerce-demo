@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useCatalogBrands } from '../helper/catalog'
 
 const BrandOne = () => {
+    const BR = useCatalogBrands(9);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (
@@ -97,31 +99,31 @@ const BrandOne = () => {
                     <div className="brand-slider arrow-style-two">
                         <Slider {...settings}>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img1.png" alt="" />
+                                <img src={BR[0].logo} alt={BR[0].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img2.png" alt="" />
+                                <img src={BR[1].logo} alt={BR[1].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img3.png" alt="" />
+                                <img src={BR[2].logo} alt={BR[2].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img4.png" alt="" />
+                                <img src={BR[3].logo} alt={BR[3].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img5.png" alt="" />
+                                <img src={BR[4].logo} alt={BR[4].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img6.png" alt="" />
+                                <img src={BR[5].logo} alt={BR[5].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img7.png" alt="" />
+                                <img src={BR[6].logo} alt={BR[6].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img8.png" alt="" />
+                                <img src={BR[7].logo} alt={BR[7].name} />
                             </div>
                             <div className="brand-item">
-                                <img src="assets/images/thumbs/brand-img3.png" alt="" />
+                                <img src={BR[8].logo} alt={BR[8].name} />
                             </div>
                         </Slider>
                     </div>

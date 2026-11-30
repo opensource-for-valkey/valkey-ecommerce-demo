@@ -322,3 +322,8 @@ img[src^="/assets/products/abo-large/"] {
   mix-blend-mode: multiply;
   border-radius: 0;
 }
+
+/* The delivery strip is shorter than its old placeholders: keep both photos inside it. */
+.delivery img[src^="/assets/products/abo-large/"] {
+  max-height: 200px !important;
+}

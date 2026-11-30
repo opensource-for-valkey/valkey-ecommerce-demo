@@ -14,8 +14,8 @@ async function fetchJson(name) {
 
 export function loadCatalog() {
   if (!cache) {
-    cache = Promise.all([fetchJson('products.json'), fetchJson('categories.json'), fetchJson('vendors.json')])
-      .then(([products, categories, vendors]) => ({ products, categories, vendors }))
+    cache = Promise.all(['products', 'categories', 'vendors', 'brands'].map((n) => fetchJson(`${n}.json`)))
+      .then(([products, categories, vendors, brands]) => ({ products, categories, vendors, brands }))
       .catch((err) => {
         cache = undefined; // allow a retry on the next mount
         throw err;
@@ -48,7 +48,7 @@ export const formatCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 
 // Each template section asks for `count` products by name. The section name picks a theme
 // (newest, discounted, grocery, ...) and an offset, so sections show different products.
 const BLANK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const PLACEHOLDER = { id: '', url: '/shop', img: BLANK_IMAGE, name: '', shortName: '', price: '', oldPrice: '', rating: '', reviews: '', vendor: '', brand: '' };
+const PLACEHOLDER = { id: '', url: '/shop', img: BLANK_IMAGE, name: '', shortName: '', price: '', oldPrice: '', rating: '', reviews: '', vendor: '', vendorLogo: BLANK_IMAGE, brand: '' };
 
 const byPopularity = (a, b) => b.popularity - a.popularity;
 const THEMES = [
@@ -82,7 +82,8 @@ function toCard(p, vendors) {
     oldPrice: p.price.compareAt ? formatPrice(p.price.compareAt) : '',
     rating: p.ratings.average.toFixed(1),
     reviews: formatCount(p.ratings.count),
-    vendor: vendors.get(p.vendorId) ?? '',
+    vendor: vendors.get(p.vendorId)?.name ?? '',
+    vendorLogo: vendors.get(p.vendorId)?.logo ?? BLANK_IMAGE,
     brand: p.brand,
   };
 }
@@ -91,7 +92,7 @@ export function pickProducts(catalog, section, count) {
   const topSlug = new Map();
   const bySlug = new Map(catalog.categories.map((c) => [c.id, c]));
   for (const c of catalog.categories) topSlug.set(c.id, c.parentId ? bySlug.get(c.parentId).slug : c.slug);
-  const vendors = new Map(catalog.vendors.map((v) => [v.id, v.name]));
+  const vendors = new Map(catalog.vendors.map((v) => [v.id, v]));
   const theme = THEMES.find(([re]) => re.test(section));
   let pool = theme ? theme[1](catalog.products, topSlug) : catalog.products.slice().sort(byPopularity);
   if (pool.length < count) pool = catalog.products.slice().sort(byPopularity);
@@ -171,7 +172,7 @@ export function pickBanners(catalog, section, count, { categories, deals = false
     pool = pool.filter((p) => !seen.has(top(p).id) && seen.add(top(p).id));
     start = hashOffset(section, pool.length);
   }
-  const vendors = new Map(catalog.vendors.map((v) => [v.id, v.name]));
+  const vendors = new Map(catalog.vendors.map((v) => [v.id, v]));
   return Array.from({ length: count }, (_, i) => {
     const p = pool[(start + i) % pool.length];
     const card = toCard(p, vendors);
@@ -199,4 +200,31 @@ export function useBannerProducts(section, count, options) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [catalog, section, count, key],
   );
+}
+
+// ---------------------------------------------------------------- vendors and brands
+// Vendor and brand cards: name, text-badge logo (SVG), link. Cycles when a section has more
+// slots than the catalog has vendors or brands. Returns placeholders until the catalog loads.
+export function useCatalogVendors(count) {
+  const { catalog } = useCatalog();
+  return useMemo(() => {
+    if (!catalog) return Array.from({ length: count }, () => ({ name: '', logo: BLANK_IMAGE, url: '/vendor', rating: '' }));
+    const vendors = catalog.vendors.map((v) => ({
+      name: v.name,
+      logo: v.logo ?? BLANK_IMAGE,
+      url: '/vendor-details',
+      rating: v.rating.toFixed(1),
+      products: v.totalProducts,
+    }));
+    return Array.from({ length: count }, (_, i) => vendors[i % vendors.length]);
+  }, [catalog, count]);
+}
+
+export function useCatalogBrands(count) {
+  const { catalog } = useCatalog();
+  return useMemo(() => {
+    if (!catalog) return Array.from({ length: count }, () => ({ name: '', logo: BLANK_IMAGE, url: '/shop' }));
+    const brands = catalog.brands.map((b) => ({ name: b.name, logo: b.logo, url: `/shop?brand=${encodeURIComponent(b.name)}` }));
+    return Array.from({ length: count }, (_, i) => brands[i % brands.length]);
+  }, [catalog, count]);
 }

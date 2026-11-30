@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import ReactSlider from "react-slider";
 import { useCatalogProducts } from '../helper/catalog'
+import { useCatalogVendors } from '../helper/catalog'
 
 const VendorsListTwo = () => {
+    const V = useCatalogVendors(1);
     const P = useCatalogProducts('VendorsListTwo', 20);
   let [active, setActive] = useState(false);
   let sidebarController = () => {
@@ -26,11 +28,11 @@ const VendorsListTwo = () => {
               <div className='d-flex flex-column gap-12 px-lg-0 px-16 py-lg-0 py-24'>
                 <div className='vendor-card style-two text-center px-16 pb-24 bg-main-50'>
                   <img
-                    src='assets/images/thumbs/vendor-logo2.png'
-                    alt=''
+                    src={V[0].logo}
+                    alt={V[0].name}
                     className='vendor-card__logo m-12'
                   />
-                  <h6 className='title mt-32'>Safeway</h6>
+                  <h6 className='title mt-32'>{V[0].name}</h6>
                   <span className='text-neutral-600 text-sm d-block fw-semibold'>
                     New Street, 520, New York
                   </span>

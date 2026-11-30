@@ -19,14 +19,14 @@ const FooterOne = () => {
                             </Link>
                         </div>
                         <p className="mb-24">
-                            We're Grocery Shop, an innovative team of food supliers.
+                            Valkey Shop is an open source demo store built on Valkey.
                         </p>
                         <div className="flex-align gap-16 mb-16">
                             <span className="w-32 h-32 flex-center rounded-circle bg-main-600 text-white text-md flex-shrink-0">
                                 <i className="ph-fill ph-map-pin" />
                             </span>
                             <span className="text-md text-gray-900 ">
-                                789 Inner Lane, Biyes park, California, USA
+                                Plot 15, HITEC City, Hyderabad, Telangana
                             </span>
                         </div>
                         <div className="flex-align gap-16 mb-16">
@@ -206,13 +206,13 @@ const FooterOne = () => {
                     </div>
                     <div className="footer-item">
                         <h6 className="">Shop on The Go</h6>
-                        <p className="mb-16">Valkey App is available. Get it now</p>
+                        <p className="mb-16">The Valkey Shop app is on its way.</p>
                         <div className="flex-align gap-8 my-32">
                             <Link to="/https://www.apple.com/store" className="">
-                                <img src="assets/images/thumbs/store-img1.png" alt="" />
+                                <img src="/assets/images/catalog/app-ios-soon.svg" alt="iOS app coming soon" />
                             </Link>
                             <Link to="/https://play.google.com/store/apps?hl=en" className="">
-                                <img src="assets/images/thumbs/store-img2.png" alt="" />
+                                <img src="/assets/images/catalog/app-android-soon.svg" alt="Android app coming soon" />
                             </Link>
                         </div>
                         <ul className="flex-align gap-16">

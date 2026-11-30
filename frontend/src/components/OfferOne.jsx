@@ -20,7 +20,7 @@ const OfferOne = () => {
                             </div>
                             <div className="py-xl-4">
                                 <div className="offer-card__logo mb-16 w-80 h-80 flex-center bg-white rounded-circle">
-                                    <img src="assets/images/thumbs/offer-logo.png" alt="" />
+                                    <img src={B[0].vendorLogo} alt={B[0].vendor} />
                                 </div>
                                 <h4 className="text-white mb-8">{B[0].shortName}</h4>
                                 <div className="flex-align gap-8">
@@ -52,7 +52,7 @@ const OfferOne = () => {
                             </div>
                             <div className="py-xl-4">
                                 <div className="offer-card__logo mb-16 w-80 h-80 flex-center bg-white rounded-circle">
-                                    <img src="assets/images/thumbs/offer-logo.png" alt="" />
+                                    <img src={B[1].vendorLogo} alt={B[1].vendor} />
                                 </div>
                                 <h4 className="text-white mb-8">{B[1].shortName}</h4>
                                 <div className="flex-align gap-8">

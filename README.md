@@ -67,6 +67,8 @@ The generated files are committed, so the site works right after cloning:
 | `frontend/public/data/catalog/products.json` | Products in the contract from [HACKATHON.md](HACKATHON.md) |
 | `frontend/public/data/catalog/categories.json` | Two-level category tree |
 | `frontend/public/data/catalog/vendors.json` | Six fictional Hyderabad sellers |
+| `frontend/public/data/catalog/brands.json` | The 12 most common brands, for the brand sliders |
+| `frontend/public/assets/images/catalog/` | Text badges standing in for vendor and brand logos, plus app and payment badges |
 | `frontend/public/assets/products/abo/` | Product images (256 px) |
 | `frontend/public/assets/products/abo-large/` | 640 px images for banners (84 products; made with `ffmpeg`) |
 

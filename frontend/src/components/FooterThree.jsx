@@ -328,16 +328,16 @@ const FooterThree = () => {
             </div>
             <div className='footer-item'>
               <h6 className=''>Shop on The Go</h6>
-              <p className='mb-16'>Valkey App is available. Get it now</p>
+              <p className='mb-16'>The Valkey Shop app is on its way.</p>
               <div className='flex-align gap-8 my-32'>
                 <Link to='https://www.apple.com/store' className=''>
-                  <img src='assets/images/thumbs/store-img1.png' alt='' />
+                  <img src="/assets/images/catalog/app-ios-soon.svg" alt="iOS app coming soon" />
                 </Link>
                 <Link
                   to='https://play.google.com/store/apps?hl=en'
                   className=''
                 >
-                  <img src='assets/images/thumbs/store-img2.png' alt='' />
+                  <img src="/assets/images/catalog/app-android-soon.svg" alt="Android app coming soon" />
                 </Link>
               </div>
               <ul className='flex-align gap-16'>
@@ -387,7 +387,7 @@ const FooterThree = () => {
             </p>
             <div className='flex-align gap-8 flex-wrap '>
               <span className='text-heading text-sm'>We Are Accepting</span>
-              <img src='assets/images/thumbs/payment-method.png' alt='' />
+              <img src='/assets/images/catalog/payment-methods.svg' alt='We accept UPI, cards, net banking and cash on delivery' />
             </div>
           </div>
         </div>

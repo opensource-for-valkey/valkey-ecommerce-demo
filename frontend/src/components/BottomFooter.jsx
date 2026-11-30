@@ -9,8 +9,8 @@ const BottomFooter = () => {
                         Valkey eCommerce © 2026. All Rights Reserved{" "}
                     </p>
                     <div className="flex-align gap-8 flex-wrap">
-                        <span className="text-heading text-sm">We Are Acepting</span>
-                        <img src="assets/images/thumbs/payment-method.png" alt="" />
+                        <span className="text-heading text-sm">We accept</span>
+                        <img src="/assets/images/catalog/payment-methods.svg" alt="We accept UPI, cards, net banking and cash on delivery" />
                     </div>
                 </div>
             </div>

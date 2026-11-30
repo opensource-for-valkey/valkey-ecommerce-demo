@@ -1,7 +1,9 @@
 import React from "react";
 import Slider from "react-slick";
+import { useCatalogBrands } from '../helper/catalog'
 
 const BrandThree = () => {
+    const BR = useCatalogBrands(9);
   const NextArrow = ({ onClick }) => (
     <button
       onClick={onClick}
@@ -91,31 +93,31 @@ const BrandThree = () => {
           <div className='top-brand__slider'>
             <Slider {...settings}>
               <div>
-                <img src='assets/images/thumbs/brand-three-img1.png' alt='' />
+                <img src={BR[0].logo} alt={BR[0].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img2.png' alt='' />
+                <img src={BR[1].logo} alt={BR[1].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img3.png' alt='' />
+                <img src={BR[2].logo} alt={BR[2].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img4.png' alt='' />
+                <img src={BR[3].logo} alt={BR[3].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img5.png' alt='' />
+                <img src={BR[4].logo} alt={BR[4].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img6.png' alt='' />
+                <img src={BR[5].logo} alt={BR[5].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img7.png' alt='' />
+                <img src={BR[6].logo} alt={BR[6].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img8.png' alt='' />
+                <img src={BR[7].logo} alt={BR[7].name} />
               </div>
               <div>
-                <img src='assets/images/thumbs/brand-three-img5.png' alt='' />
+                <img src={BR[8].logo} alt={BR[8].name} />
               </div>
             </Slider>
           </div>
