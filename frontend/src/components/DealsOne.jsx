@@ -4,6 +4,7 @@ import Slider from 'react-slick';
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogProducts } from '../helper/catalog'
 import { useBannerProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 
 const SampleNextArrow = memo(function SampleNextArrow(props) {
@@ -32,6 +33,7 @@ const SamplePrevArrow = memo(function SamplePrevArrow(props) {
 });
 
 const DealsOne = () => {
+    const { addToCart } = useShop();
     const B = useBannerProducts('DealsOne', 2, { deals: true, sameCategory: true });
     const P = useCatalogProducts('DealsOne', 7);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
@@ -208,7 +210,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[0].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >
@@ -281,7 +283,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[1].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >
@@ -354,7 +356,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[2].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >
@@ -427,7 +429,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[3].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >
@@ -500,7 +502,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[4].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >
@@ -573,7 +575,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[5].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >
@@ -646,7 +648,7 @@ const DealsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[6].id)}
                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                             tabIndex={0}
                                         >

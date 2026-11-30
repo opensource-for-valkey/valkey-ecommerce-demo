@@ -16,7 +16,7 @@ const VendorTwoDetailsPage = () => {
       <ColorInit color={true} />
 
       {/* ScrollToTop */}
-      <ScrollToTop smooth color='#FA6400' />
+      <ScrollToTop smooth color="#30176E" />
 
       {/* Preloader */}
       <Preloader />

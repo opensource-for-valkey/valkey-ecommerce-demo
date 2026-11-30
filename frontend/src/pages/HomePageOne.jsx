@@ -32,7 +32,7 @@ const HomePageOne = () => {
       <Preloader />
 
       {/* ScrollToTop */}
-      <ScrollToTop smooth color="#299E60" />
+      <ScrollToTop smooth color="#30176E" />
 
       {/* ColorInit */}
       <ColorInit color={false} />

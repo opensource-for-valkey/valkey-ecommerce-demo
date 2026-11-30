@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import ReactSlider from "react-slider";
 import { useCatalogProducts } from '../helper/catalog'
 import { useCatalogVendors } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const VendorsListTwo = () => {
+    const { addToCart } = useShop();
     const V = useCatalogVendors(1);
     const P = useCatalogProducts('VendorsListTwo', 20);
   let [active, setActive] = useState(false);
@@ -499,7 +501,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[0].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -550,7 +552,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[1].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -601,7 +603,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[2].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -652,7 +654,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[3].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -700,7 +702,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[4].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -748,7 +750,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[5].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -799,7 +801,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[6].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -850,7 +852,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[7].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -901,7 +903,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[8].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -952,7 +954,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[9].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1000,7 +1002,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[10].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1051,7 +1053,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[11].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1102,7 +1104,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[12].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1153,7 +1155,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[13].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1201,7 +1203,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[14].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1249,7 +1251,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[15].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1300,7 +1302,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[16].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1351,7 +1353,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[17].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1402,7 +1404,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[18].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />
@@ -1453,7 +1455,7 @@ const VendorsListTwo = () => {
                         </span>
                       </div>
                       <Link
-                        to='/cart'
+                        to='/cart' onClick={() => addToCart(P[19].id)}
                         className='product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center'
                       >
                         Add To Cart <i className='ph ph-shopping-cart' />

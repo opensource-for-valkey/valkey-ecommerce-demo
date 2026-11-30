@@ -2,8 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
 import { useBannerProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const NewArrivalThree = () => {
+    const { addToCart } = useShop();
     const B = useBannerProducts('NewArrivalThree', 14, { categories: ['shoes', 'jewelry', 'bags-travel'], deals: true });
     const P = useCatalogProducts('NewArrivalThree', 42);
   return (
@@ -251,7 +253,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[0].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -355,7 +357,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[1].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -459,7 +461,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[2].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -570,7 +572,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[3].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -674,7 +676,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[4].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -778,7 +780,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[5].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -963,7 +965,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[6].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1067,7 +1069,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[7].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1171,7 +1173,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[8].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1282,7 +1284,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[9].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -1386,7 +1388,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[10].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -1490,7 +1492,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[11].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -1675,7 +1677,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[12].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1779,7 +1781,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[13].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1883,7 +1885,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[14].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1994,7 +1996,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[15].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2098,7 +2100,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[16].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2202,7 +2204,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[17].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2387,7 +2389,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[18].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -2491,7 +2493,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[19].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -2595,7 +2597,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[20].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -2706,7 +2708,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[21].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2810,7 +2812,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[22].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2914,7 +2916,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[23].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3099,7 +3101,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[24].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3203,7 +3205,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[25].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3307,7 +3309,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[26].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3418,7 +3420,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[27].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3522,7 +3524,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[28].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3626,7 +3628,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[29].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3811,7 +3813,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[30].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3915,7 +3917,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[31].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4019,7 +4021,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[32].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4130,7 +4132,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[33].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4234,7 +4236,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[34].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4338,7 +4340,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[35].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4523,7 +4525,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[36].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4627,7 +4629,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[37].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4731,7 +4733,7 @@ const NewArrivalThree = () => {
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[38].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4842,7 +4844,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[39].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4946,7 +4948,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[40].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -5050,7 +5052,7 @@ const NewArrivalThree = () => {
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[41].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >

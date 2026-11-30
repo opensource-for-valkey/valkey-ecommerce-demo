@@ -88,11 +88,19 @@ function toCard(p, vendors) {
   };
 }
 
-export function pickProducts(catalog, section, count) {
+export function pickProducts(catalog, section, count, { relatedTo } = {}) {
   const topSlug = new Map();
   const bySlug = new Map(catalog.categories.map((c) => [c.id, c]));
   for (const c of catalog.categories) topSlug.set(c.id, c.parentId ? bySlug.get(c.parentId).slug : c.slug);
   const vendors = new Map(catalog.vendors.map((v) => [v.id, v]));
+  const related = relatedTo && catalog.products.find((p) => p.id === relatedTo);
+  if (related) {
+    // Same top-level category first (most popular), then the rest of the catalog.
+    const top = topSlug.get(related.categoryId);
+    const others = catalog.products.filter((p) => p.id !== related.id).sort(byPopularity);
+    const pool = [...others.filter((p) => topSlug.get(p.categoryId) === top), ...others.filter((p) => topSlug.get(p.categoryId) !== top)];
+    return Array.from({ length: count }, (_, i) => toCard(pool[i % pool.length], vendors));
+  }
   const theme = THEMES.find(([re]) => re.test(section));
   let pool = theme ? theme[1](catalog.products, topSlug) : catalog.products.slice().sort(byPopularity);
   if (pool.length < count) pool = catalog.products.slice().sort(byPopularity);
@@ -102,11 +110,12 @@ export function pickProducts(catalog, section, count) {
 }
 
 // Products for a template section. Returns placeholders until the catalog has loaded.
-export function useCatalogProducts(section, count) {
+// Options: relatedTo (a product id) returns products from the same category first.
+export function useCatalogProducts(section, count, { relatedTo } = {}) {
   const { catalog } = useCatalog();
   return useMemo(
-    () => (catalog ? pickProducts(catalog, section, count) : Array.from({ length: count }, () => PLACEHOLDER)),
-    [catalog, section, count],
+    () => (catalog ? pickProducts(catalog, section, count, { relatedTo }) : Array.from({ length: count }, () => PLACEHOLDER)),
+    [catalog, section, count, relatedTo],
   );
 }
 

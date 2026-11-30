@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const OrganicOne = () => {
+    const { addToCart } = useShop();
     const P = useCatalogProducts('OrganicOne', 7);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -129,7 +131,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[0].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -174,7 +176,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[1].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -219,7 +221,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[2].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -264,7 +266,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[3].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -309,7 +311,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[4].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -354,7 +356,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[5].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -399,7 +401,7 @@ const OrganicOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[6].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />

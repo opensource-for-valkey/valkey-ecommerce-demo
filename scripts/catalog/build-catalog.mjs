@@ -307,6 +307,7 @@ function buildProduct({ d, type, name }, child, vendors, images, slugs) {
     slug,
     description,
     shortDescription,
+    features: bullets.slice(0, 8).map((b) => b.slice(0, 300)),
     categoryId: child.category.id,
     vendorId: vendor.id,
     brand: cleanBrand(firstEn(d.brand)) ?? 'Unbranded',

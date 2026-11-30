@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const NewArrivalOne = () => {
+    const { addToCart } = useShop();
     const P = useCatalogProducts('NewArrivalOne', 7);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
@@ -134,7 +136,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[0].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -179,7 +181,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[1].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -224,7 +226,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[2].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -269,7 +271,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[3].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -314,7 +316,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[4].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -359,7 +361,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[5].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -404,7 +406,7 @@ const NewArrivalOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[6].id)}
                                             className="product-card__cart btn btn-main py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />

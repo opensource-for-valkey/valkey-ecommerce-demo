@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ReactSlider from 'react-slider'
 import { formatCount, formatPrice, useCatalog } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const PAGE_SIZE = 20
 const RATINGS = [4.5, 4, 3.5]
@@ -16,7 +17,10 @@ const SORTS = {
 const ProductCard = ({ product }) => {
     const image = product.images.find((i) => i.isPrimary) ?? product.images[0]
     const { amount, compareAt } = product.price
-    const inStock = product.inventory.quantity - product.inventory.reserved > 0
+    const shop = useShop()
+    const stock = shop.available(product.id)
+    const inStock = stock > 0
+    const inCart = shop.cart[product.id] ?? 0
     const detailsUrl = `/product-details?id=${encodeURIComponent(product.id)}`
     return (
         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
@@ -59,13 +63,14 @@ const ProductCard = ({ product }) => {
                     <span className="text-heading text-md fw-semibold">{formatPrice(amount)}</span>
                 </div>
                 {inStock ? (
-                    <Link
-                        to="/cart"
-                        className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
-                        tabIndex={0}
+                    <button
+                        type="button"
+                        onClick={() => shop.addToCart(product.id)}
+                        disabled={inCart >= stock}
+                        className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium w-100"
                     >
-                        Add To Cart <i className="ph ph-shopping-cart" />
-                    </Link>
+                        {inCart ? `In cart (${inCart}) · Add one` : 'Add To Cart'} <i className="ph ph-shopping-cart" />
+                    </button>
                 ) : (
                     <span className="product-card__cart btn bg-gray-50 text-gray-500 py-11 px-24 rounded-8 flex-center gap-8 fw-medium">
                         Out of stock

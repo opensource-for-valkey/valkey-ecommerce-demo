@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const RecommendedOne = () => {
+    const { addToCart } = useShop();
     const P = useCatalogProducts('RecommendedOne', 84);
     return (
         <section className="recommended">
@@ -156,7 +158,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[0].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[0].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -205,7 +207,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[1].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[1].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -254,7 +256,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[2].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[2].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -303,7 +305,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[3].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[3].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -349,7 +351,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[4].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[4].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -398,7 +400,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[5].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[5].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -444,7 +446,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[6].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[6].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -493,7 +495,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[7].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[7].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -542,7 +544,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[8].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[8].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -591,7 +593,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[9].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[9].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -640,7 +642,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[10].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[10].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -689,7 +691,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[11].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[11].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -745,7 +747,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[12].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[12].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -794,7 +796,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[13].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[13].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -843,7 +845,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[14].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[14].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -892,7 +894,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[15].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[15].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -938,7 +940,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[16].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[16].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -987,7 +989,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[17].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[17].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1033,7 +1035,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[18].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[18].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1082,7 +1084,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[19].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[19].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1131,7 +1133,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[20].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[20].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1180,7 +1182,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[21].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[21].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1229,7 +1231,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[22].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[22].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1278,7 +1280,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[23].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[23].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1334,7 +1336,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[24].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[24].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1383,7 +1385,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[25].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[25].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1432,7 +1434,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[26].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[26].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1481,7 +1483,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[27].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[27].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1527,7 +1529,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[28].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[28].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1576,7 +1578,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[29].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[29].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1622,7 +1624,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[30].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[30].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1671,7 +1673,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[31].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[31].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1720,7 +1722,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[32].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[32].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1769,7 +1771,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[33].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[33].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1818,7 +1820,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[34].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[34].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1867,7 +1869,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[35].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[35].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1923,7 +1925,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[36].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[36].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -1972,7 +1974,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[37].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[37].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2021,7 +2023,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[38].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[38].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2070,7 +2072,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[39].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[39].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2116,7 +2118,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[40].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[40].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2165,7 +2167,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[41].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[41].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2211,7 +2213,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[42].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[42].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2260,7 +2262,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[43].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[43].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2309,7 +2311,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[44].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[44].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2358,7 +2360,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[45].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[45].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2407,7 +2409,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[46].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[46].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2456,7 +2458,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[47].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[47].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2512,7 +2514,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[48].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[48].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2561,7 +2563,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[49].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[49].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2610,7 +2612,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[50].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[50].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2659,7 +2661,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[51].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[51].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2705,7 +2707,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[52].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[52].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2754,7 +2756,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[53].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[53].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2800,7 +2802,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[54].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[54].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2849,7 +2851,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[55].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[55].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2898,7 +2900,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[56].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[56].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2947,7 +2949,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[57].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[57].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -2996,7 +2998,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[58].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[58].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3045,7 +3047,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[59].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[59].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3101,7 +3103,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[60].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[60].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3150,7 +3152,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[61].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[61].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3199,7 +3201,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[62].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[62].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3248,7 +3250,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[63].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[63].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3294,7 +3296,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[64].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[64].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3343,7 +3345,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[65].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[65].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3389,7 +3391,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[66].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[66].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3438,7 +3440,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[67].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[67].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3487,7 +3489,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[68].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[68].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3536,7 +3538,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[69].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[69].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3585,7 +3587,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[70].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[70].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3634,7 +3636,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[71].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[71].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3690,7 +3692,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[72].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[72].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3739,7 +3741,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[73].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[73].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3788,7 +3790,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[74].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[74].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3837,7 +3839,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[75].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[75].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3883,7 +3885,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[76].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[76].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3932,7 +3934,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[77].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[77].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -3978,7 +3980,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[78].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[78].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -4027,7 +4029,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[79].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[79].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -4076,7 +4078,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[80].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[80].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -4125,7 +4127,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[81].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[81].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -4174,7 +4176,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[82].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[82].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />
@@ -4223,7 +4225,7 @@ const RecommendedOne = () => {
                                                 <span className="text-xs fw-bold text-gray-600">({P[83].reviews})</span>
                                             </div>
                                             <Link
-                                                to="/cart"
+                                                to="/cart" onClick={() => addToCart(P[83].id)}
                                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                             >
                                                 Add To Cart <i className="ph ph-shopping-cart" />

@@ -4,6 +4,7 @@ import Slider from 'react-slick';
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogProducts } from '../helper/catalog'
 import { useBannerProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 
 
@@ -34,6 +35,7 @@ const SamplePrevArrow = memo((props) => {
 
 
 const HotDealsOne = () => {
+    const { addToCart } = useShop();
     const B = useBannerProducts('HotDealsOne', 1, { deals: true });
     const P = useCatalogProducts('HotDealsOne', 5);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
@@ -184,7 +186,7 @@ const HotDealsOne = () => {
                                                     <span className="text-xs fw-bold text-gray-600">({P[0].reviews})</span>
                                                 </div>
                                                 <Link
-                                                    to="/cart"
+                                                    to="/cart" onClick={() => addToCart(P[0].id)}
                                                     className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                                 >
                                                     Add To Cart <i className="ph ph-shopping-cart" />
@@ -233,7 +235,7 @@ const HotDealsOne = () => {
                                                     <span className="text-xs fw-bold text-gray-600">({P[1].reviews})</span>
                                                 </div>
                                                 <Link
-                                                    to="/cart"
+                                                    to="/cart" onClick={() => addToCart(P[1].id)}
                                                     className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                                 >
                                                     Add To Cart <i className="ph ph-shopping-cart" />
@@ -282,7 +284,7 @@ const HotDealsOne = () => {
                                                     <span className="text-xs fw-bold text-gray-600">({P[2].reviews})</span>
                                                 </div>
                                                 <Link
-                                                    to="/cart"
+                                                    to="/cart" onClick={() => addToCart(P[2].id)}
                                                     className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                                 >
                                                     Add To Cart <i className="ph ph-shopping-cart" />
@@ -331,7 +333,7 @@ const HotDealsOne = () => {
                                                     <span className="text-xs fw-bold text-gray-600">({P[3].reviews})</span>
                                                 </div>
                                                 <Link
-                                                    to="/cart"
+                                                    to="/cart" onClick={() => addToCart(P[3].id)}
                                                     className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                                 >
                                                     Add To Cart <i className="ph ph-shopping-cart" />
@@ -380,7 +382,7 @@ const HotDealsOne = () => {
                                                     <span className="text-xs fw-bold text-gray-600">({P[4].reviews})</span>
                                                 </div>
                                                 <Link
-                                                    to="/cart"
+                                                    to="/cart" onClick={() => addToCart(P[4].id)}
                                                     className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                                 >
                                                     Add To Cart <i className="ph ph-shopping-cart" />

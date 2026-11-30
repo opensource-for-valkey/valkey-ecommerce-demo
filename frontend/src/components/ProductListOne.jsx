@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const ProductListOne = () => {
+    const { addToCart } = useShop();
     const P = useCatalogProducts('ProductListOne', 6);
     return (
         <div className="product mt-24">
@@ -72,7 +74,7 @@ const ProductListOne = () => {
                     <div className="col-xxl-2 col-lg-3 col-sm-4 col-6">
                         <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                             <Link
-                                to="/cart"
+                                to="/cart" onClick={() => addToCart(P[0].id)}
                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 position-absolute inset-block-start-0 inset-inline-end-0 me-16 mt-16"
                             >
                                 Add <i className="ph ph-shopping-cart" />
@@ -133,7 +135,7 @@ const ProductListOne = () => {
                     <div className="col-xxl-2 col-lg-3 col-sm-4 col-6">
                         <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                             <Link
-                                to="/cart"
+                                to="/cart" onClick={() => addToCart(P[1].id)}
                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 position-absolute inset-block-start-0 inset-inline-end-0 me-16 mt-16"
                             >
                                 Add <i className="ph ph-shopping-cart" />
@@ -194,7 +196,7 @@ const ProductListOne = () => {
                     <div className="col-xxl-2 col-lg-3 col-sm-4 col-6">
                         <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                             <Link
-                                to="/cart"
+                                to="/cart" onClick={() => addToCart(P[2].id)}
                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 position-absolute inset-block-start-0 inset-inline-end-0 me-16 mt-16"
                             >
                                 Add <i className="ph ph-shopping-cart" />
@@ -255,7 +257,7 @@ const ProductListOne = () => {
                     <div className="col-xxl-2 col-lg-3 col-sm-4 col-6">
                         <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                             <Link
-                                to="/cart"
+                                to="/cart" onClick={() => addToCart(P[3].id)}
                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 position-absolute inset-block-start-0 inset-inline-end-0 me-16 mt-16"
                             >
                                 Add <i className="ph ph-shopping-cart" />
@@ -316,7 +318,7 @@ const ProductListOne = () => {
                     <div className="col-xxl-2 col-lg-3 col-sm-4 col-6">
                         <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                             <Link
-                                to="/cart"
+                                to="/cart" onClick={() => addToCart(P[4].id)}
                                 className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 position-absolute inset-block-start-0 inset-inline-end-0 me-16 mt-16"
                             >
                                 Add <i className="ph ph-shopping-cart" />

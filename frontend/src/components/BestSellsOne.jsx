@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import { getCountdown } from '../helper/Countdown';
 import { useCatalogProducts } from '../helper/catalog'
 import { useBannerProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const BestSellsOne = () => {
+    const { addToCart } = useShop();
     const B = useBannerProducts('BestSellsOne', 1, { categories: ['grocery'] });
     const P = useCatalogProducts('BestSellsOne', 4);
     const [timeLeft, setTimeLeft] = useState(getCountdown());
@@ -102,7 +104,7 @@ const BestSellsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[0].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                         >
                                             Add To Cart <i className="ph ph-shopping-cart" />
@@ -185,7 +187,7 @@ const BestSellsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[1].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                         >
                                             Add To Cart <i className="ph ph-shopping-cart" />
@@ -268,7 +270,7 @@ const BestSellsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[2].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                         >
                                             Add To Cart <i className="ph ph-shopping-cart" />
@@ -351,7 +353,7 @@ const BestSellsOne = () => {
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[3].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8 mt-24 w-100 justify-content-center"
                                         >
                                             Add To Cart <i className="ph ph-shopping-cart" />

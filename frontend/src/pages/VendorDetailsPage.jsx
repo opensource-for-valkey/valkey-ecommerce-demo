@@ -19,7 +19,7 @@ const VendorDetailsPage = () => {
       <ColorInit color={false} />
 
       {/* ScrollToTop */}
-      <ScrollToTop smooth color='#299E60' />
+      <ScrollToTop smooth color="#30176E" />
 
       {/* HeaderOne */}
       <HeaderOne />

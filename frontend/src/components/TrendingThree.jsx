@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { getCountdown } from "../helper/Countdown";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const TrendingThree = () => {
+    const { addToCart } = useShop();
     const P = useCatalogProducts('TrendingThree', 12);
   const [timeLeft, setTimeLeft] = useState(getCountdown());
 
@@ -205,7 +207,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[0].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -339,7 +341,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[1].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -473,7 +475,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[2].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -607,7 +609,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[3].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -751,7 +753,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[4].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -885,7 +887,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[5].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -1019,7 +1021,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[6].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -1153,7 +1155,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[7].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -1297,7 +1299,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[8].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -1431,7 +1433,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[9].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -1565,7 +1567,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[10].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
@@ -1699,7 +1701,7 @@ const TrendingThree = () => {
                       </span>
                     </div>
                     <Link
-                      to='/cart'
+                      to='/cart' onClick={() => addToCart(P[11].id)}
                       className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                       tabIndex={0}
                     >
