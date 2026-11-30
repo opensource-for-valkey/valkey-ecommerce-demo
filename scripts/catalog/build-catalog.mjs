@@ -33,6 +33,11 @@ const IMAGE_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/
 const ORIGINAL_BASE_URL = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/original/';
 const IMAGE_URL_PATH = '/assets/products/abo/';
 const LARGE_URL_PATH = '/assets/products/abo-large/';
+// ABO image IDs can contain "+". S3 (and so CloudFront in front of it) decodes "+" in a URL path
+// as a space, so those files 404/403. Image files are named with "+" replaced by "_", which
+// never appears in ABO IDs.
+const fileId = (imageId) => imageId.replace(/\+/g, '_');
+const IMAGE_ID_BY_FILE = new Map();
 // Banners need bigger photos than the 256 px "small" set: the most popular products of each
 // top-level category also get a 640 px image, resized from the original with ffmpeg.
 const LARGE_PER_CATEGORY = 6;
@@ -274,8 +279,9 @@ function buildProduct({ d, type, name }, child, vendors, images, slugs) {
   const price = { amount, currency: 'INR', compareAt: compareAt && compareAt > amount ? compareAt : null };
 
   const imageIds = [d.main_image_id, ...(d.other_image_id ?? [])].filter((x) => images.has(x)).slice(0, IMAGES_PER_PRODUCT);
+  for (const imageId of imageIds) IMAGE_ID_BY_FILE.set(fileId(imageId), imageId);
   const productImages = imageIds.map((imageId, i) => ({
-    url: `${IMAGE_URL_PATH}${imageId}${path.extname(images.get(imageId).path)}`,
+    url: `${IMAGE_URL_PATH}${fileId(imageId)}${path.extname(images.get(imageId).path)}`,
     alt: i === 0 ? name : `${name}, view ${i + 1}`,
     isPrimary: i === 0,
   }));
@@ -376,8 +382,9 @@ async function makeLargeImages(products, categories, images) {
   for (const list of groups.values()) {
     for (const p of list.sort((a, b) => b.popularity - a.popularity).slice(0, LARGE_PER_CATEGORY)) {
       const primary = p.images[0];
-      const imageId = path.parse(primary.url).name;
-      const target = path.join(OUT_LARGE, `${imageId}.jpg`);
+      const name = path.parse(primary.url).name;
+      const imageId = IMAGE_ID_BY_FILE.get(name);
+      const target = path.join(OUT_LARGE, `${name}.jpg`);
       if (!existsSync(target)) {
         const res = await fetch(ORIGINAL_BASE_URL + images.get(imageId).path);
         if (!res.ok) throw new Error(`Original image ${imageId}: HTTP ${res.status}`);
@@ -391,7 +398,7 @@ async function makeLargeImages(products, categories, images) {
         rmSync(source);
         made += 1;
       }
-      primary.largeUrl = `${LARGE_URL_PATH}${imageId}.jpg`;
+      primary.largeUrl = `${LARGE_URL_PATH}${name}.jpg`;
     }
   }
   return made;
@@ -489,6 +496,19 @@ function writeBadges(vendors, products) {
   return brands;
 }
 
+// Delete image files that no product references any more (renamed or dropped from the sample).
+function pruneImages(products) {
+  const keep = new Set(products.flatMap((p) => p.images.flatMap((i) => [i.url, i.largeUrl].filter(Boolean))).map((u) => path.basename(u)));
+  let removed = 0;
+  for (const dir of [OUT_IMAGES, OUT_LARGE]) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)) {
+      if (!keep.has(f)) { rmSync(path.join(dir, f)); removed += 1; }
+    }
+  }
+  return removed;
+}
+
 async function main() {
   const images = await loadImages();
   const { categories, childBySlug } = buildCategories();
@@ -510,13 +530,14 @@ async function main() {
   for (const p of products) {
     for (const img of p.images) {
       const file = path.basename(img.url);
-      const imageId = path.parse(file).name;
+      const imageId = IMAGE_ID_BY_FILE.get(path.parse(file).name);
       if (!seen.has(imageId)) { seen.add(imageId); jobs.push({ id: imageId, file, path: images.get(imageId).path }); }
     }
   }
   const fetched = await downloadImages(jobs);
   const large = await makeLargeImages(products, categories, images);
 
+  const pruned = pruneImages(products);
   const brands = writeBadges(vendors, products);
 
   mkdirSync(OUT_DATA, { recursive: true });
@@ -526,7 +547,7 @@ async function main() {
   write('products.json', products);
   write('brands.json', brands);
 
-  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, brands: brands.length, products: products.length, images: jobs.length, imagesDownloaded: fetched, bannerImagesMade: large }));
+  console.log(JSON.stringify({ categories: categories.length, vendors: vendors.length, brands: brands.length, products: products.length, images: jobs.length, imagesDownloaded: fetched, bannerImagesMade: large, imagesPruned: pruned }));
 }
 
 main().catch((err) => { console.error(err.message); process.exit(1); });
