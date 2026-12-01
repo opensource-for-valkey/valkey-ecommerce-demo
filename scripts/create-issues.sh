@@ -3,6 +3,8 @@
 #
 #   scripts/create-issues.sh --repo OWNER/REPO            # dry run: shows what would be created
 #   scripts/create-issues.sh --repo OWNER/REPO --apply    # creates labels, milestones and issues
+#   scripts/create-issues.sh --repo OWNER/REPO --apply --yes   # same, without the confirmation prompt
+#   scripts/create-issues.sh --repo OWNER/REPO --relink   # rewrite bodies so every dependency is a #number
 #
 # Idempotent: created issue numbers are recorded in docs/issues/.created-OWNER-REPO.json and
 # drafts already listed there are skipped. Needs gh (authenticated, issues: write on the repo),
@@ -13,13 +15,17 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ISSUES_DIR="$ROOT/docs/issues"
 REPO=""
 APPLY=0
+YES=0
+RELINK=0
 
-usage() { sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo) REPO="${2:-}"; shift 2 ;;
     --apply) APPLY=1; shift ;;
+    --yes) YES=1; shift ;;
+    --relink) RELINK=1; APPLY=1; YES=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -86,7 +92,9 @@ PY
 field() { python3 -c 'import json,sys; v=json.loads(sys.argv[1])[sys.argv[2]]; print("\n".join(v) if isinstance(v, list) else v)' "$1" "$2"; }
 
 if [[ $APPLY -eq 1 ]]; then
-  gum confirm "Create labels, milestones and up to ${#DRAFTS[@]} issues in $REPO?" || exit 1
+  if [[ $YES -eq 0 ]]; then
+    gum confirm "Create labels, milestones and up to ${#DRAFTS[@]} issues in $REPO?" || exit 1
+  fi
 
   mapfile -t LABELS < <(for d in "${DRAFTS[@]}"; do field "$d" labels; done | sort -u)
   for label in "${LABELS[@]}"; do
@@ -102,6 +110,33 @@ if [[ $APPLY -eq 1 ]]; then
   done
 fi
 
+build_body() {  # $1 = draft JSON; prints the issue body
+  local d="$1" deps="" dep n body
+  while IFS= read -r dep; do
+    [[ -z "$dep" ]] && continue
+    n="$(state_get "$dep")"
+    if [[ -n "$n" ]]; then deps+="- [ ] #$n"$'\n'; else deps+="- [ ] \`docs/issues/$dep.md\` (not created yet)"$'\n'; fi
+  done < <(field "$d" depends_on)
+  body="$(field "$d" body)"
+  body+=$'\n\n---\n'
+  [[ -n "$deps" ]] && body+=$'**Depends on**\n'"$deps"$'\n'
+  body+="Source: \`$(field "$d" file)\`"
+  printf '%s' "$body"
+}
+
+if [[ $RELINK -eq 1 ]]; then
+  fixed=0
+  for d in "${DRAFTS[@]}"; do
+    number="$(state_get "$(field "$d" key)")"
+    [[ -z "$number" || -z "$(field "$d" depends_on)" ]] && continue
+    gh issue edit "$number" --repo "$REPO" --body "$(build_body "$d")" >/dev/null
+    gum log --level info "relinked  #$number"
+    fixed=$((fixed + 1))
+  done
+  gum style --foreground 99 "Done: $fixed issue bodies relinked."
+  exit 0
+fi
+
 created=0; skipped=0
 for d in "${DRAFTS[@]}"; do
   key="$(field "$d" key)"
@@ -112,17 +147,7 @@ for d in "${DRAFTS[@]}"; do
     skipped=$((skipped + 1)); continue
   fi
 
-  deps=""
-  while IFS= read -r dep; do
-    [[ -z "$dep" ]] && continue
-    n="$(state_get "$dep")"
-    if [[ -n "$n" ]]; then deps+="- [ ] #$n"$'\n'; else deps+="- [ ] \`docs/issues/$dep.md\` (not created yet)"$'\n'; fi
-  done < <(field "$d" depends_on)
-
-  body="$(field "$d" body)"
-  body+=$'\n\n---\n'
-  [[ -n "$deps" ]] && body+=$'**Depends on**\n'"$deps"$'\n'
-  body+="Source: \`$(field "$d" file)\`"
+  body="$(build_body "$d")"
 
   if [[ $APPLY -eq 0 ]]; then
     gum log --level info "would create  $title  [$(field "$d" labels | paste -sd, -)] ($(field "$d" milestone))"
