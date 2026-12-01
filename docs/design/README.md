@@ -1,0 +1,104 @@
+# Backend design
+
+Design documents for the Valkey e-commerce backend: a Python 3.14 + Flask service that implements the 14 challenge areas of [HACKATHON.md](../../HACKATHON.md) behind the existing React storefront.
+
+The ground rules:
+
+- **PostgreSQL 18 is the system of record.** Users, catalog, inventory, orders, payments, coupons, ads and deliveries live there.
+- **Assets live in an S3-compatible store**: Amazon S3 in AWS, RustFS 1.0.7 locally.
+- **Valkey does everything else**: read models and search (Valkey Search 1.3, JSON 1.1), sessions, carts, counters, leaderboards, rate limits, queues and streams, notifications, geo, caches, Bloom filters. FalkorDB on Valkey holds the recommendation graph.
+- Every feature is built test-first against real containers.
+
+## Read in this order
+
+1. [conventions.md](conventions.md): versions, where data lives, the Valkey key registry, verified command forms, security, code and test conventions. **Authoritative.**
+2. [schema.sql](schema.sql): the PostgreSQL schema (validated on `postgres:18`).
+3. The ADRs below.
+4. [features/00-platform.md](features/00-platform.md), then the feature you work on.
+5. [ci-cd.md](ci-cd.md) for build and deploy, [valkey-modules-review.md](valkey-modules-review.md) for the module review.
+6. Interactive diagrams: `python3 -m http.server -d docs/design/diagrams 8000`, then open <http://localhost:8000>.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: React storefront] --> CF[CloudFront + WAF]
+  CF -->|static| S3S[(S3 site bucket)]
+  CF -->|/api/*| API
+  CF -->|/api/stream/*, /api/delivery/*/track| RT
+  subgraph node["EC2 Graviton, k3s"]
+    API[Flask api]
+    RT[Flask realtime SSE]
+    W[relay, projector, jobs, CronJobs]
+    PG[(PostgreSQL 18)]
+    VS[(valkey-state)]
+    VC[(valkey-cache)]
+    FK[(FalkorDB)]
+    OS[(OpenSearch)]
+    PR[Prometheus + Grafana]
+  end
+  S3A[(S3 assets)]
+  API --> PG & VS & VC & FK & S3A
+  RT --> VS
+  W --> PG & VS & FK & OS
+  PR --> API
+  PG -. outbox .-> W -. projections .-> VS
+```
+
+## Architecture decision records
+
+| ADR | Decision |
+|-----|----------|
+| [0001](adr/0001-python-flask-modular-monolith.md) | Python 3.14 + Flask modular monolith, several process types from one image |
+| [0002](adr/0002-postgresql-system-of-record.md) | PostgreSQL 18 is the system of record |
+| [0003](adr/0003-s3-compatible-object-store.md) | Assets in S3 (AWS) / RustFS (local) |
+| [0004](adr/0004-valkey-instances-and-roles.md) | Two Valkey instances: `valkey-state` and `valkey-cache` |
+| [0005](adr/0005-valkey-glide-client.md) | Valkey GLIDE sync client and its rules |
+| [0006](adr/0006-outbox-streams-projections.md) | Transactional outbox, Valkey Streams, version-guarded projections |
+| [0007](adr/0007-search-read-model.md) | One Valkey Search index over product read models |
+| [0008](adr/0008-falkordb-recommendation-graph.md) | FalkorDB as a separate graph service |
+| [0009](adr/0009-valkey-large-object-evaluation.md) | `valkey-large-object` evaluated, not adopted |
+| [0010](adr/0010-queues-and-background-jobs.md) | Queues on Valkey Streams, delayed jobs, CronJobs |
+| [0011](adr/0011-k3s-on-graviton-runtime.md) | k3s on one EC2 Graviton instance behind a CloudFront VPC origin |
+| [0012](adr/0012-ci-cd-github-actions-oidc.md) | GitHub Actions, OIDC, GHCR, SSM deploys |
+| [0013](adr/0013-ids-money-and-time.md) | UUIDv7, `domain:uuidv7`, whole rupees, UTC |
+| [0014](adr/0014-tdd-test-strategy.md) | TDD with real containers |
+| [0015](adr/0015-session-tokens.md) | Opaque session tokens hashed in Valkey |
+
+## Features
+
+| # | Feature | HACKATHON challenge | Issues |
+|---|---------|---------------------|--------|
+| 00 | [Platform](features/00-platform.md) | General guidelines | [00-platform](../issues/00-platform/) |
+| 01 | [Authentication](features/01-auth.md) | 1 | [01-auth](../issues/01-auth/) |
+| 02 | [Catalog](features/02-catalog.md) | 2 | [02-catalog](../issues/02-catalog/) |
+| 03 | [Cart and coupons](features/03-cart-coupons.md) | 3 | [03-cart-coupons](../issues/03-cart-coupons/) |
+| 04 | [Trending and leaderboards](features/04-trending.md) | 4 | [04-trending](../issues/04-trending/) |
+| 05 | [Ads](features/05-ads.md) | 5 | [05-ads](../issues/05-ads/) |
+| 06 | [Full-text search](features/06-full-text-search.md) | 6 | [06-full-text-search](../issues/06-full-text-search/) |
+| 07 | [Vector search](features/07-vector-search.md) | 7 | [07-vector-search](../issues/07-vector-search/) |
+| 08 | [Analytics](features/08-analytics.md) | 8 | [08-analytics](../issues/08-analytics/) |
+| 09 | [Observability](features/09-observability.md) | 9 | [09-observability](../issues/09-observability/) |
+| 10 | [Checkout and inventory](features/10-checkout.md) | 10 | [10-checkout](../issues/10-checkout/) |
+| 11 | [Delivery](features/11-delivery.md) | 11 | [11-delivery](../issues/11-delivery/) |
+| 12 | [Rate limiting](features/12-rate-limiting.md) | 12 | [12-rate-limiting](../issues/12-rate-limiting/) |
+| 13 | [Recommendations](features/13-recommendations.md) | 13 | [13-recommendations](../issues/13-recommendations/) |
+| 14 | [Agentic search](features/14-agentic-search.md) | 14 | [14-agentic-search](../issues/14-agentic-search/) |
+| 15 | [CI/CD](ci-cd.md) | | [15-ci-cd](../issues/15-ci-cd/) |
+| 16 | Backlog (deferred HACKATHON items) | 6, 5, 7, 14 | [16-backlog](../issues/16-backlog/) |
+
+## Milestones
+
+Generated from the `milestone` field of the 88 issue drafts (no issue depends on one in a later milestone):
+
+| Milestone | Issues |
+|-----------|--------|
+| M1 Platform and auth | 00-platform (8), 01-auth (6), 12-rate-limiting (4), 09-observability (1: trace IDs and JSON logs), 15-ci-cd (1: CI workflow) |
+| M2 Catalog and cart | 02-catalog (5), 03-cart-coupons (5), 06-full-text-search (2: index, query builder), 04-trending (1: interaction events), 00-platform (1: notifications and SSE) |
+| M3 Search and discovery | 06-full-text-search (3), 07-vector-search (4), 05-ads (4), 13-recommendations (1: history and affinity) |
+| M4 Checkout and delivery | 10-checkout (5), 11-delivery (6), 04-trending (2: consumer buckets, read API), 00-platform (1: notification consumer) |
+| M5 Insights and AI | 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 04-trending (2), 05-ads (1), 15-ci-cd (4), 16-backlog (1) |
+
+## Validation
+
+`scripts/docs/check-design.sh` renders every mermaid block with Mermaid CLI 12.2.0, applies `schema.sql` to a throwaway `postgres:18` container, parses the Python snippets, and checks that `diagrams/diagrams.json` has an entry for every ADR. CI runs it in the `docs` job.

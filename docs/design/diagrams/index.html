@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:">
+<title>Valkey shop backend: architecture decisions</title>
+<style>
+  :root {
+    --valkey-blue: #6983FF; --valkey-black: #1A2026; --valkey-red: #642637; --valkey-purple: #30176E;
+    --valkey-pink: #E0A2AF; --valkey-lavender: #BCB5E7; --valkey-white: #FFFDFA; --valkey-white-2: #D3DDE7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--valkey-black); background: var(--valkey-white); display: grid; grid-template-columns: 280px 1fr 320px; height: 100vh; }
+  nav, aside { overflow-y: auto; padding: 16px; border-right: 1px solid var(--valkey-white-2); }
+  aside { border-right: 0; border-left: 1px solid var(--valkey-white-2); }
+  h1 { font-size: 16px; margin: 0 0 12px; color: var(--valkey-purple); }
+  nav button { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  nav button:hover { background: var(--valkey-white-2); }
+  nav button[aria-current="true"] { background: var(--valkey-purple); color: var(--valkey-white); }
+  main { position: relative; overflow: hidden; }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--valkey-white-2); }
+  header h2 { margin: 0; font-size: 18px; }
+  header p { margin: 4px 0 0; color: #4a5560; }
+  header a { color: var(--valkey-purple); }
+  svg { width: 100%; height: calc(100vh - 70px); display: block; }
+  .node rect { stroke-width: 1.5px; rx: 8px; }
+  .node text { font-size: 12px; pointer-events: none; }
+  .node { cursor: pointer; }
+  .link { fill: none; stroke: #8a96a3; stroke-width: 1.5px; }
+  .link.rejected { stroke: var(--valkey-red); stroke-dasharray: 5 4; }
+  .link.chosen { stroke: var(--valkey-blue); stroke-width: 2.5px; }
+  .link-label { font-size: 10px; fill: #4a5560; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid #0003; }
+  #detail h3 { margin: 0 0 6px; font-size: 15px; }
+  #detail .group { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #4a5560; }
+  #error { color: var(--valkey-red); }
+</style>
+</head>
+<body>
+<nav>
+  <h1>Architecture decisions</h1>
+  <div id="list" role="list"></div>
+  <div class="legend" id="legend"></div>
+</nav>
+<main>
+  <header>
+    <h2 id="title">Loading…</h2>
+    <p id="desc"></p>
+  </header>
+  <svg id="graph" role="img" aria-labelledby="title"></svg>
+</main>
+<aside>
+  <div id="detail"><p>Click a box to see details. Drag boxes to rearrange; scroll to zoom.</p></div>
+  <p id="error"></p>
+</aside>
+<script src="d3.v7.min.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

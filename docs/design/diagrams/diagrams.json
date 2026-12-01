@@ -1,0 +1,1468 @@
+{
+ "version": 1,
+ "generated": "2026-11-30",
+ "diagrams": [
+  {
+   "id": "overview",
+   "title": "System overview",
+   "doc": "../README.md",
+   "description": "Request paths and data stores of the backend.",
+   "nodes": [
+    {
+     "id": "browser",
+     "label": "Browser (React)",
+     "group": "client",
+     "detail": "Storefront SPA served from S3 through CloudFront."
+    },
+    {
+     "id": "cf",
+     "label": "CloudFront + WAF",
+     "group": "edge",
+     "detail": "Static site, /api/* to the VPC origin, caching disabled for the API."
+    },
+    {
+     "id": "site",
+     "label": "S3 site bucket",
+     "group": "store-other",
+     "detail": "Origin Access Control; private."
+    },
+    {
+     "id": "api",
+     "label": "api (Flask, gthread)",
+     "group": "app",
+     "detail": "REST endpoints for all 14 features."
+    },
+    {
+     "id": "rt",
+     "label": "realtime (SSE)",
+     "group": "app",
+     "detail": "Notifications and delivery tracking streams."
+    },
+    {
+     "id": "workers",
+     "label": "relay, projector, jobs",
+     "group": "worker",
+     "detail": "Outbox relay, read-model projector, job queue consumers."
+    },
+    {
+     "id": "pg",
+     "label": "PostgreSQL 18",
+     "group": "store-pg",
+     "detail": "System of record."
+    },
+    {
+     "id": "vs",
+     "label": "valkey-state",
+     "group": "store-valkey",
+     "detail": "AOF everysec, noeviction: read models, search, sessions, carts, streams."
+    },
+    {
+     "id": "vc",
+     "label": "valkey-cache",
+     "group": "store-valkey",
+     "detail": "allkeys-lru, no persistence."
+    },
+    {
+     "id": "fk",
+     "label": "FalkorDB",
+     "group": "store-other",
+     "detail": "Recommendation graph."
+    },
+    {
+     "id": "s3",
+     "label": "S3 assets",
+     "group": "store-other",
+     "detail": "Images, logos, ad creatives."
+    },
+    {
+     "id": "os",
+     "label": "OpenSearch",
+     "group": "store-other",
+     "detail": "Log search."
+    },
+    {
+     "id": "prom",
+     "label": "Prometheus + Grafana",
+     "group": "worker",
+     "detail": "Scrapes /metrics inside the cluster."
+    }
+   ],
+   "links": [
+    {
+     "source": "browser",
+     "target": "cf",
+     "label": "HTTPS",
+     "kind": "flow"
+    },
+    {
+     "source": "cf",
+     "target": "site",
+     "label": "/*",
+     "kind": "flow"
+    },
+    {
+     "source": "cf",
+     "target": "api",
+     "label": "/api/*",
+     "kind": "flow"
+    },
+    {
+     "source": "cf",
+     "target": "rt",
+     "label": "/api/stream/*, /api/delivery/*/track",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "pg",
+     "label": "SQL",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "vs",
+     "label": "GLIDE",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "vc",
+     "label": "GLIDE",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "fk",
+     "label": "Cypher",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "s3",
+     "label": "presign",
+     "kind": "flow"
+    },
+    {
+     "source": "rt",
+     "target": "vs",
+     "label": "Pub/Sub + streams",
+     "kind": "flow"
+    },
+    {
+     "source": "workers",
+     "target": "pg",
+     "label": "outbox",
+     "kind": "flow"
+    },
+    {
+     "source": "workers",
+     "target": "vs",
+     "label": "XADD / project",
+     "kind": "flow"
+    },
+    {
+     "source": "workers",
+     "target": "fk",
+     "label": "MERGE",
+     "kind": "flow"
+    },
+    {
+     "source": "workers",
+     "target": "os",
+     "label": "bulk",
+     "kind": "flow"
+    },
+    {
+     "source": "prom",
+     "target": "api",
+     "label": "scrape",
+     "kind": "flow"
+    }
+   ]
+  },
+  {
+   "id": "adr-0001",
+   "title": "ADR 0001: Flask modular monolith",
+   "doc": "../adr/0001-python-flask-modular-monolith.md",
+   "description": "One package, one image, several process types.",
+   "nodes": [
+    {
+     "id": "decision",
+     "label": "Backend shape",
+     "group": "decision",
+     "detail": "How to structure the backend for 14 challenge areas."
+    },
+    {
+     "id": "chosen",
+     "label": "Flask modular monolith",
+     "group": "chosen",
+     "detail": "features/<name> blueprints; one image; api, realtime, relay, projector, jobs, CronJobs."
+    },
+    {
+     "id": "gthread",
+     "label": "Gunicorn gthread",
+     "group": "chosen",
+     "detail": "Threads share one GLIDE client per process."
+    },
+    {
+     "id": "micro",
+     "label": "Microservice per challenge",
+     "group": "rejected",
+     "detail": "14 deployables and network calls; too heavy for a starter."
+    },
+    {
+     "id": "gevent",
+     "label": "Gunicorn gevent",
+     "group": "rejected",
+     "detail": "Monkey-patching does not make GLIDE cooperative."
+    },
+    {
+     "id": "alpine",
+     "label": "Alpine image",
+     "group": "rejected",
+     "detail": "No musl wheels for valkey-glide-sync."
+    }
+   ],
+   "links": [
+    {
+     "source": "decision",
+     "target": "chosen",
+     "label": "chosen",
+     "kind": "chosen"
+    },
+    {
+     "source": "chosen",
+     "target": "gthread",
+     "label": "uses",
+     "kind": "flow"
+    },
+    {
+     "source": "decision",
+     "target": "micro",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "gevent",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "alpine",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0002",
+   "title": "ADR 0002: PostgreSQL system of record",
+   "doc": "../adr/0002-postgresql-system-of-record.md",
+   "description": "Business facts in PostgreSQL 18; Valkey holds derived and short-lived state.",
+   "nodes": [
+    {
+     "id": "decision",
+     "label": "System of record",
+     "group": "decision",
+     "detail": "Where business facts live."
+    },
+    {
+     "id": "pg",
+     "label": "PostgreSQL 18",
+     "group": "chosen",
+     "detail": "uuidv7() keys, constraints, CloudNativePG, backups to S3."
+    },
+    {
+     "id": "outbox",
+     "label": "Outbox to Valkey",
+     "group": "chosen",
+     "detail": "Read models derived from PostgreSQL (ADR 0006)."
+    },
+    {
+     "id": "vjson",
+     "label": "Valkey JSON only",
+     "group": "rejected",
+     "detail": "No foreign keys or multi-entity transactions; AOF can lose 1 s."
+    },
+    {
+     "id": "pg19",
+     "label": "PostgreSQL 19.0",
+     "group": "rejected",
+     "detail": "Released 2026-11-19; wait for 19.1."
+    },
+    {
+     "id": "rds",
+     "label": "RDS / Aurora",
+     "group": "rejected",
+     "detail": "User prefers portable, self-run services."
+    }
+   ],
+   "links": [
+    {
+     "source": "decision",
+     "target": "pg",
+     "label": "chosen",
+     "kind": "chosen"
+    },
+    {
+     "source": "pg",
+     "target": "outbox",
+     "label": "feeds",
+     "kind": "flow"
+    },
+    {
+     "source": "decision",
+     "target": "vjson",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "pg19",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "rds",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0003",
+   "title": "ADR 0003: S3-compatible assets",
+   "doc": "../adr/0003-s3-compatible-object-store.md",
+   "description": "S3 API everywhere: Amazon S3 in AWS, RustFS locally.",
+   "nodes": [
+    {
+     "id": "decision",
+     "label": "Asset storage",
+     "group": "decision",
+     "detail": "Where images and creatives live."
+    },
+    {
+     "id": "s3",
+     "label": "Amazon S3 + CloudFront OAC",
+     "group": "chosen",
+     "detail": "Private assets bucket; uploads under media/ served by CloudFront /media/* with OAC and nosniff; presigned PUT; magic-byte check on confirm."
+    },
+    {
+     "id": "rustfs",
+     "label": "RustFS 1.0.7",
+     "group": "chosen",
+     "detail": "Local development and CI."
+    },
+    {
+     "id": "minio",
+     "label": "MinIO",
+     "group": "rejected",
+     "detail": "Repository archived 2026-04; AGPL-3.0."
+    },
+    {
+     "id": "seaweed",
+     "label": "SeaweedFS",
+     "group": "rejected",
+     "detail": "Fallback; more moving parts."
+    },
+    {
+     "id": "lob",
+     "label": "valkey-large-object",
+     "group": "rejected",
+     "detail": "No persistence; 0.x API."
+    },
+    {
+     "id": "bytea",
+     "label": "PostgreSQL bytea",
+     "group": "rejected",
+     "detail": "Bloats backups; no CDN."
+    }
+   ],
+   "links": [
+    {
+     "source": "decision",
+     "target": "s3",
+     "label": "AWS",
+     "kind": "chosen"
+    },
+    {
+     "source": "decision",
+     "target": "rustfs",
+     "label": "local",
+     "kind": "chosen"
+    },
+    {
+     "source": "decision",
+     "target": "minio",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "seaweed",
+     "label": "fallback",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "lob",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "bytea",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0004",
+   "title": "ADR 0004: Two Valkey instances",
+   "doc": "../adr/0004-valkey-instances-and-roles.md",
+   "description": "State and cache have opposite eviction and persistence needs.",
+   "nodes": [
+    {
+     "id": "decision",
+     "label": "Valkey topology",
+     "group": "decision",
+     "detail": "One eviction policy can't serve state and cache."
+    },
+    {
+     "id": "state",
+     "label": "valkey-state",
+     "group": "chosen",
+     "detail": "AOF everysec, noeviction: read models, search, sessions, carts, streams, counters."
+    },
+    {
+     "id": "cache",
+     "label": "valkey-cache",
+     "group": "chosen",
+     "detail": "allkeys-lru, no persistence: responses, embeddings, agent caches."
+    },
+    {
+     "id": "one",
+     "label": "One instance, volatile-lru",
+     "group": "rejected",
+     "detail": "Sessions with TTL become evictable; cache without TTL fills memory."
+    },
+    {
+     "id": "dbs",
+     "label": "One instance, two DBs",
+     "group": "rejected",
+     "detail": "Eviction and persistence are per server."
+    },
+    {
+     "id": "cluster",
+     "label": "Cluster from day one",
+     "group": "rejected",
+     "detail": "Single node; slot rules on every multi-key command."
+    }
+   ],
+   "links": [
+    {
+     "source": "decision",
+     "target": "state",
+     "label": "chosen",
+     "kind": "chosen"
+    },
+    {
+     "source": "decision",
+     "target": "cache",
+     "label": "chosen",
+     "kind": "chosen"
+    },
+    {
+     "source": "decision",
+     "target": "one",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "dbs",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "decision",
+     "target": "cluster",
+     "label": "later",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0005",
+   "title": "ADR 0005: GLIDE sync client",
+   "doc": "../adr/0005-valkey-glide-client.md",
+   "description": "valkey-glide-sync 2.6.0 and the rules verified against it.",
+   "nodes": [
+    {
+     "id": "decision",
+     "label": "Valkey client",
+     "group": "decision",
+     "detail": "Python client for Valkey 9.2, Search, JSON under Gunicorn threads."
+    },
+    {
+     "id": "glide",
+     "label": "valkey-glide-sync 2.6.0",
+     "group": "chosen",
+     "detail": "Thread-safe shared client per process."
+    },
+    {
+     "id": "r1",
+     "label": "No blocking cmds on shared client",
+     "group": "rule",
+     "detail": "A GET waited 1.84 s behind XREADGROUP BLOCK 2000."
+    },
+    {
+     "id": "r2",
+     "label": "No MULTI on shared client",
+     "group": "rule",
+     "detail": "Other threads' commands would join the transaction."
+    },
+    {
+     "id": "r3",
+     "label": "9.2 commands via typed wrappers",
+     "group": "rule",
+     "detail": "INCREX, DELEX, PH*, HOTKEYS, XACKDEL, JSON.MERGE over custom_command."
+    },
+    {
+     "id": "vpy",
+     "label": "valkey-py",
+     "group": "rejected",
+     "detail": "Fallback for conditional EXEC on a dedicated connection."
+    }
+   ],
+   "links": [
+    {
+     "source": "decision",
+     "target": "glide",
+     "label": "chosen",
+     "kind": "chosen"
+    },
+    {
+     "source": "glide",
+     "target": "r1",
+     "label": "rule",
+     "kind": "flow"
+    },
+    {
+     "source": "glide",
+     "target": "r2",
+     "label": "rule",
+     "kind": "flow"
+    },
+    {
+     "source": "glide",
+     "target": "r3",
+     "label": "rule",
+     "kind": "flow"
+    },
+    {
+     "source": "decision",
+     "target": "vpy",
+     "label": "fallback",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0006",
+   "title": "ADR 0006: Outbox and projections",
+   "doc": "../adr/0006-outbox-streams-projections.md",
+   "description": "PostgreSQL changes reach Valkey read models through an outbox and Streams.",
+   "nodes": [
+    {
+     "id": "tx",
+     "label": "Write transaction",
+     "group": "app",
+     "detail": "UPDATE row (version+1) + INSERT outbox."
+    },
+    {
+     "id": "outbox",
+     "label": "shop.outbox",
+     "group": "store-pg",
+     "detail": "Unpublished rows, kept 7 days after publish."
+    },
+    {
+     "id": "relay",
+     "label": "relay (leader lock)",
+     "group": "worker",
+     "detail": "SELECT ... FOR UPDATE SKIP LOCKED, XADD, mark published."
+    },
+    {
+     "id": "stream",
+     "label": "events:<aggregate>",
+     "group": "store-valkey",
+     "detail": "Valkey Streams, MAXLEN ~ 1000000."
+    },
+    {
+     "id": "proj",
+     "label": "projector group",
+     "group": "worker",
+     "detail": "Loads the current row; project_json.lua writes only if the version is newer. Runs in the projector process."
+    },
+    {
+     "id": "others",
+     "label": "other consumer groups",
+     "group": "worker",
+     "detail": "projector process: trending, recs, graph, delivery, stock. jobs process: analytics, notify. All created by the pre-deploy Job flask streams init with ID 0. Counters use dedupe keys."
+    },
+    {
+     "id": "rm",
+     "label": "read models + idx:products",
+     "group": "store-valkey",
+     "detail": "product:<uuid> JSON etc."
+    },
+    {
+     "id": "dual",
+     "label": "Dual write",
+     "group": "rejected",
+     "detail": "Partial failure leaves stores different."
+    },
+    {
+     "id": "cdc",
+     "label": "Debezium / logical replication",
+     "group": "rejected",
+     "detail": "Heavier; possible later."
+    }
+   ],
+   "links": [
+    {
+     "source": "tx",
+     "target": "outbox",
+     "label": "same transaction",
+     "kind": "flow"
+    },
+    {
+     "source": "outbox",
+     "target": "relay",
+     "label": "LISTEN / poll",
+     "kind": "flow"
+    },
+    {
+     "source": "relay",
+     "target": "stream",
+     "label": "XADD",
+     "kind": "flow"
+    },
+    {
+     "source": "stream",
+     "target": "proj",
+     "label": "XREADGROUP",
+     "kind": "flow"
+    },
+    {
+     "source": "stream",
+     "target": "others",
+     "label": "XREADGROUP",
+     "kind": "flow"
+    },
+    {
+     "source": "proj",
+     "target": "rm",
+     "label": "EVALSHA if newer",
+     "kind": "flow"
+    },
+    {
+     "source": "tx",
+     "target": "dual",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "relay",
+     "target": "cdc",
+     "label": "alternative",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0007",
+   "title": "ADR 0007: One search index",
+   "doc": "../adr/0007-search-read-model.md",
+   "description": "idx:products combines text, tags, numerics and the FLOAT16 vector.",
+   "nodes": [
+    {
+     "id": "doc",
+     "label": "product:<uuid> JSON",
+     "group": "store-valkey",
+     "detail": "Projected from PostgreSQL."
+    },
+    {
+     "id": "idx",
+     "label": "idx:products",
+     "group": "chosen",
+     "detail": "FILTER active, SCORE_FIELD popularity, LANGUAGE ENGLISH, ancestorIds/color/material TAGs, HNSW FLOAT16 384. Versioned names (no aliases in Search 1.3)."
+    },
+    {
+     "id": "fts",
+     "label": "FT.SEARCH",
+     "group": "app",
+     "detail": "Text, filters, BM25STD relevance. Paged listings use FT.AGGREGATE cursors (GLIDE 2.6.0 cannot decode FT.SEARCH WITHCURSOR)."
+    },
+    {
+     "id": "agg",
+     "label": "FT.AGGREGATE",
+     "group": "app",
+     "detail": "Facets, reducers, sorted listings with cursors (WITHCURSOR ... MAXIDLE)."
+    },
+    {
+     "id": "vec",
+     "label": "KNN / VECTOR_RANGE",
+     "group": "app",
+     "detail": "Semantic search, similar products."
+    },
+    {
+     "id": "hyb",
+     "label": "FT.HYBRID",
+     "group": "app",
+     "detail": "RRF fusion of text and vector arms."
+    },
+    {
+     "id": "two",
+     "label": "Two indexes (HACKATHON)",
+     "group": "rejected",
+     "detail": "Double text indexing."
+    },
+    {
+     "id": "os",
+     "label": "OpenSearch for products",
+     "group": "rejected",
+     "detail": "Second engine on the critical path."
+    }
+   ],
+   "links": [
+    {
+     "source": "doc",
+     "target": "idx",
+     "label": "indexed by",
+     "kind": "flow"
+    },
+    {
+     "source": "idx",
+     "target": "fts",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "idx",
+     "target": "agg",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "idx",
+     "target": "vec",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "idx",
+     "target": "hyb",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "idx",
+     "target": "two",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "idx",
+     "target": "os",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0008",
+   "title": "ADR 0008: FalkorDB graph",
+   "doc": "../adr/0008-falkordb-recommendation-graph.md",
+   "description": "Multi-hop recommendations in a separate FalkorDB service.",
+   "nodes": [
+    {
+     "id": "ev",
+     "label": "events:order",
+     "group": "store-valkey",
+     "detail": "order.confirmed."
+    },
+    {
+     "id": "gc",
+     "label": "graph consumer",
+     "group": "worker",
+     "detail": "MERGE User, Product, BOUGHT."
+    },
+    {
+     "id": "fk",
+     "label": "FalkorDB 6.2.1-valkey",
+     "group": "chosen",
+     "detail": "Separate, unmodified service (SSPL/AGPL)."
+    },
+    {
+     "id": "zs",
+     "label": "copurchase ZSETs",
+     "group": "store-valkey",
+     "detail": "One-hop fast path."
+    },
+    {
+     "id": "api",
+     "label": "recommendations API",
+     "group": "app",
+     "detail": "2-hop Cypher + ZSET union."
+    },
+    {
+     "id": "neo",
+     "label": "Neo4j",
+     "group": "rejected",
+     "detail": "JVM, separate protocol."
+    },
+    {
+     "id": "cte",
+     "label": "PostgreSQL recursive CTE",
+     "group": "rejected",
+     "detail": "Slower and harder to read for traversals."
+    }
+   ],
+   "links": [
+    {
+     "source": "ev",
+     "target": "gc",
+     "label": "group graph",
+     "kind": "flow"
+    },
+    {
+     "source": "gc",
+     "target": "fk",
+     "label": "MERGE",
+     "kind": "flow"
+    },
+    {
+     "source": "ev",
+     "target": "zs",
+     "label": "group recs",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "fk",
+     "label": "Cypher",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "zs",
+     "label": "ZREVRANGE",
+     "kind": "flow"
+    },
+    {
+     "source": "fk",
+     "target": "neo",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "fk",
+     "target": "cte",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0009",
+   "title": "ADR 0009: Large object module",
+   "doc": "../adr/0009-valkey-large-object-evaluation.md",
+   "description": "valkey-large-object 0.1 evaluated, not adopted.",
+   "nodes": [
+    {
+     "id": "q",
+     "label": "Store a blob",
+     "group": "decision",
+     "detail": "Asset or blob to store."
+    },
+    {
+     "id": "s3",
+     "label": "S3 / RustFS",
+     "group": "chosen",
+     "detail": "Must survive restart."
+    },
+    {
+     "id": "lob",
+     "label": "valkey-large-object 0.1",
+     "group": "rejected",
+     "detail": "No persistence, 0.x API, libfabric 2.0, XFS for Tiered mode."
+    },
+    {
+     "id": "future",
+     "label": "ML weights / KV cache, post-1.0",
+     "group": "rule",
+     "detail": "Possible future use with RDMA hardware."
+    }
+   ],
+   "links": [
+    {
+     "source": "q",
+     "target": "s3",
+     "label": "assets",
+     "kind": "chosen"
+    },
+    {
+     "source": "q",
+     "target": "lob",
+     "label": "not in v1",
+     "kind": "rejected"
+    },
+    {
+     "source": "lob",
+     "target": "future",
+     "label": "revisit",
+     "kind": "flow"
+    }
+   ]
+  },
+  {
+   "id": "adr-0010",
+   "title": "ADR 0010: Queues and jobs",
+   "doc": "../adr/0010-queues-and-background-jobs.md",
+   "description": "Valkey Streams queues, delayed ZSET, CronJobs.",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "producer",
+     "group": "app",
+     "detail": "enqueue / enqueue_at."
+    },
+    {
+     "id": "q",
+     "label": "jobs:<queue>",
+     "group": "store-valkey",
+     "detail": "Stream, group workers."
+    },
+    {
+     "id": "w",
+     "label": "worker",
+     "group": "worker",
+     "detail": "Handler; XACKDEL on success."
+    },
+    {
+     "id": "d",
+     "label": "jobs:delayed",
+     "group": "store-valkey",
+     "detail": "ZSET; Lua mover."
+    },
+    {
+     "id": "dlq",
+     "label": "jobs:<queue>:dead",
+     "group": "store-valkey",
+     "detail": "After 5 attempts."
+    },
+    {
+     "id": "cron",
+     "label": "CronJobs",
+     "group": "worker",
+     "detail": "checkout-sweep, ratelimit-sync, stock-reconcile, delivery-archive, ads-rollup, outbox-prune, assets-orphans."
+    },
+    {
+     "id": "celery",
+     "label": "Celery / RQ",
+     "group": "rejected",
+     "detail": "Second client; hides Streams."
+    },
+    {
+     "id": "lists",
+     "label": "Lists BRPOP",
+     "group": "rejected",
+     "detail": "No pending list; crashed worker loses the job."
+    }
+   ],
+   "links": [
+    {
+     "source": "p",
+     "target": "q",
+     "label": "XADD",
+     "kind": "flow"
+    },
+    {
+     "source": "q",
+     "target": "w",
+     "label": "XREADGROUP",
+     "kind": "flow"
+    },
+    {
+     "source": "w",
+     "target": "d",
+     "label": "retry",
+     "kind": "flow"
+    },
+    {
+     "source": "d",
+     "target": "q",
+     "label": "due",
+     "kind": "flow"
+    },
+    {
+     "source": "w",
+     "target": "dlq",
+     "label": "dead",
+     "kind": "flow"
+    },
+    {
+     "source": "cron",
+     "target": "q",
+     "label": "enqueue",
+     "kind": "flow"
+    },
+    {
+     "source": "q",
+     "target": "celery",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "q",
+     "target": "lists",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0011",
+   "title": "ADR 0011: k3s on Graviton",
+   "doc": "../adr/0011-k3s-on-graviton-runtime.md",
+   "description": "One private EC2 instance behind a CloudFront VPC origin.",
+   "nodes": [
+    {
+     "id": "cf",
+     "label": "CloudFront + WAF",
+     "group": "edge",
+     "detail": "VPC origin for /api/*, X-Origin-Verify header."
+    },
+    {
+     "id": "sg",
+     "label": "Security group",
+     "group": "rule",
+     "detail": "Port 80 from the CloudFront VPC origin only."
+    },
+    {
+     "id": "ec2",
+     "label": "EC2 m8g.xlarge, k3s v1.37.2",
+     "group": "chosen",
+     "detail": "Private subnet, no public IP, SSM only."
+    },
+    {
+     "id": "ebs",
+     "label": "gp3 data volume",
+     "group": "store-other",
+     "detail": "Local-path PVs; daily DLM snapshots."
+    },
+    {
+     "id": "nat",
+     "label": "NAT gateway",
+     "group": "edge",
+     "detail": "Egress for GHCR and packages; S3 via gateway endpoint."
+    },
+    {
+     "id": "eks",
+     "label": "EKS / Fargate + RDS + ElastiCache",
+     "group": "rejected",
+     "detail": "AWS-specific; higher cost."
+    },
+    {
+     "id": "pub",
+     "label": "Public IP + Let's Encrypt",
+     "group": "rejected",
+     "detail": "Internet-exposed instance."
+    },
+    {
+     "id": "irsa",
+     "label": "Pod roles via k3s OIDC",
+     "group": "rule",
+     "detail": "IMDS hop limit 1; pods assume valkey-shop-app / valkey-shop-backups with web identity tokens from the k3s issuer published at /oidc."
+    }
+   ],
+   "links": [
+    {
+     "source": "cf",
+     "target": "sg",
+     "label": "HTTP 80",
+     "kind": "flow"
+    },
+    {
+     "source": "sg",
+     "target": "ec2",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "ec2",
+     "target": "ebs",
+     "label": "mount",
+     "kind": "flow"
+    },
+    {
+     "source": "ec2",
+     "target": "nat",
+     "label": "egress",
+     "kind": "flow"
+    },
+    {
+     "source": "ec2",
+     "target": "eks",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "ec2",
+     "target": "pub",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "ec2",
+     "target": "irsa",
+     "label": "web identity",
+     "kind": "flow"
+    }
+   ]
+  },
+  {
+   "id": "adr-0012",
+   "title": "ADR 0012: CI/CD",
+   "doc": "../adr/0012-ci-cd-github-actions-oidc.md",
+   "description": "GitHub Actions, OIDC, GHCR, SSM Run Command.",
+   "nodes": [
+    {
+     "id": "gh",
+     "label": "GitHub Actions",
+     "group": "app",
+     "detail": "Pinned actions; arm64 runners."
+    },
+    {
+     "id": "oidc",
+     "label": "OIDC role valkey-shop-deploy",
+     "group": "chosen",
+     "detail": "sub = repo:<owner>/valkey-ecommerce-demo:environment:production."
+    },
+    {
+     "id": "ghcr",
+     "label": "GHCR image",
+     "group": "store-other",
+     "detail": "arm64 + amd64, signed, attested."
+    },
+    {
+     "id": "art",
+     "label": "deploy-artifacts bucket",
+     "group": "store-other",
+     "detail": "manifests-<sha>.tar.gz."
+    },
+    {
+     "id": "ssm",
+     "label": "SSM Run Command",
+     "group": "edge",
+     "detail": "Runs deploy.sh on the node."
+    },
+    {
+     "id": "k3s",
+     "label": "k3s node",
+     "group": "worker",
+     "detail": "Migrate, apply, rollout, smoke."
+    },
+    {
+     "id": "keys",
+     "label": "Static AWS keys",
+     "group": "rejected",
+     "detail": "Long-lived credentials."
+    },
+    {
+     "id": "ecr",
+     "label": "Amazon ECR",
+     "group": "rejected",
+     "detail": "AWS-only registry."
+    },
+    {
+     "id": "ssh",
+     "label": "SSH from Actions",
+     "group": "rejected",
+     "detail": "Public IP, port 22, stored key."
+    }
+   ],
+   "links": [
+    {
+     "source": "gh",
+     "target": "ghcr",
+     "label": "push",
+     "kind": "flow"
+    },
+    {
+     "source": "gh",
+     "target": "oidc",
+     "label": "AssumeRoleWithWebIdentity",
+     "kind": "flow"
+    },
+    {
+     "source": "oidc",
+     "target": "art",
+     "label": "PutObject",
+     "kind": "flow"
+    },
+    {
+     "source": "oidc",
+     "target": "ssm",
+     "label": "SendCommand",
+     "kind": "flow"
+    },
+    {
+     "source": "ssm",
+     "target": "k3s",
+     "label": "deploy.sh",
+     "kind": "flow"
+    },
+    {
+     "source": "k3s",
+     "target": "art",
+     "label": "GetObject",
+     "kind": "flow"
+    },
+    {
+     "source": "k3s",
+     "target": "ghcr",
+     "label": "pull",
+     "kind": "flow"
+    },
+    {
+     "source": "oidc",
+     "target": "keys",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "ghcr",
+     "target": "ecr",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "ssm",
+     "target": "ssh",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0013",
+   "title": "ADR 0013: IDs, money, time",
+   "doc": "../adr/0013-ids-money-and-time.md",
+   "description": "uuidv7 keys, domain:uuidv7 API IDs, integer whole rupees.",
+   "nodes": [
+    {
+     "id": "pgid",
+     "label": "PostgreSQL uuid (v7)",
+     "group": "store-pg",
+     "detail": "DEFAULT uuidv7()."
+    },
+    {
+     "id": "apiid",
+     "label": "domain:uuidv7",
+     "group": "app",
+     "detail": "API and Valkey keys."
+    },
+    {
+     "id": "rupees",
+     "label": "Whole rupees bigint",
+     "group": "chosen",
+     "detail": "Matches catalog and frontend; GST included."
+    },
+    {
+     "id": "paise",
+     "label": "Paise everywhere",
+     "group": "rejected",
+     "detail": "Changes catalog, frontend and contracts."
+    },
+    {
+     "id": "numeric",
+     "label": "numeric(12,2)",
+     "group": "rejected",
+     "detail": "Decimal handling in JSON clients."
+    }
+   ],
+   "links": [
+    {
+     "source": "pgid",
+     "target": "apiid",
+     "label": "to_api_id",
+     "kind": "flow"
+    },
+    {
+     "source": "apiid",
+     "target": "pgid",
+     "label": "parse_id",
+     "kind": "flow"
+    },
+    {
+     "source": "rupees",
+     "target": "paise",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "rupees",
+     "target": "numeric",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0014",
+   "title": "ADR 0014: TDD strategy",
+   "doc": "../adr/0014-tdd-test-strategy.md",
+   "description": "Tests first, real containers, mocks only at third-party edges.",
+   "nodes": [
+    {
+     "id": "unit",
+     "label": "Unit + Hypothesis",
+     "group": "chosen",
+     "detail": "Pure functions."
+    },
+    {
+     "id": "int",
+     "label": "Integration (testcontainers)",
+     "group": "chosen",
+     "detail": "valkey-bundle 9.2, postgres 18, RustFS, FalkorDB."
+    },
+    {
+     "id": "con",
+     "label": "Contract",
+     "group": "chosen",
+     "detail": "Pydantic models of the HACKATHON contracts."
+    },
+    {
+     "id": "cc",
+     "label": "Concurrency",
+     "group": "chosen",
+     "detail": "Threads racing on real containers."
+    },
+    {
+     "id": "smoke",
+     "label": "Smoke after deploy",
+     "group": "chosen",
+     "detail": "scripts/smoke.sh."
+    },
+    {
+     "id": "fake",
+     "label": "fakeredis-style fakes",
+     "group": "rejected",
+     "detail": "No Valkey 9.2, Search or JSON."
+    }
+   ],
+   "links": [
+    {
+     "source": "unit",
+     "target": "int",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "int",
+     "target": "con",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "con",
+     "target": "cc",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "cc",
+     "target": "smoke",
+     "label": "",
+     "kind": "flow"
+    },
+    {
+     "source": "int",
+     "target": "fake",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0015",
+   "title": "ADR 0015: Session tokens",
+   "doc": "../adr/0015-session-tokens.md",
+   "description": "Opaque 256-bit tokens hashed into the Valkey key.",
+   "nodes": [
+    {
+     "id": "tok",
+     "label": "token_urlsafe(32)",
+     "group": "chosen",
+     "detail": "Cookie __Host-session; CSRF header."
+    },
+    {
+     "id": "key",
+     "label": "session:<sha256>",
+     "group": "store-valkey",
+     "detail": "HSETEX fields userId csrf createdAt ip, 24 h sliding."
+    },
+    {
+     "id": "idx",
+     "label": "user_sessions:<userId>",
+     "group": "store-valkey",
+     "detail": "Field per session with field TTL."
+    },
+    {
+     "id": "jwt",
+     "label": "JWT",
+     "group": "rejected",
+     "detail": "No revocation without a server-side list."
+    },
+    {
+     "id": "raw",
+     "label": "Raw token as key",
+     "group": "rejected",
+     "detail": "Visible to SCAN / MONITOR."
+    }
+   ],
+   "links": [
+    {
+     "source": "tok",
+     "target": "key",
+     "label": "sha256",
+     "kind": "flow"
+    },
+    {
+     "source": "key",
+     "target": "idx",
+     "label": "indexed",
+     "kind": "flow"
+    },
+    {
+     "source": "tok",
+     "target": "jwt",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "key",
+     "target": "raw",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  }
+ ]
+}

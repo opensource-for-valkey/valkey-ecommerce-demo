@@ -19,6 +19,8 @@ docker exec valkey valkey-cli MODULE LIST                         # search ver 6
 
 `MODULE LIST` reports versions as `major*65536 + minor*256 + patch`, so `66304` is Search 1.3.0.
 
+> **Reference backend design.** This guide keeps every entity in Valkey so each challenge works on its own. The reference backend in [`docs/design/`](docs/design/README.md) (Python 3.14 + Flask) makes PostgreSQL 18 the system of record and uses Valkey for read models, search, sessions, carts, counters, queues, caches and the rest. Its [conventions](docs/design/conventions.md#7-verified-valkey-command-forms) list the examples below that need care in production code (for example `HGETEX` re-times only the fields you list). The tracked work is in [`docs/issues/`](docs/issues/).
+
 ---
 
 ## What's New in Valkey 9.2 and Valkey Search 1.3
@@ -1680,11 +1682,13 @@ VALKEY_URL=redis://localhost:6379
 Give each service its own user, and define its permissions once as a role:
 
 ```
-ACL SETROLE cart-service ~cart:* ~coupon:* ~coupon_uses:* +@read +@write +@hash -@dangerous
+ACL SETROLE cart-service ~cart:* ~coupon:* ~coupon_uses:* +@read +@write +@hash -@dangerous -ft.create -ft.dropindex
 ACL SETUSER cart-svc on >{password from your .env} role=cart-service
 ```
 
 Changing the role updates every user that holds it. A user can add permissions on top of a role but can't remove any. Keep passwords in environment variables, not in code.
+
+`-@dangerous` does not cover the search admin commands: `FT.CREATE` and `FT.DROPINDEX` are only in `@write` and `@search`. A role that grants `+@write` or `+@search` should also add `-ft.create -ft.dropindex` unless the service manages indexes.
 
 ### Cluster Mode
 
