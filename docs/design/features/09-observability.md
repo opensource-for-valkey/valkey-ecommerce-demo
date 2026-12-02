@@ -4,11 +4,11 @@
 
 ## 1. Goal and scope
 
-Every request gets a trace ID that comes back in `X-Trace-Id` and appears on every log line and span it causes, in every process. Logs are JSON, free of secrets and personal data, buffered in a Valkey stream and forwarded to OpenSearch without loss during OpenSearch outages. Errors are counted and ranked by frequency over the last 24 hours, with stack traces and the number of affected users. An admin can look up recent logs, a recent trace, the top errors and the health of every dependency.
+Every request gets a trace ID that comes back in `X-Trace-Id` and appears on every log line and span it causes, in every process. Logs are JSON, free of secrets and personal data (IP addresses are cut to a network prefix before they leave the process, ADR 0016 section 8), buffered in a Valkey stream and forwarded to OpenSearch without loss during OpenSearch outages. Errors are counted and ranked by frequency over the last 24 hours, with stack traces and the number of affected users. An admin can look up recent logs, a recent trace, the top errors and the health of every dependency.
 
 In scope: trace ID handling (W3C `traceparent`), OpenTelemetry SDK spans, the recent-trace store `trace:<traceId>`, the JSON log formatter with redaction, the `logs:app` stream and its two consumer groups (`log-forwarder`, `alerting`), OpenSearch index template and queries, error aggregation `errors:h:<bucket>`, the four admin endpoints.
 
-Out of scope: a full tracing backend (Jaeger, Tempo); traces older than 1 hour are not kept. Log retention beyond OpenSearch's 14-day policy. Alert routing (Alertmanager receivers).
+Out of scope: a full tracing backend (Jaeger, Tempo); traces older than 1 hour are not kept. Log retention beyond OpenSearch's 30-day policy. Alert routing (Alertmanager receivers).
 
 ### Changes from HACKATHON.md
 
@@ -64,6 +64,7 @@ TEMPLATE = {
                 "ts": {"type": "date"}, "level": {"type": "keyword"}, "service": {"type": "keyword"},
                 "event": {"type": "keyword"}, "message": {"type": "text"}, "traceId": {"type": "keyword"},
                 "spanId": {"type": "keyword"}, "userId": {"type": "keyword"}, "route": {"type": "keyword"},
+                "clientIp": {"type": "ip"},          # already truncated: IPv4 /24, IPv6 /48 (section 7)
                 "status": {"type": "short"}, "durationMs": {"type": "float"},
                 "error": {"properties": {"type": {"type": "keyword"}, "stack": {"type": "text", "index": False}}},
             },
@@ -72,7 +73,16 @@ TEMPLATE = {
 }
 ```
 
-`dynamic: false` keeps unknown fields in `_source` without mapping them, so a new log field can't cause a mapping conflict. A value of the wrong type for a mapped field is still refused (verified: `"status": "not-a-number"` was rejected with a 4xx item status, and the forwarder acknowledged it as a poison entry, section 5.2). An Index State Management policy deletes indexes older than 14 days.
+`dynamic: false` keeps unknown fields in `_source` without mapping them, so a new log field can't cause a mapping conflict. A value of the wrong type for a mapped field is still refused (verified: `"status": "not-a-number"` was rejected with a 4xx item status, and the forwarder acknowledged it as a poison entry, section 5.2). **Retention is 30 days** (ADR 0016 section 8). An Index State Management policy deletes a daily index 30 days after its creation, so the oldest line is at most 31 days old. The policy attaches itself to every new `logs-app-*` index through `ism_template`. Verified on OpenSearch 3.10.1 (security plugin off): the policy below was accepted, a new index `logs-app-2026.12.02` showed `policy_id: logs-app-30d`, `enabled: true` in `_plugins/_ism/explain`. **Not verified:** the actual deletion after 30 days (it can't be waited for in a test); the nightly test (`test_ism_policy_attached_and_30_days`) checks the policy document and the attachment, and an operator can list `GET _cat/indices/logs-app-*?h=index,creation.date.string` to confirm none is older than 31 days.
+
+```json
+{"policy": {"description": "Delete application logs after 30 days", "default_state": "hot",
+  "states": [{"name": "hot", "actions": [], "transitions": [{"state_name": "delete", "conditions": {"min_index_age": "30d"}}]},
+             {"name": "delete", "actions": [{"delete": {}}], "transitions": []}],
+  "ism_template": [{"index_patterns": ["logs-app-*"], "priority": 100}]}}
+```
+
+`clientIp` has the `ip` type. Verified: `203.0.113.0` and `2001:db8:abcd::` index; a value in CIDR form (`203.0.113.0/24`) is refused with 400, so the formatter writes the network address without a prefix length; a `term` query `{"clientIp": "203.0.113.0/24"}` finds every line of that /24.
 
 OpenSearch users (security plugin): `log-forwarder` (write to `logs-app-*`, manage the template) and `shop-reader` (read `logs-app-*`) for the admin endpoints. Passwords come from Kubernetes Secrets (`.env` locally).
 
@@ -277,6 +287,7 @@ def install_tracing(app: Flask) -> None:
 The formatter and redaction. Verified: a context with `email` and a body with `password` came out as `"email":"[redacted]"` and `"password":"[redacted]"`. A message containing a card number and an email became `card [redacted] for [email]`. The unit test below passes.
 
 ```python
+import ipaddress
 import json
 import logging
 import re
@@ -287,12 +298,35 @@ from opentelemetry import trace
 # Stored in normalised form: lower case, no "_" or "-". Keys are normalised the same way before the lookup.
 REDACT_FIELDS = frozenset({
     "password", "token", "csrf", "csrftoken", "xcsrftoken", "authorization", "cookie", "setcookie",
-    "email", "phone", "card", "cardnumber", "cvv", "upi", "vpa", "otp", "secret", "address",
-    "shippingaddress", "paymenttoken", "lat", "lng", "xoriginverify", "xmocksignature", "apikey",
+    "email", "phone", "phonenumber", "msisdn", "card", "cardnumber", "cvv", "upi", "vpa", "otp", "secret",
+    "address", "shippingaddress", "billingaddress",                       # postal address fields (ADR 0016 section 6)
+    "recipient", "recipientname", "firstname", "lastname", "fullname",
+    "line1", "line2", "city", "region", "postalcode", "zip", "zipcode",
+    "paymenttoken", "lat", "lng", "xoriginverify", "xmocksignature", "apikey",
+    "downloadurl", "remoteaddr", "xforwardedfor", "xrealip", "forwarded", "cloudfrontviewerip",   # raw client addresses
 })
 REDACT_SUFFIXES = ("token", "secret", "password", "apikey")   # sessionToken, newPassword, LLM_API_KEY, ...
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 DIGITS_RE = re.compile(r"\b\d{12,19}\b")        # card numbers and similar long digit runs
+PHONE_RE = re.compile(r"(?<![\w+])\+[1-9][\d \-()]{6,18}\d")        # international phone numbers in free text
+IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+IPV6_RE = re.compile(r"(?<![0-9A-Za-z:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![0-9A-Za-z:])")
+
+
+def truncate_ip(raw) -> str:
+    """IPv4 to its /24 network address, IPv6 to its /48, IPv4-mapped IPv6 as IPv4. Not an address: empty string."""
+    try:
+        ip = ipaddress.ip_address(str(raw).strip().split("%")[0])
+    except ValueError:
+        return ""
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return str(ipaddress.ip_network((ip, 24 if ip.version == 4 else 48), strict=False).network_address)
+
+
+def _ip_in_text(m):
+    t = truncate_ip(m.group(0))
+    return f"{t}/{48 if ':' in t else 24}" if t else m.group(0)
 
 
 def sensitive(key: str) -> bool:
@@ -302,11 +336,14 @@ def sensitive(key: str) -> bool:
 
 def redact(value):
     if isinstance(value, dict):
-        return {k: ("[redacted]" if sensitive(k) else redact(v)) for k, v in value.items()}
+        return {k: ("[redacted]" if sensitive(k) else truncate_ip(v) if k == "clientIp" else redact(v))
+                for k, v in value.items()}
     if isinstance(value, list):
         return [redact(v) for v in value]
     if isinstance(value, str):
-        return DIGITS_RE.sub("[redacted]", EMAIL_RE.sub("[email]", value))
+        value = PHONE_RE.sub("[phone]", EMAIL_RE.sub("[email]", value))
+        value = IPV6_RE.sub(_ip_in_text, IPV4_RE.sub(_ip_in_text, value))      # an address in free text keeps its network only
+        return DIGITS_RE.sub("[redacted]", value)
     return value
 
 
@@ -345,7 +382,9 @@ def test_redact_covers_header_and_setting_spellings():
     assert out["userId"] == "user:1" and out["route"] == "/api/x"
 ```
 
-Redaction is a safety net. Code logs IDs (`userId`, `orderId`), not people: no names, no emails, no addresses, no coordinates. `userId` (`user:<uuid>`) is kept because affected-user counts need it.
+Redaction is a safety net. Code logs IDs (`userId`, `orderId`), not people: no names, no emails, no postal addresses, no phone numbers, no coordinates. `userId` (`user:<uuid>`) is kept because affected-user counts need it.
+
+**IP addresses.** The access-log line carries `clientIp`, the client address the app already resolves for rate limiting (feature 12). `redact` is the last step of `JsonFormatter.format`, so every path (stdout, `logs:app`, OpenSearch) sees only the truncated value: IPv4 keeps its /24 (`203.0.113.77` becomes `203.0.113.0`), IPv6 its /48 (`2001:db8:abcd:1234::9` becomes `2001:db8:abcd::`), IPv4-mapped IPv6 is treated as IPv4, and anything that is not an address becomes an empty string. Addresses inside free text (`message`, error text) are rewritten the same way with the prefix length (`203.0.113.0/24`). Verified with Python `ipaddress` on 3.12: the five forms above, `::ffff:198.51.100.9` to `198.51.100.0`, `fe80::1%eth0` to `fe80::`, and `version 1.2.3` and `10:20:30` left alone. A log call that needs the full address does not exist: security-relevant lines (failed logins, rate-limit hits) log the truncated network and the `userId` or email hash, and the rate limiter's own keys (`rl:ip:...`, feature 12) expire within 15 minutes.
 
 The stream handler (verified: 1200 lines logged in a loop reached `XLEN` 1200 with 0 dropped):
 
@@ -555,8 +594,9 @@ The `BatchSpanProcessor` (schedule delay 1 s, max batch 512) runs the exporter i
 ## 7. Security
 
 - The four endpoints are admin only. Logs can still hold operational detail (routes, error messages), so `shop-reader` in OpenSearch is read-only and the admin API never exposes OpenSearch directly. OpenSearch and its dashboards have no public route (ADR 0011: ClusterIP only; access through SSM port forwarding).
-- Redaction: `REDACT_FIELDS` = `password`, `token`, `csrf`, `csrftoken`, `xcsrftoken`, `authorization`, `cookie`, `setcookie`, `email`, `phone`, `card`, `cardnumber`, `cvv`, `upi`, `vpa`, `otp`, `secret`, `address`, `shippingaddress`, `paymenttoken`, `lat`, `lng`, `xoriginverify`, `xmocksignature`, `apikey`, stored normalised. A key is normalised by removing `_` and `-` and lower-casing it; it is redacted when it is in the set or ends with `token`, `secret`, `password` or `apikey`. So `Set-Cookie`, `csrfToken`, `X-CSRF-Token`, `X-Origin-Verify`, `newPassword` and `LLM_API_KEY` are all redacted (unit test in section 5.1). Applied recursively; email addresses and 12 to 19 digit runs inside strings are masked. Request and response bodies are never logged whole. Headers are never logged; the header names are in the set as a safety net.
+- Redaction: `REDACT_FIELDS` = `password`, `token`, `csrf`, `csrftoken`, `xcsrftoken`, `authorization`, `cookie`, `setcookie`, `email`, `phone`, `phonenumber`, `msisdn`, `card`, `cardnumber`, `cvv`, `upi`, `vpa`, `otp`, `secret`, `address`, `shippingaddress`, `billingaddress`, `recipient`, `recipientname`, `firstname`, `lastname`, `fullname`, `line1`, `line2`, `city`, `region`, `postalcode`, `zip`, `zipcode`, `paymenttoken`, `lat`, `lng`, `xoriginverify`, `xmocksignature`, `apikey`, `remoteaddr`, `xforwardedfor`, `xrealip`, `forwarded`, `cloudfrontviewerip`, stored normalised. A key is normalised by removing `_` and `-` and lower-casing it; it is redacted when it is in the set or ends with `token`, `secret`, `password` or `apikey`. So `Set-Cookie`, `csrfToken`, `X-CSRF-Token`, `X-Origin-Verify`, `newPassword` and `LLM_API_KEY` are all redacted (unit test in section 5.1). Applied recursively; email addresses, international phone numbers and 12 to 19 digit runs inside strings are masked, and IP addresses are cut to their network (below). Request and response bodies are never logged whole. Headers are never logged; the header names are in the set as a safety net.
 - Input validation: `traceId` `^[0-9a-f]{32}$`, `service` `^[a-z0-9-]{1,40}$`, `level` from a fixed list, time range at most 24 h, `limit` bounded. OpenSearch queries are built as dicts with `term` filters, never from query strings, so there is no query-syntax injection.
+- Personal data in logs (ADR 0016 section 8): IPs truncated before they leave the process, OpenSearch indices deleted after 30 days, no names, phone numbers or postal addresses (redaction above). Recipient name and phone live only in `orders.shipping_address` and the delivery record (feature 11), never in a log line. Export and deletion (17/08) need not search logs, because they hold no personal data beyond the pseudonymous `userId`.
 - `HOTKEYS GET` for the health view runs on the `metrics` client, not the api user.
 - `traceparent` is parsed only by the OpenTelemetry propagator (strict format; invalid or all-zero IDs are ignored, verified), and only on internal requests. Public requests always start a new trace (section 5.1).
 
@@ -585,12 +625,13 @@ Alert rules (in `ops/prometheus/rules/shop.yml`, validated with `promtool check 
 ## 9. Test plan (TDD)
 
 1. Unit: `redact` (nested dicts and lists, key spelling variants, emails and card numbers in strings, non-sensitive keys untouched); `test_redact_covers_header_and_setting_spellings` (`Set-Cookie`, `csrfToken`, `X-CSRF-Token`, `X-Origin-Verify`, `newPassword`, `LLM_API_KEY`); hypothesis: no output contains an `@`-address from the input.
+1a. Unit: `test_truncate_ip` (IPv4 to /24, IPv6 to /48, IPv4-mapped, zone id, garbage to empty string; hypothesis: the result never has a host part), `test_clientip_truncated_in_formatter_output` (the JSON line, the `logs:app` entry and stdout hold `203.0.113.0` for `203.0.113.77`), `test_ip_in_message_is_truncated`, `test_address_and_phone_fields_redacted` (`recipientName`, `line1`, `line2`, `city`, `region`, `postal_code`, `phone`, `X-Forwarded-For`, a `+49 30 123456` number in text), `test_version_numbers_and_times_are_not_mangled`.
 2. Unit: `JsonFormatter` (UTC `ts` with milliseconds, `traceId`/`spanId` inside a span, `error.type`/`error.stack` with an exception, stack truncated to 8 KB).
 3. Unit: error member sanitising (`cart:InvalidCoupon` kept, `a b:c/d` becomes `unknown`); hour buckets from `ts`.
 4. Contract: `test_every_response_has_x_trace_id` (200, 404, 500, CSRF failure), `test_trace_id_generated` (32 hex), `test_internal_traceparent_is_kept` (no `X-Origin-Verify`), `test_public_traceparent_starts_new_trace` (with `X-Origin-Verify`: new trace ID on every request, no parent, `client.traceparent` attribute set), `test_invalid_traceparent_is_replaced`.
 5. Integration (Valkey): `test_stream_handler_ships_lines` (1200 lines, `XLEN` 1200) and `test_stream_handler_never_blocks` (Valkey stopped: logging 10,000 lines returns quickly, `dropped` counts).
 6. Integration: `test_entry_deleted_after_both_groups` (`XACKDEL` replies `2` then `1`).
-7. Integration (OpenSearch, nightly with `opensearchproject/opensearch:3.10.1`; mocked in the per-PR suite): `test_logs_reach_opensearch`, `test_outage_then_recovery_loses_nothing`, `test_resend_does_not_duplicate`, `test_poison_document_is_acked_and_counted`, `test_trimmed_entry_counts_as_lost`.
+7. Integration (OpenSearch, nightly with `opensearchproject/opensearch:3.10.1`; mocked in the per-PR suite): `test_ism_policy_attached_and_30_days`, `test_clientip_is_mapped_as_ip_and_cidr_term_query_works`, `test_logs_reach_opensearch`, `test_outage_then_recovery_loses_nothing`, `test_resend_does_not_duplicate`, `test_poison_document_is_acked_and_counted`, `test_trimmed_entry_counts_as_lost`.
 8. Integration: `test_errors_ranked_by_frequency_over_24h` (a 25th-hour bucket is ignored; ranking descending).
 9. Integration: `test_error_details_from_opensearch` (affected users, newest stack) and `test_errors_without_opensearch` (`details: "unavailable"`, counts still present).
 10. Integration: `test_trace_document_capped` (250 spans: 200 stored, `truncated`, `spanCount` 250, TTL ≤ 3600).

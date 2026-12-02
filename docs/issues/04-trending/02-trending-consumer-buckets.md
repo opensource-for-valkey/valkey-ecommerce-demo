@@ -8,12 +8,13 @@ depends_on: ["04-trending/01-interaction-events-api", "00-platform/05-outbox-rel
 
 `04-trending.md` section 3. Consumer group `trending` on `events:interaction` and `events:order`. Interactions are applied with an atomic GLIDE batch and no dedupe key (bounded over-count on redelivery, documented). `order.confirmed` is applied exactly once with `platform/scripts/zincr_once.lua`. Buckets: `trending:<scope>:m5:<ts//300*300>` (expire at bucket + 7200) and `trending:<scope>:h:<ts//3600*3600>` (expire at bucket + 90000); scopes `global`, `cat:<leafCategoryId>`, `cat:<parentCategoryId>`.
 
-Uses the `order.confirmed` payload from `10-checkout/03-payment-and-confirm`: `items` with `productId vendorId categoryId quantity unitPriceAmount`, and `confirmedAtTs`. The `trending` group on `events:interaction` and `events:order` is created by `flask streams init` (00-platform) with ID `0`; this issue does not create it.
+Uses the `order.confirmed` payload from `10-checkout/03-payment-and-confirm`: `items` with `productId vendorId categoryId quantity unitPriceAmount`, `confirmedAtTs`, and (used by issue 04) `currency`, `totalAmount`, `reportingCurrency`, `reportingTotalAmount`. Trending counters never read `viewerId`: they count with or without consent. The `trending` group on `events:interaction` and `events:order` is created by `flask streams init` (00-platform) with ID `0`; this issue does not create it.
 
 ## Tests to write first (red)
 
 - [ ] Unit: `scopes_for(category)` returns global, leaf and parent; two scopes for a top-level category.
-- [ ] Unit: `purchase_script_args(event)` gives 8 keys per line and the weight 5 per line regardless of quantity.
+- [ ] Unit: `purchase_script_args(event)` gives the m5 and hourly buckets of each scope (6 keys, 4 for a top-level category) and the weight 5 per line regardless of quantity. The `lb:` keys are added by issue 04.
+- [ ] `test_viewer_id_is_ignored`: entries with an empty `viewerId` and entries with a `user:<uuid>` give the same bucket scores.
 - [ ] `test_scores_use_weights_1_3_5`: 2 views + 2 add-to-cart + 1 order line give 13 in the current m5 and hourly buckets of all three scopes.
 - [ ] `test_bucket_ttls_are_fixed_from_bucket_start`: `TTL` equals `<bucket> + 7200 - now` (m5) and `<bucket> + 90000 - now` (hourly), also when written late.
 - [ ] `test_late_event_never_deletes_a_bucket`: a 3-hour-old interaction or purchase leaves an existing 3-hour-old m5 bucket unchanged (`EXPIREAT` in the past would delete it).

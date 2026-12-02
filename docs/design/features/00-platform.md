@@ -74,7 +74,7 @@ All process types run from one container image, `ghcr.io/<owner>/valkey-shop-bac
 | `relay` | `python -m shop.workers.relay` | 1 | Single active instance through `lock:job:relay` |
 | `projector` | `python -m shop.workers.projector` | 2 | Group `projector` on the outbox streams (`events:<aggregate>` except `events:interaction`), plus the `trending`, `recs` and `graph` groups; one thread and one dedicated blocking client per group. No `projector` group on `events:interaction`, because `XACKDEL ... ACKED` would keep every entry until that group acknowledged it |
 | `jobs` | `python -m shop.workers.jobs` | 2 | Groups `workers` (`jobs:*`), `analytics`, `notify`, `log-forwarder`, `alerting` (see the table below); one dedicated blocking client per group |
-| CronJobs | `python -m shop.cron <task>` | | `checkout-sweep` (1 min), `ratelimit-sync` (1 min), `stock-reconcile` (5 min), `delivery-archive` (5 min), `ads-rollup` (daily), `outbox-prune` (daily), `assets-orphans` (nightly: deletes `media/` objects older than 24 h with no `product_images`, `ads` or `vendors` row) |
+| CronJobs | `python -m shop.cron <task>` | | `checkout-sweep` (1 min), `ratelimit-sync` (1 min), `stock-reconcile` (5 min), `delivery-archive` (5 min), `ads-rollup` (daily), `outbox-prune` (daily), `fx-sync` (daily, alerts when rates are older than 72 h), `ref-sync` (5 min), `pii-purge` (daily), `assets-orphans` (nightly: deletes `media/` objects older than 24 h with no `product_images`, `ads` or `vendors` row) |
 | Pre-deploy Job | `flask streams init` then `flask search init` | once per deploy | Runs as the Valkey `ops` user before any other process starts: creates every consumer group below with `XGROUP CREATE <stream> <group> 0 MKSTREAM` (ignores `BUSYGROUP`) and the search indexes. Processes never create groups, so no event is published before its groups exist. Test fixtures call the same commands after `FLUSHALL` |
 
 Routing: Traefik sends `/api/stream/*` and the path regex `^/api/delivery/[^/]+/track$` (HACKATHON's SSE path, feature 11) to the `realtime` Service, and everything else under `/api/` to `api`. CloudFront has matching behaviours `/api/stream/*` and `/api/delivery/*/track` ([ci-cd.md](../ci-cd.md)).
@@ -89,6 +89,7 @@ Consumer groups (authoritative; a group exists only on the streams it reads, bec
 | `events:inventory` | `stock` | projector | `dedupe:stock:<outboxId>` | 10 |
 | `events:order` | `analytics` | jobs | `dedupe:analytics:<outboxId>` | 08 |
 | `events:order`, `events:delivery` | `notify` | jobs | `dedupe:notify:<outboxId>` | 00 |
+| `events:user` | `privacy` | jobs | `dedupe:privacy:<outboxId>` | 17 (handles `user.deleted`) |
 | `events:interaction` | `trending`, `recs` | projector | none (stream entry IDs) | 04, 13 |
 | `events:interaction` | `analytics` | jobs | none | 08 |
 | `logs:app` | `log-forwarder`, `alerting` | jobs | none | 09 |
@@ -132,7 +133,7 @@ Published outbox rows are kept 7 days (CronJob `outbox-prune`) so a lagging stre
 | | `XAUTOCLAIM events:product projector <consumer> 60000 0-0 COUNT 100` to take over entries idle for 60 s |
 | `jobs:<queue>` | `XADD jobs:email MAXLEN ~ 100000 * jobId <uuid> type <t> attempt 1 traceparent <w3c> payload <json>`; same group/claim/ack pattern with group `workers` |
 | `jobs:<queue>:dead` | A job whose `attempt` field reaches 5 is copied here, then acknowledged (retries go through `jobs:delayed` with `attempt + 1`) |
-| `jobs:delayed` | `ZADD jobs:delayed <runAtMs> <json>`; the scheduler loop moves due entries with a Lua script (`ZRANGEBYSCORE ... LIMIT 0 100`, `XADD`, `ZREM`) |
+| `jobs:delayed` | `ZADD jobs:delayed <runAtMs> <json>`, where `<json>` is `{"queue", "type", "payload", "attempt"}` (retries and scheduled jobs such as the 60 s second `forget_viewer`); the scheduler loop moves due entries with a Lua script (`ZRANGEBYSCORE ... LIMIT 0 100`, `XADD`, `ZREM`) |
 | `lock:job:<name>` | `SET lock:job:relay <podName> NX PX 10000`, renewed every 3 s with `SET ... IFEQ <podName> PX 10000`, released with `DELEX lock:job:relay IFEQ <podName>` |
 | `dedupe:<group>:<outboxId>` | `SET dedupe:analytics:<id> 1 NX EX 604800` before a non-idempotent effect (counter increments) |
 | `notifications:<userId>` | `XADD notifications:<userId> MAXLEN ~ 200 * kind order.confirmed payload <json>`, `EXPIRE notifications:<userId> 7776000`, then `PUBLISH notify:<userId> <entryId>` |

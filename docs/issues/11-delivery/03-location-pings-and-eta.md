@@ -6,12 +6,12 @@ depends_on: ["11-delivery/02-delivery-creation-and-assignment"]
 ---
 ## Context
 
-`11-delivery.md` sections 3 (ETA), 4 and 5.3. Authorize in PostgreSQL (assigned, active agent; active delivery), compute distance with haversine on Valkey's radius (6372797.560856 m, equal to `GEODIST`) and `eta = ceil(d / speed) + handling`, then one non-atomic GLIDE batch: `GEOADD geo:agents`, `HSETEX agents:online EX 30`, `XADD delivery_track:<t> MAXLEN ~ 10000`, `JSON.SET $.currentLocation`, `JSON.SET $.estimatedArrival`; then `PUBLISH delivery:location:<t>` with the entry ID.
+`11-delivery.md` sections 3 (ETA), 4 and 5.3. Authorize in PostgreSQL (assigned, active agent; active delivery), compute distance in kilometres with haversine on Valkey's radius (6372.797560856 km, equal to `GEODIST`) and `eta = ceil(d_km / speed_kmh * 3600) + handling`; the response and the stream carry `distanceKm` and a UTC ISO 8601 ETA (clients convert units and time zones), then one non-atomic GLIDE batch: `GEOADD geo:agents`, `HSETEX agents:online EX 30`, `XADD delivery_track:<t> MAXLEN ~ 10000`, `JSON.SET $.currentLocation`, `JSON.SET $.estimatedArrival`; then `PUBLISH delivery:location:<t>` with the entry ID.
 
 ## Tests to write first (red)
 
-- [ ] Unit: `distance_m` (`HYD-WH-01` to `HYD-WH-02` 6845.6 m), `eta_seconds(3071.85) == 853`, distance by status (assigned adds warehouse leg and a second handling time).
-- [ ] Integration: `test_distance_matches_geodist` (100 random pairs, under 1 mm).
+- [ ] Unit: `distance_km` (`HYD-WH-01` to `HYD-WH-02` 6.8456 km, Berlin warehouse to drop 0.5938 km), `eta_seconds(3.07185) == 853`, ETA strings end with `Z`, distance by status (assigned adds warehouse leg and a second handling time).
+- [ ] Integration: `test_distance_matches_geodist` (100 random pairs around Hyderabad and around Berlin, under 1 mm).
 - [ ] `test_ping_updates_geo_stream_read_model_and_publishes`.
 - [ ] `test_ping_by_other_agent_is_404`, `test_ping_by_customer_is_404`, `test_ping_for_delivered_delivery_is_409`, `test_ping_out_of_bounds_is_400`.
 - [ ] `test_agent_goes_offline_after_30_s`.

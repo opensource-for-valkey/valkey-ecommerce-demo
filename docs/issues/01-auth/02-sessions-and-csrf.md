@@ -19,6 +19,7 @@ Feature doc `01-auth.md` sections 3, 5 and 7. Token `secrets.token_urlsafe(32)`;
 - [ ] Contract `test_unsafe_request_without_csrf_is_403`, wrong token 403, right token passes, `GET` needs none.
 - [ ] Contract `test_cookie_attributes`: `__Host-session`, `Secure; HttpOnly; SameSite=Lax; Path=/`, no `Domain`.
 - [ ] Integration `test_valkey_down_protected_route_503_public_route_anonymous`.
+- [ ] Integration `test_session_of_deleted_user_is_rejected`: `JSON.SET user:<uuid> $.status '"deleted"'` → next request anonymous, `session:<hash>` and its index field deleted (the status check covers `disabled` and `deleted`: anything but `active`).
 - [ ] Integration `test_session_of_disabled_read_model_is_rejected`: `JSON.SET user:<uuid> $.status '"disabled"'` → next request anonymous, `session:<hash>` and its index field deleted; a missing `user:<uuid>` keeps the session valid.
 
 ## Implementation (green)

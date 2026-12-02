@@ -12,15 +12,16 @@ Feature doc `12-rate-limiting.md` section 3. HACKATHON's token bucket loses frac
 
 - [ ] Integration `sliding_log.lua`: limit 3 / 1000 ms → `[1,2,0] [1,1,0] [1,0,0] [0,0,1000]`; `ZCARD` 3 after rejects; allowed again after the window; limit 0 creates no key.
 - [ ] Integration `test_sliding_window_has_no_boundary_burst`.
-- [ ] Contract `test_repeated_traceparent_does_not_bypass_sliding_limit`: six logins with the same `traceparent` → five `200`, then `429`; the log holds 5 members.
+- [ ] Contract `test_repeated_traceparent_does_not_bypass_sliding_limit`: thirty-one logins from one IP with the same `traceparent` → thirty pass the limiter, then `429`; the log holds 30 members.
 - [ ] Integration `token_bucket.lua`: capacity 5 / 1000 ms → five allowed then `[0,0,200]`; `test_token_bucket_keeps_fractional_refill` (capacity 1 / 2000 ms, calls every 1.1 s → `[1,0,1,0,1,0]`).
 - [ ] Regression `test_hackathon_bucket_loses_fractions` (documents the bug; marked `xfail(strict=True)` against the expected rate).
-- [ ] Contract: `/api/auth/login` (sliding) six calls → five `200`, `429` with `Retry-After` 900; `/api/agent` (bucket, 3) → `200 200 200 429`.
+- [ ] Contract: `/api/auth/login` (sliding, 30 per 900 s per IP) thirty-one calls → thirty pass, then `429` with `Retry-After` between 1 and 900; `/api/agent` (bucket, 3) → `200 200 200 429`.
 - [ ] Concurrency: 50 threads, limit 10 → exactly 10 accepted for each script.
+- [ ] Integration `test_ip_keyed_counters_expire_within_15_minutes`: after one request from `ip:198.51.100.9` per algorithm, `PTTL` of each `rl:ip:*` key is at most 900000 ms; the token bucket `PEXPIRE` is `min(window, time to full + 1000)` (capacity 3 per 60 s: `PTTL` 21000 after one call, 60000 after three).
 
 ## Implementation (green)
 
-- [ ] `platform/scripts/sliding_log.lua`, `platform/scripts/token_bucket.lua`; dispatch on `Rule.algorithm`.
+- [ ] `platform/scripts/sliding_log.lua`, `platform/scripts/token_bucket.lua` (`PEXPIRE` capped at the rule window); dispatch on `Rule.algorithm`.
 
 ## Acceptance criteria
 

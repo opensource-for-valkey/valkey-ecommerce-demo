@@ -1,5 +1,5 @@
 ---
-title: "[Backlog] HACKATHON items deferred in v1: image search, review text, ad user segments"
+title: "[Backlog] Items deferred in v1: image search, review text, ad segments, country trending, ad country targeting"
 labels: [backlog, tdd]
 milestone: "M5 Insights and AI"
 depends_on: []
@@ -10,7 +10,9 @@ Three HACKATHON.md items are deliberate v1 decisions, recorded here so they stay
 
 1. `POST /api/search/by-image` returns `501 not_implemented` in v1. The v2 design (CLIP model, second vector field) is in [07-vector-search section 4.1](../../design/features/07-vector-search.md).
 2. The agent tool `get_reviews` (Challenge 14) has no data: the schema has ratings but no review text. Needs a `reviews` table, moderation and a projection.
-3. Ad targeting by "user segments" (Challenge 5): v1 targets categories, keywords and the viewer's top affinity categories; segment definitions are not designed.
+3. Per-country trending (`trending:country:<CC>:...`): a 1,000-member bucket takes about 90 KB, roughly 4.4 MB per country across the live buckets, and events would need a country field (feature 04).
+4. Ad targeting by country (`ads.target_countries`) and translated ad creatives (`ad_translations`): schema proposals are in 05-ads section 11.
+5. Ad targeting by "user segments" (Challenge 5): v1 targets categories, keywords and the viewer's top affinity categories; segment definitions are not designed.
 
 ## Tests to write first (red)
 

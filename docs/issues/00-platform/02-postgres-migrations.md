@@ -14,6 +14,8 @@ Implements [`schema.sql`](../../design/schema.sql) as Alembic revisions (ADR 000
 - [ ] `alembic downgrade base` then `upgrade head` works in the test container.
 - [ ] `touch_row`: updating a `vendors` row bumps `version` from 1 to 2 and moves `updated_at`.
 - [ ] Defaults: an inserted row's `id` has `uuid_extract_version(id) = 7`.
+- [ ] Global constraints: `users.phone` rejects a number without `+` (E.164); an unknown `country` or `currency` is rejected by the foreign keys; `addresses` rejects a latitude without a longitude; `orders` accepts an inclusive-tax total (`total = subtotal - discount + shipping`) and an exclusive-tax total (`... + tax_amount`) and rejects an exclusive order whose total forgot the tax; an order can't be `confirmed` without `reporting_total_amount`; `products.currency` has no default.
+- [ ] `docs/design/reference-data.sql` applies after the migration (`test_reference_data_applies`).
 - [ ] Constraints: `orders` rejects `total_amount <> subtotal - discount + shipping`; `inventory` rejects `reserved > on_hand`; `coupon_redemptions` rejects a second redemption by the same user.
 - [ ] Roles: `shop_app` can `INSERT` into `shop.products` and cannot `CREATE TABLE`.
 

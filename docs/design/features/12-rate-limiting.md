@@ -1,6 +1,6 @@
 # 12. Rate limiting
 
-> HACKATHON.md: Challenge 12. Depends on: 00-platform, 01-auth (sets `g.user_id` before the limiter runs). Used by: every `/api/*` route.
+> HACKATHON.md: Challenge 12. Depends on: 00-platform, 01-auth (sets `g.user_id` before the limiter runs). Used by: every `/api/*` route. ADR [0016](../adr/0016-global-commerce.md) (privacy of IP-keyed counters, shared addresses).
 
 ## 1. Goal and scope
 
@@ -12,6 +12,8 @@ Decisions:
 - Rules are rows in PostgreSQL `rate_limit_rules`, synced into the Path Hash `ratelimit:rules` and looked up with `PHPREFIXES ... COUNT 1 WITHVALUES` (longest prefix wins).
 - Default algorithm: fixed window with one `INCREX ... EX <window> ENX UBOUND <limit>`. Per rule, a sliding-window log or a token bucket (Lua) can be chosen instead (column `algorithm`, section 3).
 - Subject: `user:<uuid>` when signed in, else `ip:<addr>`. The client IP comes from `CloudFront-Viewer-Address` only when the request carries the secret origin header (ADR 0011); otherwise from the socket. IPv6 addresses are grouped by `/64`.
+- Many shoppers share one IP address (carrier-grade NAT on mobile networks, offices, universities, shared Wi-Fi), in every country. A per-IP limit is therefore a protection against floods, not against one person: anonymous limits are generous, signed-in users are limited per user, and the login rule is 30 per 15 minutes per IP. Password guessing is stopped by the per-email counter of feature 01 (5 per 15 minutes), not by the IP rule.
+- Privacy: keys named after a raw IP address live at most 15 minutes (900 s). The sync job refuses a rule with `window_seconds` above 900, and every algorithm sets a key TTL of at most the rule window (section 3). Logs and metrics carry the IP truncated to `/24` (IPv4) or `/48` (IPv6).
 - Fail open for every route except `/api/auth/login` and `/api/checkout/*`, which fail closed with `503` when `valkey-state` is unavailable (00-platform).
 
 Out of scope: per-tenant quotas, billing, WAF rules in CloudFront (complementary, configured in the infrastructure repo), an admin UI for rules.
@@ -30,7 +32,8 @@ Out of scope: per-tenant quotas, billing, WAF rules in CloudFront (complementary
 | Headers `X-RateLimit-Limit`, `-Remaining`, `-Reset` | `after_request` adds them to every limited response, including `429` | `test_headers_reflect_remaining_quota` |
 | 429 with retry-after information | `Retry-After` header and `details.retryAfter`; HACKATHON message text | `test_429_body_and_retry_after` |
 | Rate limits are enforced per user and per endpoint | Key `rl:<subject>:<rulePath>:<windowStart>` | `test_limits_are_independent_per_user_and_rule` |
-| Anonymous users have stricter limits | Seeded rules: anonymous < authenticated everywhere except login (5 = 5, the HACKATHON value) | `test_seed_rules` |
+| Anonymous users have stricter limits | Seeded rules: anonymous < authenticated everywhere except login (30 = 30; the HACKATHON value of 5 per IP is replaced because shoppers share addresses, ADR 0016) | `test_seed_rules` |
+| Rate-limit keys that hold a raw IP expire within 15 minutes (privacy, ADR 0016) | Rule windows are at most 900 s (the sync job refuses longer ones); the token bucket TTL is capped at the rule window | `test_ip_keyed_counters_expire_within_15_minutes`, `test_sync_refuses_window_over_900_seconds` |
 | Response headers accurately reflect remaining quota | `remaining = limit - count` from the same atomic reply | `test_headers_reflect_remaining_quota` |
 | 429 responses include actionable retry information | `Retry-After` seconds and `X-RateLimit-Reset` Unix seconds | `test_429_body_and_retry_after` |
 | No more than 2 ms latency | Measured `check()` p50 0.091 ms, p99 0.129 ms (rule cached, one `INCREX`); a rule-cache miss adds one `PHPREFIXES` (p99 0.084 ms) | `test_limiter_overhead_under_2ms` (p99 over 2000 calls) |
@@ -63,22 +66,22 @@ Seed (migration). The HACKATHON configuration plus a rule for the catch-all `/ap
 | `/api/products` | 30 | 100 | 60 | fixed |
 | `/api/cart` | 10 | 30 | 60 | fixed |
 | `/api/checkout/start` | 0 | 5 | 60 | sliding |
-| `/api/auth/login` | 5 | 5 | 900 | sliding |
+| `/api/auth/login` | 30 | 30 | 900 | sliding |
 | `/api/agent` | 3 | 20 | 60 | token_bucket |
 | `/api/events` | 120 | 300 | 60 | fixed |
 | `/api/ads` | 60 | 120 | 60 | fixed |
 
-HACKATHON's `/api/cart/*` is stored as `/api/cart`, as the challenge text says.
+HACKATHON's `/api/cart/*` is stored as `/api/cart`, as the challenge text says. HACKATHON's login rule is 5 per 15 minutes per IP; this design uses 30, and the per-email limit of 5 in 15 minutes stays in feature 01. 30 sliding-log requests from one IP were accepted and the 31st was rejected (`ZCARD` 30, `PTTL` 900000, verified).
 
 ```sql
 INSERT INTO rate_limit_rules (path_prefix, anonymous, authenticated, window_seconds, algorithm) VALUES
  ('/api', 30, 100, 60, 'fixed'), ('/api/search', 20, 60, 60, 'fixed'), ('/api/products', 30, 100, 60, 'fixed'),
- ('/api/cart', 10, 30, 60, 'fixed'), ('/api/checkout/start', 0, 5, 60, 'sliding'), ('/api/auth/login', 5, 5, 900, 'sliding'),
+ ('/api/cart', 10, 30, 60, 'fixed'), ('/api/checkout/start', 0, 5, 60, 'sliding'), ('/api/auth/login', 30, 30, 900, 'sliding'),
  ('/api/agent', 3, 20, 60, 'token_bucket'), ('/api/events', 120, 300, 60, 'fixed'), ('/api/ads', 60, 120, 60, 'fixed')
 ON CONFLICT (path_prefix) DO UPDATE SET anonymous = EXCLUDED.anonymous, authenticated = EXCLUDED.authenticated,
   window_seconds = EXCLUDED.window_seconds, algorithm = EXCLUDED.algorithm;
 -- 9 rows, 3 with an algorithm other than 'fixed'. Run again after changing /api/auth/login to
--- (anonymous 1, 'fixed'): the row is back to (5, 5, 900, 'sliding'); touch_row() sets updated_at and bumps version.
+-- (anonymous 1, 'fixed'): the row is back to (30, 30, 900, 'sliding'); touch_row() sets updated_at and bumps version.
 -- INSERT ... ('/health', ...) fails: violates check constraint "rate_limit_rules_path_prefix_check"
 -- INSERT ... algorithm 'leaky' fails: violates check constraint "rate_limit_rules_algorithm_check"
 
@@ -97,6 +100,7 @@ FROM rate_limit_rules ORDER BY path_prefix;
 - It reads the sync query, then for every row sends `PHSET ratelimit:rules <path> FIELDS 4 anonymous <a> authenticated <u> window <w> algorithm <alg>`.
 - It lists the stored paths with `PHPATHSCAN ratelimit:rules 0 COUNT 100` (repeating with the returned cursor until `0`) and sends `PHDEL ratelimit:rules <path>` for each path no longer in PostgreSQL.
 - It refuses to run when the query returns no rows (logs `ratelimit.sync.empty` and exits non-zero), so an empty table can't silently remove every limit.
+- It refuses a row with `window_seconds` above 900 (logs `ratelimit.sync.window_too_long` with the path, skips that row, exits non-zero after the others are synced). The table allows up to 86400 s, but anonymous counters are keyed by a raw IP address and must expire within 15 minutes (section 7).
 
 A rule change reaches the API within 60 s (sync) plus 10 s (process cache).
 
@@ -107,7 +111,7 @@ A rule change reaches the API within 60 s (sync) plus 10 s (process cache).
 | `ratelimit:rules` | Path Hash, path = `<prefix>/`, fields `anonymous authenticated window algorithm` | none |
 | `rl:<subject>:<rulePath>:<windowStart>` | Counter (fixed window) | `window` from the first request (ENX); the key name changes every window |
 | `rl:<subject>:<rulePath>:log` | Sorted set of server-generated request IDs (`uuid4().hex`) scored by ms (sliding) | `window` (`PEXPIRE` on every accepted request) |
-| `rl:<subject>:<rulePath>:tb` | Hash `tokens ts` (token bucket) | time to refill to full + 1 s |
+| `rl:<subject>:<rulePath>:tb` | Hash `tokens ts` (token bucket) | time to refill to full + 1 s, at most the rule window |
 
 `<subject>` is `user:<uuid>` or `ip:<addr>`; `<rulePath>` is the matched rule path (bounded by the rule count, not by request paths). Example: `rl:ip:203.0.113.7:/api/cart/:1796079600`, `rl:user:0192d4e0-...:/api/search/:1796079600`, `rl:ip:2001:db8:1:2:::/api/search/:1796080140`.
 
@@ -189,7 +193,7 @@ end
 if tokens >= requested then
   tokens = tokens - requested
   server.call('HSET', KEYS[1], 'tokens', string.format('%.6f', tokens), 'ts', now)
-  server.call('PEXPIRE', KEYS[1], math.ceil((capacity - tokens) / rate) + 1000)
+  server.call('PEXPIRE', KEYS[1], math.min(window, math.ceil((capacity - tokens) / rate) + 1000))   -- never longer than the window: a raw IP in the key name
   return {1, math.floor(tokens), 0}
 end
 if rate == 0 then
@@ -198,7 +202,7 @@ end
 return {0, math.floor(tokens), math.ceil((requested - tokens) / rate)}
 ```
 
-Verified: capacity 5 per 1000 ms → five `[1,n,0]` then `[0,0,200]`; stored `tokens 0.000000`, `PTTL` 2000. Capacity 1 per 2000 ms, one call every 1.1 s → allowed pattern `[1,0,1,0,1,0]` (the 0.55-token remainders add up). Through the middleware (`/api/agent`, capacity 3 per 60 s): `200 200 200 429`, `Retry-After: 20`.
+Verified: capacity 5 per 1000 ms → five `[1,n,0]` then `[0,0,200]`; stored `tokens 0.000000`, `PTTL` 999 (the TTL is capped at the 1000 ms window; without the cap it was 2000). Capacity 3 per 60 s: after one call `PTTL` 21000, after three calls 60000. Capacity 1 per 2000 ms, one call every 1.1 s → allowed pattern `[1,0,1,0,1,0]` (the 0.55-token remainders add up). Through the middleware (`/api/agent`, capacity 3 per 60 s): `200 200 200 429`, `Retry-After: 20`.
 
 What is wrong with the HACKATHON token bucket (both reproduced against the container with the HACKATHON script):
 
@@ -445,7 +449,7 @@ sequenceDiagram
 | Parallel requests from one subject | | `INCREX` and the scripts are atomic: never more than `limit` accepted |
 | Rules table emptied by mistake | | Sync refuses an empty set; existing `ratelimit:rules` stays |
 | `ratelimit:rules` missing (Valkey rebuilt) | No rule matches → no limits until the next sync (≤ 60 s) | The deploy runs the sync; `ratelimit_rules_loaded` gauge alerts at 0 |
-| Shared IP (NAT, mobile CGNAT) | Many anonymous users share one IP counter | Signed-in users are limited per user; the anonymous limits are per IP by design |
+| Shared IP (NAT, mobile CGNAT, offices) | Many anonymous users share one IP counter, so one noisy user can use up the anonymous quota of the others | Signed-in users are limited per user; the anonymous limits are per IP by design; the login rule is 30 per 15 minutes per IP and the per-email counter (feature 01) is what stops guessing |
 | Valkey loses the last second | Some counters undercount | Harmless |
 
 ## 7. Security
@@ -453,7 +457,7 @@ sequenceDiagram
 - The client IP is not taken from `X-Forwarded-For`. `CloudFront-Viewer-Address` is set by CloudFront (origin request policy) and trusted only when `X-Origin-Verify` matches the secret CloudFront adds as a custom origin header (ADR 0011; setting `ORIGIN_VERIFY_SECRET`, compared with `hmac.compare_digest`). Requests that reach the origin directly are keyed by the socket address.
 - IPv6 callers are grouped by `/64`, because one host often controls a whole `/64`.
 - The subject for a signed-in user is the user ID, so rotating IPs doesn't help a signed-in abuser, and many users behind one NAT don't share a limit.
-- Key names hold an IP address. IPs are personal data under some laws; the keys live at most two windows and are never logged in bulk.
+- Key names hold an IP address. IPs are personal data under GDPR, UK GDPR and similar laws, so the keys live **at most 15 minutes**: rule windows are capped at 900 s by the sync job, fixed-window keys (`ENX`) and sliding logs expire after one window, the token bucket TTL is capped at the window. Keys are never logged in bulk; log events and metrics carry the IP truncated to `/24` or `/48` (17/11). The user subject (`user:<uuid>`) is pseudonymous and is deleted with the account (17/08).
 - Rules come only from PostgreSQL via the sync job; requests can't create rule paths. Key cardinality is bounded by subjects × rules.
 - Request IDs in the sliding log are `uuid.uuid4().hex`, generated per request by the API. No header or body value reaches a rate-limit key name or log member.
 - ACL: covered by the `app-api` role (limiter) and the `app-worker` role (the `ratelimit-sync` CronJob) in 00-platform section 7 (the only role definition); this feature needs keys `ratelimit:rules` and `rl:*`, and no channels.
@@ -476,10 +480,13 @@ sequenceDiagram
 8. Contract: `test_spoofed_viewer_header_is_ignored`.
 9. Integration: `test_fail_open_for_reads_fail_closed_for_login_and_checkout` (pause the container).
 10. Integration: `test_rule_change_applies_within_70_seconds` (sync + cache, with the cache TTL patched to 0 in the test).
-11. Integration (PG + Valkey): `test_sync_adds_updates_and_removes_rules`, `test_sync_refuses_empty_rule_set`.
+11. Integration (PG + Valkey): `test_sync_adds_updates_and_removes_rules`, `test_sync_refuses_empty_rule_set`, `test_sync_refuses_window_over_900_seconds` (a row with `window_seconds` 901 is skipped and the sync exits non-zero).
 12. Performance: `test_limiter_overhead_under_2ms`: p99 of 2000 `check()` calls under 2 ms against the test container.
 13. Concurrency: 50 threads, limit 10 → exactly 10 accepted for each algorithm.
-14. Contract: `test_repeated_traceparent_does_not_bypass_sliding_limit`: six `POST /api/auth/login` with the same `traceparent` header → five passes, then `429`; `ZCARD rl:ip:...:/api/auth/login/:log` is 5.
+14. Contract: `test_repeated_traceparent_does_not_bypass_sliding_limit`: thirty-one `POST /api/auth/login` with the same `traceparent` header from one IP → thirty pass the limiter, the thirty-first gets `429`; `ZCARD rl:ip:...:/api/auth/login/:log` is 30.
+15. Integration: `test_ip_keyed_counters_expire_within_15_minutes`: after one request per algorithm from `ip:198.51.100.9`, `PTTL` of every `rl:ip:*` key is at most 900000 ms (fixed 60 s, sliding login 900 s, token bucket never above its window).
+16. Integration: `test_login_ip_rule_allows_30_per_15_minutes`: 30 `POST /api/auth/login` from one IP pass the limiter, the 31st gets `429 rate_limit_exceeded`; the per-email counter (feature 01) still blocks the sixth wrong password for one email.
+17. Integration: `test_shared_ip_signed_in_users_have_own_limits`: two signed-in users behind the same IP each get their own `rl:user:*` counter.
 
 ## 10. Issue breakdown
 
@@ -492,4 +499,4 @@ See [`docs/issues/12-rate-limiting/`](../../issues/12-rate-limiting/):
 
 ## 11. Open questions
 
-- The HACKATHON login rule (5 per 15 minutes **per IP**) will block users behind shared mobile carrier NAT, which is common in India. The per-email limit of feature 01 already stops password guessing. Recommendation: raise the per-IP login rule to 30 per 15 minutes.
+- None. The earlier question about the per-IP login rule is settled: 30 per 15 minutes per IP (shared mobile carrier and office NATs exist everywhere), with the per-email limit of feature 01 as the guessing control.

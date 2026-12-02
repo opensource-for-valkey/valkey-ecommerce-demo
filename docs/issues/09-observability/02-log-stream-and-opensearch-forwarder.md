@@ -2,7 +2,7 @@
 title: "[Observability] logs:app stream handler and log-forwarder consumer: OpenSearch bulk, XACKDEL ACKED only after success"
 labels: [backend, feature:observability, valkey, opensearch, tdd]
 milestone: "M5 Insights and AI"
-depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/03-valkey-clients", "00-platform/07-job-queue"]
+depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/03-valkey-clients", "00-platform/07-job-queue", "17-global-commerce/11-log-privacy"]
 ---
 ## Context
 
@@ -14,6 +14,7 @@ depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/03-valk
 - [ ] `test_entry_deleted_after_both_groups` (`XACKDEL` replies 2 then 1).
 - [ ] With the OpenSearch 3.10.1 container (nightly) and a mock in per-PR runs:
   - [ ] `test_logs_reach_opensearch`
+  - [ ] `test_ism_policy_attached_and_30_days` (policy document says `30d`; `_plugins/_ism/explain` shows the policy on a new index) and `test_clientip_is_mapped_as_ip_and_cidr_term_query_works` (a CIDR value is refused at index time and found by a `term` query). Deletion after 30 days is not tested (can't wait); the issue records that.
   - [ ] `test_outage_then_recovery_loses_nothing` (entries stay pending while OpenSearch is unreachable)
   - [ ] `test_resend_does_not_duplicate`
   - [ ] `test_poison_document_is_acked_and_counted`
@@ -23,7 +24,7 @@ depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/03-valk
 
 ## Implementation (green)
 
-- [ ] `shop/observability/stream_handler.py`, `workers/log_forwarder.py`, index template and ISM policy (14 days) applied at start-up.
+- [ ] `shop/observability/stream_handler.py`, `workers/log_forwarder.py`, index template (with `clientIp` of type `ip`) and the ISM policy `logs-app-30d` (delete 30 days after index creation, attached through `ism_template` on `logs-app-*`) applied at start-up.
 - [ ] Groups `log-forwarder` and `alerting` on `logs:app` are created by `flask streams init` (`XGROUP CREATE logs:app <group> 0 MKSTREAM`, pre-deploy Job, `BUSYGROUP` ignored); the forwarder never creates groups. Test fixtures call the same `streams init`.
 - [ ] OpenSearch internal users `log-forwarder` and `shop-reader`; passwords from Secrets, `.env.example` placeholders.
 - [ ] Metrics `logs_dropped_total`, `logs_lost_total`, `log_forward_batches_total{result}`, `log_forward_rejected_total`; alerts `LogForwarderBacklog`, `LogsLost`.
@@ -35,3 +36,4 @@ depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/03-valk
 ## Out of scope
 
 - OpenSearch Dashboards saved objects.
+- Searching or deleting logs per person (logs hold no personal data beyond the pseudonymous `userId`, ADR 0016 section 8).

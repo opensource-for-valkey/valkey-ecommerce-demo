@@ -19,6 +19,8 @@ FT.CREATE idx:products ON JSON PREFIX 1 product:
   SCHEMA
     $.name AS name TEXT
     $.description AS description TEXT
+    $.nameFolded AS nameFolded TEXT
+    $.descriptionFolded AS descriptionFolded TEXT
     $.brand AS brand TAG SORTABLE
     $.searchTags AS tags TAG SEPARATOR ","
     $.categoryId AS categoryId TAG
@@ -35,6 +37,7 @@ FT.CREATE idx:products ON JSON PREFIX 1 product:
 
 - Verified on Search 1.3.0: a document without `$.embedding` is still indexed (`num_docs` counts it, `hash_indexing_failures 0`); an archived document is counted in `filter_rejected_keys`; `FT.HYBRID` and `VECTOR_RANGE` work on the combined index.
 - `ancestorIds` (comma-joined IDs of the category and all its ancestors) makes parent-category listings work: filtering on `@categoryId` alone returns 0 products for a parent category, because products reference leaf categories. `color` and `material` come from a fixed `filterAttrs` object in the read model; other attributes are not filterable. Field details: [02-catalog](../features/02-catalog.md), [06-full-text-search](../features/06-full-text-search.md).
+- **Languages**: this index is the default-locale text index and the only vector index. The embedding model is multilingual (`paraphrase-multilingual-MiniLM-L12-v2`, 384 dimensions, ADR 0016 section 7), so `DIM` stays 384. The document also carries `nameFolded` and `descriptionFolded` (accent-folded, CJK as bigrams) as TEXT fields. Each extra language in `SEARCH_LANGUAGES` adds `idx:products_<lang>` over `product_<lang>:` documents with `LANGUAGE <lang>` (no vector field).
 - `valkey-state.conf` sets `search.emulate-release 1.3.0` (the 1.3 compatibility fixes, for example `FT.AGGREGATE` paging past 10 sorted rows), `search.cursor-max-idle-ms 300000` and `search.enable-partial-results no`.
 - Index changes use versioned names (`idx:products_v2`, ...). Search 1.3 has no `FT.ALIASADD`, `FT.ALIASUPDATE` or `FT.ALTER` (verified: `COMMAND INFO` returns nothing for them). A pre-deploy job running as `ops` creates the new index and waits for its backfill; pods read the index name from settings and switch on rollout; the next release drops the old index.
 

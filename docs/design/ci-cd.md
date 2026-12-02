@@ -71,7 +71,11 @@ Example (OIDC step):
 
 ## 3. AWS resources (CDK)
 
-A new stack, `ValkeyShopBackend`, in `infra/lib/backend-stack.ts`, deployed to us-east-1 with the existing `ValkeyShopStaticSite` stack. cdk-nag `AwsSolutionsChecks` stays on; every suppression has a written reason.
+A new stack, `ValkeyShopBackend`, in `infra/lib/backend-stack.ts`, deployed to us-east-1 with the existing `ValkeyShopStaticSite` stack (the CloudFront WAF and log delivery require us-east-1; the backend region is the CDK context value `backendRegion`, default `us-east-1`).
+
+**Cache keys (when API caching is turned on).** CloudFront caching is off for `/api/*` in v1. If public catalog GETs are cached at the edge later, the cache policy must key on the headers `Accept-Language` and `X-Currency` and on the query parameters `currency` and `locale`; otherwise one shopper's currency is served to another (feature 02).
+
+**Global users.** CloudFront serves the storefront and `/media/*` from edge locations worldwide. API calls cross to one region, so a shopper in Asia-Pacific sees roughly 200 ms of network time per call to us-east-1. v1 accepts that; the mitigations are fewer round trips per page, public catalog responses that vary by currency and locale (cacheable at the edge later), and a second region (ADR 0011, future). Data residency: personal data of EU and UK residents is stored in the backend region; an operator who needs it in the EU sets `backendRegion` to an EU region and records the transfer basis in the privacy policy (ADR 0016 section 8). cdk-nag `AwsSolutionsChecks` stays on; every suppression has a written reason.
 
 | Resource | Configuration |
 |----------|---------------|

@@ -1,16 +1,16 @@
 # 10. Checkout with inventory tracking
 
-> HACKATHON.md: Challenge 10. Depends on: 00-platform, 01-auth (sessions, CSRF), 02-catalog (product read models), 03-cart (cart hash, coupon rules and the `coupon_uses:<CODE>` gate).
+> HACKATHON.md: Challenge 10. Depends on: 00-platform, 01-auth (sessions, CSRF), 02-catalog (product read models), 03-cart (cart hash, cart currency, coupon rules and the `coupon_uses:<CODE>` gate), 11-delivery (`serviceability`), and from [17-global-commerce](17-global-commerce.md): `money` (02), viewer context (03), `TaxProvider` and the shipping fee calculator (04), `PaymentProvider` (05), address validation (10).
 
 ## 1. Goal and scope
 
-A signed-in shopper turns the cart into an order. Checkout holds the stock for 10 minutes, takes a payment through a mock provider, and confirms the order exactly once. Stock never goes negative and is never sold twice, even under concurrent checkouts, double clicks, retries, late payment webhooks or a Valkey restart.
+A signed-in shopper turns the cart into an order. Checkout holds the stock for 10 minutes, prices the order in the cart's currency with destination tax and a per-country shipping fee, takes a payment through the `PaymentProvider` interface (mock in v1, with 3-D Secure), and confirms the order exactly once. Stock never goes negative and is never sold twice, even under concurrent checkouts, double clicks, retries, late payment webhooks or a Valkey restart.
 
 The rule that makes this safe: **PostgreSQL decides.** The order state, the reservation and the inventory numbers live in PostgreSQL and change only through conditional statements whose `WHERE` clause is the business rule. Valkey's `stock:<productId>` counter is a fast admission gate that turns away most losing requests before they reach PostgreSQL. If the gate is wrong (lost writes after a restart, a crash between two steps), PostgreSQL still refuses the oversell and the reconciler repairs the gate.
 
-In scope: start, payment, confirm, cancel, automatic expiry, order history and details, the order summary read model, the stock reconciler, a mock payment provider with a signed webhook.
+In scope: start (country, tax, shipping, totals), payment through `PaymentProvider` (statuses `pending`, `requires_action`, `captured`, `failed`; 3-D Secure; signed webhook), confirm (with the reporting-currency amount), cancel, automatic expiry, order history and details, the order summary read model, the stock reconciler, `GET /api/checkout/payment-methods`.
 
-Out of scope: real payment providers, partial shipments, returns and refunds of confirmed orders, multi-warehouse allocation (each product has one `inventory` row, `schema.sql`), admin stock editing screens (the `inventory.adjusted` event they would emit is handled here).
+Out of scope: real payment providers (Stripe, Adyen: later adapters), US sales tax (needs a provider, ADR 0016), cross-border and carrier shipping, partial shipments, returns and refunds of confirmed orders (refunds here cover only late payments and a failed confirm), multi-warehouse allocation (each product has one `inventory` row, `schema.sql`), admin stock editing screens (the `inventory.adjusted` event they would emit is handled here).
 
 ### Changes from HACKATHON.md
 
@@ -21,7 +21,10 @@ Out of scope: real payment providers, partial shipments, returns and refunds of 
 | `SET idempotency:{key} {orderId} NX EX 86400` | `idem:<userId>:<key>` holding a request fingerprint, plus `UNIQUE (user_id, idempotency_key)` | The key is global, so two users who pick the same key collide and one sees the other's order. It stores no fingerprint, so the same key with a different cart silently returns the wrong order. It is lost after 24 h or on a Valkey restart, so it can't be the guarantee |
 | `JSON.SET {orderId} $ '{...order JSON...}'` as the order record | PostgreSQL `orders` + `order_items`; `order:<uuid>` is a projected summary without address or payment data | PostgreSQL owns every fact the business can't lose (conventions section 3) |
 | `ZADD user_orders:{userId} {timestamp} {orderId}` | `orders_user_created_idx (user_id, id DESC)` | UUIDv7 order IDs sort by time; the index gives full history with keyset pagination |
-| `"tax": 15300` added on top (`total = subtotal - discount + tax`) | `taxIncluded = (total * 18 + 59) // 118`, already inside `total` | GST is included in prices (frontend, ADR 0013, conventions section 5) |
+| `"tax": 15300` added on top (`total = subtotal - discount + tax`), and the earlier India-only `taxIncluded = (total * 18 + 59) // 118` | A `tax` object `{amount, inclusive, rateBps, name}` from `tax_rates` of the shipping address. Inclusive tax is already inside `total`, exclusive tax is added (formulas in section 4) | Tax depends on the destination and some countries add it on top (ADR 0016 section 4). For 18 % inclusive the generic formula gives the same number as `(total * 18 + 59) // 118` |
+| Shipping `49` below `999` as constants in the frontend | `shipping_rates` per destination country, converted to the order currency (section 4) | Fees differ by country and currency (ADR 0016 section 5) |
+| Amounts as whole rupees, `"currency": "INR"` only in the order | Every amount is `{"amount", "currency"}` in minor units; one currency per order | ADR 0016 section 1 |
+| A single mock `charge` call | `PaymentProvider` interface with `requires_action` (3-D Secure) and a signed webhook `POST /api/payments/webhook/<provider>` | Cards in many countries need SCA; the provider changes per market (ADR 0016 section 9) |
 | "Prevent overselling using Valkey transactions" | Valkey gate + PostgreSQL guarantee | With AOF `everysec` a restart can lose the last second of `INCREX` decrements and make the counter too high. A Valkey-only design would then oversell |
 | Start "creates pending order"; acceptance "order is only created after successful payment confirmation" | A `pending` row is a reservation record. It becomes an order (history, analytics, notifications, delivery) only when it is `confirmed` | Both statements hold: history and analytics ignore `pending` and unpaid `cancelled` rows by default |
 
@@ -43,15 +46,19 @@ Out of scope: real payment providers, partial shipments, returns and refunds of 
 | `POST /api/checkout/cancel` | Section 4 | contract test |
 | `GET /api/orders` | Section 4 | contract test |
 | `GET /api/orders/:id` | Section 4, owner or admin only | `test_other_users_order_is_404` |
-| Order JSON contract (HACKATHON "Orders") | Section 4, with `taxIncluded` instead of `tax` | `test_order_contract` |
-| Non-serviceable addresses rejected before an order exists (Challenge 11) | Start calls feature 11's `serviceability(lat, lng)` for the chosen address | `test_checkout_rejects_unserviceable_address` |
+| Order JSON contract (HACKATHON "Orders") | Section 4, with money as `{amount, currency}` pairs and a `tax` object instead of a number | `test_order_contract` |
+| Country, tax and shipping rules | Start rejects a disabled country or one without a tax row (`422 country_not_supported`), computes tax with `TaxProvider` and the shipping fee from `shipping_rates` (section 4) | `test_tax_inclusive_modes`, `test_tax_exclusive_added_on_top`, `test_zero_and_three_decimal_currencies`, `test_free_shipping_boundary`, `test_checkout_rejects_disabled_country` |
+| One currency per order, never a client price | The order currency is the cart currency; unit prices are re-quoted on the server; a coupon in another currency is refused | `test_requote_uses_cart_currency`, `test_coupon_currency_mismatch_is_422`, `test_request_with_client_prices_is_ignored` |
+| Payment with SCA | `requires_action` with a return URL, confirm after the provider reports `captured` (section 5.2) | `test_3ds_flow_requires_action_then_confirm`, `test_webhook_rejects_bad_signature_and_stale_timestamp`, `test_payment_method_not_offered_is_422` |
+| Revenue across currencies | The confirm transaction stores `reporting_currency`, `reporting_total_amount`, `fx_as_of` (section 5.3) | `test_confirm_sets_reporting_amount`, `test_confirm_falls_back_to_pg_rates` |
+| Non-serviceable addresses rejected before an order exists (Challenge 11) | Start calls feature 11's `serviceability(country, lat=..., lng=...)` for the chosen address: a zone and a warehouse in the destination country, else `422 address_not_serviceable` | `test_checkout_rejects_unserviceable_address`, `test_checkout_rejects_address_without_location` |
 | Per-user checkout lock released only by its owner | `SET lock:checkout:<userId> <requestId> NX EX 30`, `DELEX ... IFEQ <requestId>` | `test_lock_is_released_only_by_owner` |
 
 ## 3. Data model
 
 ### PostgreSQL
 
-From [`schema.sql`](../schema.sql), unchanged (`orders.request_hash` and `outbox.traceparent` come from the base migration):
+From [`schema.sql`](../schema.sql) (global model, ADR 0016; `orders.request_hash` and `outbox.traceparent` come from the base migration):
 
 ```sql
 CREATE TABLE inventory (
@@ -72,8 +79,16 @@ CREATE TABLE orders (
   subtotal_amount       bigint NOT NULL CHECK (subtotal_amount >= 0),
   discount_amount       bigint NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
   shipping_amount       bigint NOT NULL DEFAULT 0 CHECK (shipping_amount >= 0),
-  tax_included_amount   bigint NOT NULL DEFAULT 0 CHECK (tax_included_amount >= 0),
+  tax_amount            bigint NOT NULL DEFAULT 0 CHECK (tax_amount >= 0),     -- the tax inside the total (inclusive) or added on top (exclusive)
+  tax_inclusive         boolean NOT NULL,
+  tax_rate_bps          integer NOT NULL DEFAULT 0 CHECK (tax_rate_bps BETWEEN 0 AND 5000),
   total_amount          bigint NOT NULL CHECK (total_amount >= 0),
+  currency              char(3) NOT NULL REFERENCES currencies (code),          -- no default
+  shipping_country      char(2) NOT NULL REFERENCES countries (code),
+  locale                text NOT NULL DEFAULT 'en',
+  reporting_currency    char(3) REFERENCES currencies (code),                  -- set at confirm
+  reporting_total_amount bigint CHECK (reporting_total_amount >= 0),
+  fx_as_of              timestamptz,
   coupon_id             uuid REFERENCES coupons (id),
   shipping_address      jsonb NOT NULL CHECK (jsonb_typeof(shipping_address) = 'object'),  -- snapshot
   idempotency_key       text NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 128),
@@ -84,21 +99,26 @@ CREATE TABLE orders (
   ...
   UNIQUE (user_id, idempotency_key),
   CHECK (discount_amount <= subtotal_amount),
-  CHECK (total_amount = subtotal_amount - discount_amount + shipping_amount),
+  CHECK (total_amount = subtotal_amount - discount_amount + shipping_amount
+                        + CASE WHEN tax_inclusive THEN 0 ELSE tax_amount END),
+  CHECK ((reporting_total_amount IS NULL) = (reporting_currency IS NULL)),
+  CHECK (status NOT IN ('confirmed', 'shipped', 'delivered') OR reporting_total_amount IS NOT NULL),
   CHECK ((status = 'cancelled') = (cancel_reason IS NOT NULL))
 );
 CREATE INDEX orders_user_created_idx ON orders (user_id, id DESC);
 CREATE INDEX orders_pending_expiry_idx ON orders (expires_at) WHERE status = 'pending';
 
-CREATE TABLE order_items (... quantity integer NOT NULL CHECK (quantity BETWEEN 1 AND 10), unit_price_amount bigint ...,
+CREATE TABLE order_items (... quantity integer NOT NULL CHECK (quantity BETWEEN 1 AND 10),
+  unit_price_amount bigint ...,   -- minor units of the order's currency, after conversion
   PRIMARY KEY (order_id, line_no), UNIQUE (order_id, product_id));
 CREATE TABLE inventory_reservations (order_id uuid, product_id uuid, quantity integer CHECK (quantity > 0),
   PRIMARY KEY (order_id, product_id));      -- what a pending order holds; deleted on confirm or cancel
 CREATE TABLE coupon_redemptions (coupon_id uuid, user_id uuid, order_id uuid NOT NULL UNIQUE, ...,
   PRIMARY KEY (coupon_id, user_id));        -- a user redeems a coupon once
 CREATE TABLE payments (id uuid ..., order_id uuid NOT NULL, provider text NOT NULL, provider_ref text NOT NULL,
-  method text CHECK (method IN ('upi', 'card', 'netbanking', 'cod')),
-  status text CHECK (status IN ('pending', 'captured', 'failed', 'refunded')), amount bigint, ...,
+  method text CHECK (method ~ '^[a-z0-9_]{2,40}$'),   -- provider-defined: 'card', 'upi', 'ideal', 'sepa_debit', ...
+  status text CHECK (status IN ('pending', 'requires_action', 'captured', 'failed', 'refunded')),
+  amount bigint, currency char(3) NOT NULL REFERENCES currencies (code), ...,
   UNIQUE (provider, provider_ref));
 CREATE UNIQUE INDEX payments_one_capture ON payments (order_id) WHERE status = 'captured';
 ```
@@ -128,9 +148,9 @@ Start transaction (one per checkout, lines in `product_id` order so two checkout
 
 ```sql
 INSERT INTO shop.orders (user_id, subtotal_amount, discount_amount, shipping_amount,
-    tax_included_amount, total_amount, coupon_id, shipping_address, idempotency_key,
-    request_hash, expires_at)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now() + interval '10 minutes')
+    tax_amount, tax_inclusive, tax_rate_bps, total_amount, currency, shipping_country, locale,
+    coupon_id, shipping_address, idempotency_key, request_hash, expires_at)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now() + interval '10 minutes')
 ON CONFLICT (user_id, idempotency_key) DO NOTHING
 RETURNING id, version, expires_at;
 
@@ -147,6 +167,8 @@ INSERT INTO shop.outbox (aggregate, aggregate_id, event_type, version, payload, 
 VALUES ('order', %s, 'order.created', %s, %s, %s);  -- traceparent of the request span (feature 09)
 ```
 
+The `CHECK` on `total_amount` is the last line of defence for the formulas in section 4. Verified on PostgreSQL 18 with `schema.sql` and `reference-data.sql` loaded (script and numbers in section 4): seven orders passed (India, Germany and the UK inclusive; Japan with a zero-decimal currency; an exclusive United States row; a three-decimal KWD order; a GBP shipping fee converted to a USD order), and an exclusive order whose `total_amount` forgot the tax was refused with `violates check constraint "orders_check1"`.
+
 Result with the gate deliberately set to 1000 while PostgreSQL held 10 units: 50 threads, 10 orders, 40 `out_of_stock`, `on_hand = 10, reserved = 10`. PostgreSQL alone stops the oversell.
 
 Coupon checks at start, inside the same transaction (the per-user lock keeps one checkout per user at a time):
@@ -160,12 +182,14 @@ SELECT EXISTS (SELECT 1 FROM shop.coupon_redemptions WHERE coupon_id = %(c)s AND
 Confirm transaction:
 
 ```sql
-UPDATE shop.orders SET status = 'confirmed', confirmed_at = now()
+UPDATE shop.orders SET status = 'confirmed', confirmed_at = now(),
+       reporting_currency = %(rc)s, reporting_total_amount = %(rt)s, fx_as_of = %(asof)s
 WHERE id = %s AND status = 'pending' AND expires_at > now()
-RETURNING version, user_id, coupon_id, total_amount;   -- no row: not the winner, refund (section 5.5)
+RETURNING version, user_id, coupon_id, total_amount, currency;   -- no row: not the winner, refund (section 5.5)
 
 UPDATE shop.payments SET status = 'captured'
-WHERE id = %s AND order_id = %s AND status = 'pending' AND amount = %s
+WHERE id = %s AND order_id = %s AND status IN ('pending', 'requires_action')
+  AND amount = %s AND currency = %s
 RETURNING id;                                         -- no row: ROLLBACK, 402 payment_not_captured
 
 DELETE FROM shop.inventory_reservations WHERE order_id = %s RETURNING product_id, quantity;
@@ -183,15 +207,21 @@ INSERT INTO shop.outbox (aggregate, aggregate_id, event_type, version, payload, 
 VALUES ('order', %s, 'order.confirmed', %s, %s, %s);
 ```
 
-The payment `UPDATE` must return a row. A payment that is `failed`, `refunded`, already `captured`, belongs to another order or has a different amount returns none; the whole transaction, including the order `UPDATE` above it, is rolled back and the caller gets `402 payment_not_captured` (verified: a foreign payment ID and a `failed` payment both returned no row, and after `ROLLBACK` the order was still `pending`).
+`%(rc)s` is `REPORTING_CURRENCY`, `%(rt)s` is `total_amount` converted with the rates in force (section 5.3) and `%(asof)s` is the `__asof` field of `fx:rates`. The schema refuses `confirmed` without a reporting amount (`orders_check3`), so a confirm that forgets them fails loudly (verified). The caller has already checked with the provider that the payment is `captured`; the row moves to `captured` only here.
 
-The `order.confirmed` payload is built inside the same transaction, after the order update, with the statement owned by this feature and consumed by features 04, 08 and 13 (verified on PostgreSQL 18; bare UUIDs, no domain prefix):
+The payment `UPDATE` must return a row. A payment that is `failed`, `refunded`, already `captured`, belongs to another order or has a different amount or currency returns none; the whole transaction, including the order `UPDATE` above it, is rolled back and the caller gets `402 payment_not_captured` (verified: a foreign payment ID and a `failed` payment both returned no row, and after `ROLLBACK` the order was still `pending`).
+
+The `order.confirmed` payload is built inside the same transaction, after the order update, with the statement owned by this feature and consumed by features 04, 08 and 13 (verified on PostgreSQL 18; bare UUIDs, no domain prefix; amounts are integers in the minor unit of `currency`, and the reporting amount is in `reportingCurrency`):
 
 ```sql
 SELECT jsonb_build_object(
          'userId', o.user_id,
          'confirmedAt', to_char(o.confirmed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
          'confirmedAtTs', extract(epoch FROM o.confirmed_at)::bigint,
+         'currency', o.currency,
+         'totalAmount', o.total_amount,
+         'reportingCurrency', o.reporting_currency,
+         'reportingTotalAmount', o.reporting_total_amount,
          'items', jsonb_agg(jsonb_build_object(
                     'lineNo', oi.line_no,
                     'productId', oi.product_id,
@@ -205,11 +235,12 @@ JOIN shop.products p ON p.id = oi.product_id
 WHERE o.id = %(order_id)s
 GROUP BY o.id;
 -- {"items": [{"lineNo": 1, "quantity": 1, "vendorId": "0192d4e7-...", "productId": "0192d4e6-...",
---   "categoryId": "0192d4e2-...", "unitPriceAmount": 899}], "userId": "0192d4e0-...",
---   "confirmedAt": "2026-11-30T23:03:12Z", "confirmedAtTs": 1796079792}
+--   "categoryId": "0192d4e2-...", "unitPriceAmount": 89900}], "userId": "0192d4e0-...",
+--   "confirmedAt": "2026-12-02T21:07:09Z", "confirmedAtTs": 1796245629, "currency": "INR",
+--   "totalAmount": 179910, "reportingCurrency": "EUR", "reportingTotalAmount": 1782}
 ```
 
-The payload has exactly these four fields. Consumers that need the order total (feature 08) read `total_amount` by primary key.
+The payload has exactly these fields (the statement is the same as in `04-trending.md` section 3), so consumers (feature 08 revenue, feature 04 and 13) do not query PostgreSQL for the total. `shippingCountry` is not in it: the projector copies it from the order row into the `order:<uuid>` read model.
 
 `RETURNING version` returns the value set by the `touch_row` trigger (verified: 1 after insert, 2 after confirm). A second capture for the same order fails with `duplicate key value violates unique constraint "payments_one_capture"`; a second redemption of the same coupon by the same user fails on `coupon_redemptions_pkey`; with `used_count = usage_limit` the coupon `UPDATE` returns no row.
 
@@ -249,16 +280,20 @@ ORDER BY id DESC LIMIT %(limit_plus_one)s;
 Payment attempt (serialised per order by the row lock):
 
 ```sql
-SELECT id, status, total_amount, expires_at FROM shop.orders WHERE id = %s AND user_id = %s FOR UPDATE;
-SELECT id, status FROM shop.payments WHERE order_id = %s AND status IN ('pending', 'captured');
-INSERT INTO shop.payments (order_id, provider, provider_ref, method, status, amount)
-VALUES (%s, 'mock', %s, %s, 'pending', %s) RETURNING id;
+SELECT id, status, total_amount, currency, shipping_country, expires_at
+FROM shop.orders WHERE id = %s AND user_id = %s FOR UPDATE;
+SELECT id, status FROM shop.payments WHERE order_id = %s AND status IN ('pending', 'requires_action', 'captured');
+INSERT INTO shop.payments (order_id, provider, provider_ref, method, status, amount, currency)
+VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id;     -- status as the provider returned it: pending or requires_action
+
+UPDATE shop.payments SET status = 'requires_action' WHERE id = %s AND status = 'pending';   -- webhook or retrieve says SCA is needed
 ```
 
 Late payment refund:
 
 ```sql
-UPDATE shop.payments SET status = 'refunded' WHERE id = %s AND status = 'pending' RETURNING id;
+UPDATE shop.payments SET status = 'refunded'
+WHERE id = %s AND status IN ('pending', 'requires_action') RETURNING id;
 ```
 
 Stock reconciler read: `SELECT product_id, on_hand - reserved, version FROM shop.inventory ORDER BY product_id;`
@@ -290,15 +325,18 @@ All keys on `valkey-state`. Verified with `valkey-cli` against `valkey/valkey-bu
 | `product:<uuid>` (read) | `JSON.GET product:<uuid> $.price.amount $.status $.sku $.name $.vendorId $.categoryId` | |
 | `cart:<userId>` (read, owned by 03) | `HGETALL cart:<u>`; after confirm `HDEL cart:<u> <productId> ... coupon` | |
 
-`order:<uuid>` read model (also indexed by `idx:orders`, feature 08). No address, no payment data:
+`order:<uuid>` read model (also indexed by `idx:orders`, feature 08). No address, no payment data. Amounts are integers in the minor unit of `currency` (one currency per order, so the read model carries it once; the API sends pairs):
 
 ```json
 {
   "id": "order:0192d4e8-5e6f-7c8d-8a0b-2c3d4e5f6a7b",
   "userId": "user:0192d4e0-7b3a-7f5c-9e1a-4b8c2d6f0a1e",
   "status": "confirmed",
-  "items": [{"productId": "product:...", "vendorId": "vendor:...", "categoryId": "category:...", "quantity": 1, "price": 1999}],
-  "subtotal": 1999, "discount": 199, "shipping": 0, "total": 1800, "taxIncluded": 275,
+  "items": [{"productId": "product:...", "vendorId": "vendor:...", "categoryId": "category:...", "quantity": 1, "price": 199900}],
+  "currency": "INR", "shippingCountry": "IN",
+  "subtotal": 199900, "discount": 19990, "shipping": 0, "total": 179910,
+  "tax": 27444, "taxInclusive": true, "taxRateBps": 1800,
+  "reportingCurrency": "EUR", "reportingTotal": 1782,
   "couponCode": "VALKEY10",
   "createdAt": "2025-05-22T09:15:00Z", "createdAtTs": 1747905300,
   "confirmedAtTs": 1747905420,
@@ -306,29 +344,30 @@ All keys on `valkey-state`. Verified with `valkey-cli` against `valkey/valkey-bu
 }
 ```
 
-`confirmedAtTs` is absent while the order is pending or if it was cancelled before payment.
+`confirmedAtTs`, `reportingCurrency` and `reportingTotal` are absent while the order is pending or if it was cancelled before payment.
 
 Cluster note: no command here touches two keys, so no hash tags are needed. The `idem:` and `lock:` keys share no slot requirement.
 
 ### Request fingerprint
 
-`request_hash = sha256(canonical JSON)` of the inputs that define the order: sorted `[productId, quantity]` pairs from the cart, `addressId`, `couponCode` (upper-case or null). Prices are not part of it: a retry a minute later with a price change must still return the original order, not a new one.
+`request_hash = sha256(canonical JSON)` of the inputs that define the order: sorted `[productId, quantity]` pairs from the cart, the cart currency, `addressId`, `couponCode` (upper-case or null). Prices are not part of it: a retry a minute later with a price change must still return the original order, not a new one.
 
 ## 4. API
 
-All routes need a session (01-auth); unsafe methods need `X-CSRF-Token`. IDs are `domain:uuidv7`; amounts are whole rupees.
+All routes need a session (01-auth); unsafe methods need `X-CSRF-Token`. IDs are `domain:uuidv7`; amounts are `{"amount": <integer minor units>, "currency": "<ISO 4217>"}` (ADR 0016). Responses carry `Content-Language` and `Vary: Accept-Language, X-Currency`.
 
 | Method | Path | Auth | Request | Response | Errors |
 |--------|------|------|---------|----------|--------|
-| POST | `/api/checkout/start` | session, CSRF | Header `Idempotency-Key: <8..128 chars [A-Za-z0-9_-]>`; body `{"addressId": "addr:...", "couponCode": "VALKEY10" \| null}`. The cart is read from `cart:<userId>` | `201` order (status `pending`) with `expiresAt`; `200` with the same order on a replay | `400 invalid_idempotency_key`, `400 cart_empty`, `400 invalid_id`, `404 address_not_found`, `422 address_not_serviceable` (feature 11 zones), `409 checkout_in_progress` (+ `Retry-After: 1`), `409 out_of_stock` (`details.productId`), `409 product_unavailable`, `422 idempotency_key_reused`, `422 coupon_invalid` (`details.reason`), `409 coupon_exhausted`, `409 coupon_already_used`, `503 dependency_unavailable` |
-| POST | `/api/checkout/payment` | session, CSRF | `{"orderId": "order:...", "method": "upi" \| "card" \| "netbanking", "paymentToken": "<opaque, from the provider widget>"}` | `201 {"paymentId": "payment:...", "status": "succeeded", "transactionId": "mock_..."}` only when the payment succeeded | `404 order_not_found`, `409 order_not_pending`, `409 order_expired`, `409 payment_in_progress`, `402 payment_failed` (`details.paymentId`; the order stays `pending` and a new payment may be tried until `expiresAt`) |
-| POST | `/api/checkout/confirm` | session, CSRF | `{"orderId": "order:...", "paymentId": "payment:..."}` | `200` order (status `confirmed`); `200` again on a repeat with the same payment | `404 order_not_found`, `402 payment_not_captured`, `409 order_expired` (payment refunded), `409 order_cancelled` (payment refunded) |
+| POST | `/api/checkout/start` | session, CSRF | Header `Idempotency-Key: <8..128 chars [A-Za-z0-9_-]>`; body `{"addressId": "addr:...", "couponCode": "VALKEY10" \| null}`. The cart is read from `cart:<userId>` | `201` order (status `pending`) with `expiresAt`; `200` with the same order on a replay | `400 invalid_idempotency_key`, `400 cart_empty`, `400 invalid_id`, `404 address_not_found`, `422 country_not_supported` (country disabled, or no `tax_rates` or `shipping_rates` row), `422 address_not_serviceable` (feature 11: no zone or no warehouse in the destination country, or the address has no coordinates; `details.reason`), `422 currency_unavailable` (the cart currency is disabled or has no fresh rate), `422 coupon_currency_mismatch`, `409 checkout_in_progress` (+ `Retry-After: 1`), `409 out_of_stock` (`details.productId`), `409 product_unavailable`, `422 idempotency_key_reused`, `422 coupon_invalid` (`details.reason`), `409 coupon_exhausted`, `409 coupon_already_used`, `503 dependency_unavailable` |
+| GET | `/api/checkout/payment-methods` | session | `?country=<ISO>&currency=<ISO>` (default: viewer context). Both must be enabled | `200 {"methods": [{"id": "card", "label": "Card", "requiresAction": "possible"}, ...]}` from `PaymentProvider.methods(country, currency)` | `422 country_not_supported`, `422 currency_unavailable` |
+| POST | `/api/checkout/payment` | session, CSRF | `{"orderId": "order:...", "method": "<id from payment-methods>", "paymentToken": "<opaque, from the provider's hosted fields>", "returnUrl": "https://<site origin>/checkout/return"}` | `201 {"paymentId": "payment:...", "status": "pending" \| "requires_action" \| "captured", "transactionId": "mock_...", "action": null \| {"type": "redirect", "url": "https://..."}}`. `captured` means the provider holds the money; the order is confirmed by `/confirm` or the webhook | `404 order_not_found`, `409 order_not_pending`, `409 order_expired`, `409 payment_in_progress`, `422 payment_method_not_available`, `422 invalid_return_url` (not an https URL of the site origin), `402 payment_failed` (`details.paymentId`; the order stays `pending` and a new payment may be tried until `expiresAt`) |
+| POST | `/api/checkout/confirm` | session, CSRF | `{"orderId": "order:...", "paymentId": "payment:..."}`. The server asks the provider for the payment's status (`PaymentProvider.retrieve`); the request never says "paid" | `200` order (status `confirmed`); `200` again on a repeat with the same payment | `404 order_not_found`, `409 payment_pending` (still `pending` or `requires_action` at the provider: retry or wait for the webhook), `402 payment_not_captured`, `409 order_expired` (payment refunded), `409 order_cancelled` (payment refunded) |
 | POST | `/api/checkout/cancel` | session, CSRF | `{"orderId": "order:..."}` | `200` order (status `cancelled`, `cancelReason: "user"`) | `404 order_not_found`, `409 order_not_pending` |
-| POST | `/api/checkout/webhooks/mock` | `X-Mock-Signature: <hex HMAC-SHA256 of the raw body with MOCK_WEBHOOK_SECRET>` | `{"transactionId": "mock_...", "status": "succeeded" \| "failed"}` | `204` | `401 invalid_signature`, `404 payment_not_found` |
+| POST | `/api/payments/webhook/<provider>` | provider signature (mock: `X-Mock-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>." + raw body with MOCK_WEBHOOK_SECRET>`, at most 300 s old) | provider event, mock: `{"eventId": "evt_...", "transactionId": "mock_...", "status": "captured" \| "requires_action" \| "failed"}` | `204` | `401 invalid_signature` (bad HMAC, or timestamp older than 300 s), `404 unknown_provider`, `404 payment_not_found` |
 | GET | `/api/orders` | session | `?cursor=&limit=1..100&status=all` (default: confirmed, shipped, delivered) | `200 {"items": [order summary], "nextCursor": "..." \| null}` | `400 invalid_cursor` |
 | GET | `/api/orders/:id` | session (owner) or admin | | `200` order | `400 invalid_id`, `404 order_not_found` (also for another user's order) |
 
-`POST /api/checkout/cod` is not offered; `cod` stays valid in the schema for a later feature.
+There is no cash-on-delivery route. `cod` or `upi` exist only as method ids a provider may list in `payment-methods` (the mock lists `upi` for `IN`/`INR`); the checkout code never branches on a method id.
 
 Order response (HACKATHON "Orders" contract, read from PostgreSQL, not the read model, so it reflects the write that just happened):
 
@@ -339,19 +378,20 @@ Order response (HACKATHON "Orders" contract, read from PostgreSQL, not the read 
   "status": "confirmed",
   "items": [
     {"productId": "product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f", "sku": "ELEC-PHN-SAM-001",
-     "name": "Galaxy Ultra Pro 256GB", "quantity": 1, "price": 1999,
+     "name": "Galaxy Ultra Pro 256GB", "quantity": 1, "price": {"amount": 199900, "currency": "INR"},
      "vendorId": "vendor:0192d4e7-4d5e-7b7c-9e9f-1a2b3c4d5e6f"}
   ],
-  "subtotal": 1999,
-  "discount": 199,
+  "subtotal": {"amount": 199900, "currency": "INR"},
+  "discount": {"amount": 19990, "currency": "INR"},
   "couponCode": "VALKEY10",
-  "taxIncluded": 275,
-  "shipping": 0,
-  "total": 1800,
-  "currency": "INR",
-  "shippingAddress": {"street": "42 MG Road, Banjara Hills", "city": "Hyderabad", "state": "Telangana",
-                      "postalCode": "500034", "country": "IN", "lat": 17.4156, "lng": 78.4347},
-  "payment": {"method": "upi", "transactionId": "mock_01a22eb2ae3c", "status": "captured"},
+  "shipping": {"amount": 0, "currency": "INR"},
+  "tax": {"amount": 27444, "inclusive": true, "rateBps": 1800, "name": "GST"},
+  "total": {"amount": 179910, "currency": "INR"},
+  "shippingCountry": "IN",
+  "locale": "en-IN",
+  "shippingAddress": {"recipientName": "Asha Rao", "line1": "42 MG Road, Banjara Hills", "line2": "", "city": "Hyderabad",
+                      "region": "TS", "postalCode": "500034", "country": "IN", "lat": 17.4156, "lng": 78.4347},
+  "payment": {"method": "card", "transactionId": "mock_01a22eb2ae3c", "status": "captured"},
   "delivery": null,
   "expiresAt": null,
   "cancelReason": null,
@@ -361,16 +401,48 @@ Order response (HACKATHON "Orders" contract, read from PostgreSQL, not the read 
 }
 ```
 
-Deviation from HACKATHON.md: `taxIncluded` replaces `tax`. HACKATHON's example adds tax on top (`89999 - 5000 + 15300 = 100299`); here `total = subtotal - discount + shipping` (the `orders` `CHECK`) and `taxIncluded = (total * 18 + 59) // 118` is the GST share already inside `total` (ADR 0013). `delivery` is filled by feature 11 once a delivery exists (`trackingId`, `status`, `estimatedAt`).
+The reporting amount (`reportingCurrency`, `reportingTotalAmount`) is internal: it is in the `order.confirmed` event and the `order:<uuid>` read model, not in the shopper-facing order. The `shippingAddress` snapshot is the address as it was at start, including the phone in E.164 when the shopper gave one; it is never logged (feature 09 redaction list).
 
-Money rules (conventions section 5, frontend `frontend/src/helper/shop.js`):
+Deviation from HACKATHON.md: `tax` is an object, not a number. HACKATHON's example adds tax on top (`89999 - 5000 + 15300 = 100299`). Here the `orders` `CHECK` is `total = subtotal - discount + shipping + (tax if exclusive)`: an inclusive tax (GST, VAT) is already inside the total and `tax.inclusive` is `true`; an exclusive tax is added and `tax.inclusive` is `false`. `tax.name` comes from the `tax_rates` row of the shipping address (see section 11 on storing it). `delivery` is filled by feature 11 once a delivery exists (`trackingId`, `status`, `estimatedAt`).
 
-- `subtotal = sum(quantity * unitPrice)`; unit prices come from the server (feature 03's quote: its price lock when one is alive, otherwise `product:<uuid>` `$.price.amount`), never from the request.
-- `discount` from feature 03's coupon rules; percentage discounts round down: `min(max_discount, eligible_subtotal * percent // 100)`.
-- `shipping = 0 if subtotal - discount >= 999 else 49` (`FREE_DELIVERY_FROM = 999`, `DELIVERY_FEE = 49`); an empty cart never reaches checkout.
-- `total = subtotal - discount + shipping`; `taxIncluded = (total * 18 + 59) // 118`.
+### Totals (exact formulas)
 
-Worked examples (verified with Python): subtotal 1999 with `VALKEY10` (10 %, max 1000) gives discount 199, shipping 0, total 1800, `taxIncluded` 275. Subtotal 899 gives shipping 49, total 948, `taxIncluded` 145. The frontend computes the displayed GST on the amount before shipping and rounds the discount with `Math.round`; the backend follows conventions section 5, so the two can differ by a rupee. See section 11.
+Start computes everything in the **cart's currency** (the order currency), in this order:
+
+1. **Country.** The address `country` must be enabled in `countries`, and `tax_rates` and `shipping_rates` must have a row for it. Otherwise `422 country_not_supported`. Then `serviceability(country, lat=..., lng=...)` (feature 11); no zone or no warehouse in that country gives `422 address_not_serviceable`.
+2. **Unit prices.** From feature 03's quote: its price lock (stored in the cart currency) when one is alive, otherwise `price_for(product, currency)` from 17/02: the `product_prices` override, or the base price converted with `fx:rates`. Request bodies carry no prices. A cart currency that is disabled or has no rate younger than `FX_MAX_AGE_HOURS` gives `422 currency_unavailable`.
+3. `subtotal = sum(quantity * unit_price)`. Line totals are the converted unit price times the quantity; nothing is converted back.
+4. **Coupon.** `coupon_problem(coupon, cart_currency, subtotal, ...)` (feature 03) takes the cart currency and returns `coupon_currency_mismatch` when `coupons.currency` differs; checkout maps it to `422 coupon_currency_mismatch`. Checkout charges the cart's `unit_price` as quoted by feature 03 (already in the cart currency) and never recomputes a price in another currency. A percentage discount rounds down: `min(max_discount, eligible_subtotal * percent // 100)`; a fixed discount is `min(value, subtotal)`. `discount <= subtotal` is a schema `CHECK`.
+5. **Shipping.** The row of `shipping_rates` for the address country has a fee and a free-from amount in its own currency. If that currency differs from the order currency, both are converted (`money.convert`). `shipping = 0` when `subtotal - discount >= free_from`, else `fee`. `free_from` NULL means never free.
+6. **Tax.** `TaxProvider.quote(country, region, base, currency)` returns `(rate_bps, inclusive, name, amount)`. The table-based provider looks up `(country, region)` and falls back to `(country, '')`. `base = subtotal - discount + shipping`.
+   - inclusive: `tax = (base * bps + (10000 + bps) // 2) // (10000 + bps)` (inside the total)
+   - exclusive: `tax = (base * bps + 5000) // 10000` (added)
+7. `total = subtotal - discount + shipping + (tax if exclusive else 0)`.
+
+```python
+def order_totals(subtotal, discount, shipping, bps, inclusive):
+    base = subtotal - discount + shipping
+    tax = ((base * bps + (10000 + bps) // 2) // (10000 + bps)) if inclusive else ((base * bps + 5000) // 10000)
+    return dict(tax=tax, total=base + (0 if inclusive else tax))
+```
+
+Verified (Python 3.14 harness plus PostgreSQL 18 with `schema.sql` and `reference-data.sql`; every row was inserted into `orders` and passed the `total_amount` `CHECK`). FX rates are the seeded ECB rates of 2026-12-02:
+
+| Case | Currency | subtotal | discount | shipping | base | rate | tax | total |
+|------|----------|---------:|---------:|---------:|-----:|------|----:|------:|
+| India, `VALKEY10` (10 %, max 100000), free shipping (net 179910 >= 99900) | INR | 199900 | 19990 | 0 | 179910 | 18 % inclusive | 27444 | 179910 |
+| India, shipping 4900 (net 89900 < 99900) | INR | 89900 | 0 | 4900 | 94800 | 18 % inclusive | 14461 | 94800 |
+| Germany, free over 5000 | EUR | 12999 | 0 | 0 | 12999 | 19 % inclusive | 2075 | 12999 |
+| Japan, zero-decimal | JPY | 3000 | 0 | 500 | 3500 | 10 % inclusive | 318 | 3500 |
+| United States, California (test row, `US` enabled) | USD | 5000 | 500 | 599 | 5099 | 7.25 % **exclusive** | 370 | 5469 |
+| Kuwait, three decimals (test-only country `KW`, KWD enabled) | KWD | 12345 | 345 | 1500 | 13500 | 5 % **exclusive** | 675 | 14175 |
+| UK address, order in USD: fee 399 GBP converts to 519 cents | USD | 3000 | 0 | 519 | 3519 | 20 % inclusive | 587 | 3519 |
+
+JPY 3500 is ¥3,500, KWD 14175 is 14.175 KWD. The old India example (`1999` with `VALKEY10`: discount 199, total 1800, `taxIncluded` 275) is the first row, now in paise: the discount rounds to a paisa (19990 instead of 199 rupees), so the total is 1799.10 and the tax 274.44. For 18 % inclusive the generic formula equals the old `(total * 18 + 59) // 118` on whole-rupee totals (checked for 20000 random orders). An exclusive order that forgets the tax (`total_amount` 5000 where 5369 is needed) is refused by `orders_check1`.
+
+The seed has no exclusive rows and `US` is disabled (sales tax is state and local and needs a provider, ADR 0016). The exclusive tests enable `US` and `KW` in the test database only.
+
+The frontend constants `DELIVERY_FEE = 49` and `FREE_DELIVERY_FROM = 999` become the `IN` row of `shipping_rates` (4900 and 99900); the storefront reads the fee from the API (17/09).
 
 ## 5. Flows
 
@@ -398,8 +470,9 @@ sequenceDiagram
     A-->>B: 200 original order (or 422 if the fingerprint differs)
   end
   A->>V: HGETALL cart:user, JSON.GET product read models, coupon read model
-  A->>V: serviceability of the address (geohash probe, PHPREFIXES delivery_zones), 422 if none
-  A->>A: reprice lines, apply coupon rules, shipping, taxIncluded
+  A->>A: address country enabled and tax_rates, shipping_rates rows exist, else 422 country_not_supported
+  A->>V: serviceability of the address (geohash probe in the country, PHPREFIXES delivery_zones), 422 address_not_serviceable
+  A->>A: reprice lines in the cart currency, coupon currency check, shipping fee, TaxProvider quote, totals
   A->>V: INCREX coupon_uses:CODE BYINT 1 UBOUND limit (if the coupon has a limit)
   loop every line in productId order
     A->>V: INCREX stock:productId BYINT -q LBOUND 0
@@ -408,7 +481,7 @@ sequenceDiagram
       A-->>B: 409 out_of_stock
     end
   end
-  A->>P: BEGIN, INSERT orders ON CONFLICT DO NOTHING, order_items
+  A->>P: BEGIN, INSERT orders (currency, tax fields, shipping_country, locale) ON CONFLICT DO NOTHING, order_items
   A->>P: per line UPDATE inventory SET reserved = reserved + q WHERE available >= q
   A->>P: INSERT inventory_reservations, INSERT outbox order.created, COMMIT
   alt PostgreSQL refused (no row, conflict, error)
@@ -426,35 +499,66 @@ The compensation is also in a `finally`: a flag records which gate decrements we
 
 ### 5.2 Payment
 
+`PaymentProvider` (17/05) is the only thing checkout knows about payment services:
+
+```python
+class PaymentProvider(Protocol):
+    name: str
+    def methods(self, country: str, currency: str) -> list[Method]: ...
+    def create_payment(self, order_id, amount: int, currency: str, method: str,
+                       token: str, return_url: str) -> PaymentResult: ...   # status: pending | requires_action | captured | failed
+    def retrieve(self, provider_ref: str) -> PaymentResult: ...
+    def verify_webhook(self, headers, raw_body: bytes, now: int) -> WebhookEvent: ...   # raises InvalidSignature
+    def refund(self, provider_ref: str) -> None: ...                                   # idempotent on provider_ref
+```
+
+`PaymentResult.action` is `None` or `{"type": "redirect", "url": ...}` (3-D Secure challenge). The `payments` row records what the provider said (`pending`, `requires_action`, `failed`); it becomes `captured` only in the confirm transaction (section 5.3), together with the order.
+
 ```mermaid
 sequenceDiagram
   autonumber
   participant B as Browser
   participant A as api
   participant P as PostgreSQL
-  participant M as mock provider
-  B->>A: POST /api/checkout/payment orderId, method, paymentToken
+  participant M as PaymentProvider (mock)
+  B->>A: GET /api/checkout/payment-methods, country and currency
+  A->>M: methods(country, currency)
+  A-->>B: methods the provider offers here
+  B->>A: POST /api/checkout/payment orderId, method, paymentToken, returnUrl
   A->>P: BEGIN, SELECT order FOR UPDATE (owner, pending, not expired)
-  A->>P: SELECT open payment (pending or captured) for the order
+  A->>P: SELECT open payment (pending, requires_action or captured)
   alt open payment exists
     A-->>B: 409 payment_in_progress
   end
-  A->>P: INSERT payments (status pending, provider mock, provider_ref mock_id), COMMIT
-  A->>M: charge(amount, method, token)
-  M-->>A: succeeded or failed
+  A->>A: method must be in methods(order country, order currency), returnUrl must be https on the site origin
+  A->>M: create_payment(amount, currency, method, token, returnUrl)
+  M-->>A: pending, requires_action with a redirect URL, captured or failed
+  A->>P: INSERT payments (status as returned, provider_ref), COMMIT
   alt failed
-    A->>P: UPDATE payments SET status failed WHERE id and status pending
+    A->>P: UPDATE payments SET status failed
     A-->>B: 402 payment_failed (order stays pending, retry allowed until expiresAt)
+  else requires_action
+    A-->>B: 201 status requires_action, action redirect url
+    B->>M: 3-D Secure challenge at the issuer
+    M-->>B: redirect to returnUrl
+    B->>A: POST /api/checkout/confirm orderId, paymentId
+    A->>M: retrieve(provider_ref)
+    M-->>A: captured
+    A->>A: confirm transaction (section 5.3)
+  else captured or pending
+    A-->>B: 201 status captured or pending
   end
-  A-->>B: 201 paymentId, status succeeded
-  M-->>A: later: POST /api/checkout/webhooks/mock (signed)
+  M-->>A: later: POST /api/payments/webhook/mock (signed)
+  A->>A: verify signature, retrieve, confirm transaction
 ```
 
-The mock provider is `shop.features.checkout.payments.MockProvider`. Tokens `tok_ok`, `tok_fail` and `tok_late` (webhook only, after a delay) let tests choose the outcome. The webhook body is signed with HMAC-SHA256 using `MOCK_WEBHOOK_SECRET` (from `.env` / a Kubernetes Secret) and checked with `hmac.compare_digest`. The mock never sees card numbers or UPI IDs: the browser sends an opaque token, as a real provider widget would.
+The row lock on the order and the unique open payment rule make a second payment attempt impossible while one is open. A 3-D Secure payment that the shopper abandons stays `requires_action` until the order expires; the sweep then cancels the order, and a capture that arrives afterwards is refunded (section 5.5). The `returnUrl` is checked against the site origin (`PUBLIC_BASE_URL`, https only) so a payment can't send the shopper to another site.
+
+The mock provider is `shop.features.checkout.payments.MockProvider`. Tokens `tok_ok`, `tok_fail`, `tok_3ds` (returns `requires_action`; the test calls `MockProvider.complete_action(provider_ref, "captured" | "failed")`, which sends the signed webhook) and `tok_late` (`pending`, then a webhook after a delay) let tests choose the outcome. `methods()` lists `card` everywhere, `upi` for `IN`/`INR`, `sepa_debit` and `ideal` for EUR countries, as test data. The webhook body is signed with HMAC-SHA256 over `"<t>." + raw body` using `MOCK_WEBHOOK_SECRET` (from `.env` / a Kubernetes Secret), checked with `hmac.compare_digest`, and rejected when `t` is more than 300 s from now (verified: valid signature accepted, a body changed by one byte rejected, a timestamp 301 s old rejected). The mock never sees card numbers or wallet IDs: the browser sends an opaque token from the provider's hosted fields, as a real provider widget would (PCI DSS SAQ A).
 
 ### 5.3 Confirm
 
-Called by `POST /api/checkout/confirm` (the browser, after a successful payment) and by the webhook. Both run the same function, so whichever comes first confirms and the other sees "already confirmed with this payment" and returns `200` with the order.
+Called by `POST /api/checkout/confirm` (the browser, after the payment step or the 3-D Secure return) and by the webhook. Both run the same function, so whichever comes first confirms and the other sees "already confirmed with this payment" and returns `200` with the order.
 
 ```mermaid
 sequenceDiagram
@@ -462,15 +566,19 @@ sequenceDiagram
   participant C as confirm caller (api or webhook)
   participant P as PostgreSQL
   participant V as valkey-state
-  C->>C: provider says the payment succeeded
+  participant M as PaymentProvider
+  C->>M: retrieve(provider_ref)
+  M-->>C: captured (pending or requires_action: 409 payment_pending, failed: 402)
+  C->>V: HGETALL fx:rates
+  C->>C: reporting total = convert(total, order currency, REPORTING_CURRENCY), PG fx_rates if the hash is empty
   C->>P: BEGIN
-  C->>P: UPDATE orders SET status confirmed WHERE pending and expires_at in the future RETURNING
+  C->>P: UPDATE orders SET status confirmed, reporting_currency, reporting_total_amount, fx_as_of WHERE pending and expires_at in the future RETURNING
   alt no row
     C->>P: ROLLBACK
     C->>C: order already confirmed by this payment? return it
     C->>C: otherwise refund (section 5.5)
   end
-  C->>P: UPDATE payments SET status captured WHERE pending, this order, same amount RETURNING id
+  C->>P: UPDATE payments SET status captured WHERE pending or requires_action, this order, same amount and currency RETURNING id
   alt no payment row
     C->>P: ROLLBACK
     C-->>C: 402 payment_not_captured
@@ -484,6 +592,8 @@ sequenceDiagram
 ```
 
 Confirming does not touch `stock:<productId>`: the units left the gate at start and stay sold.
+
+**Reporting amount.** `reporting_total_amount = convert(total_amount, currency, REPORTING_CURRENCY)` with `Decimal` and round half up (17/02 `money.convert`), using the hash `fx:rates` (`__asof` becomes `fx_as_of`). If the hash is empty (a flush), the confirm reads the `fx_rates` table in the same transaction. Orders already in `REPORTING_CURRENCY` store the total unchanged. The rate may be older than `FX_MAX_AGE_HOURS` at this point: the money is already captured, so a stale rate is used and `fx_as_of` records its age (alert in feature 09). Verified against the seeded rates: INR 179910 gives EUR 1782, INR 94800 gives 939, JPY 3500 gives 1998, and a missing rate raises `KeyError` instead of storing a wrong number. The conversion never goes back to the order currency.
 
 Consumer groups that read `order.confirmed` on `events:order` (00-platform section 3): `projector` (`order:<uuid>`), `trending` (feature 04), `recs` (feature 13), `graph` (feature 13), `delivery` (feature 11), all in the projector process; `analytics` (feature 08) and `notify` (00-platform notification consumer), in the jobs process. Every group is created by `flask streams init` in the pre-deploy Job.
 
@@ -524,12 +634,12 @@ If the CronJob dies after `COMMIT` and before `INCREX`, Valkey shows fewer units
 
 | Situation | What happens |
 |-----------|--------------|
-| Webhook or confirm for an order that is still `pending` but past `expires_at` | Confirm `UPDATE` returns no row. Payment `pending → refunded` with `MockProvider.refund(provider_ref)`; outbox `order.payment_refunded` (aggregate `order`, version unchanged) so the notification consumer tells the shopper. `409 order_expired` to the browser. The sweep cancels the order on its next run |
+| Webhook or confirm for an order that is still `pending` but past `expires_at` | Confirm `UPDATE` returns no row. Payment `pending` or `requires_action` → `refunded` with `PaymentProvider.refund(provider_ref)`; outbox `order.payment_refunded` (aggregate `order`, version unchanged) so the notification consumer tells the shopper. `409 order_expired` to the browser. The sweep cancels the order on its next run |
 | Payment for a `cancelled` order | Same, `409 order_cancelled` |
 | A second successful payment for a `confirmed` order (should not happen: one open payment per order) | Refunded the same way; `payments_one_capture` would reject a second capture anyway |
 | The same confirm twice (browser and webhook) | The second finds `status = 'confirmed'` and its own payment `captured`: `200` with the order, no side effects |
 
-Refunds are idempotent because the `UPDATE ... WHERE status = 'pending'` runs before the provider call: the second attempt finds nothing to refund. If the provider call fails after the row changed, a `jobs:payments` retry job calls `refund` again (the mock is idempotent on `provider_ref`).
+Refunds are idempotent because the `UPDATE ... WHERE status IN ('pending', 'requires_action')` runs before the provider call: the second attempt finds nothing to refund. If the provider call fails after the row changed, a `jobs:payments` retry job calls `refund` again (the mock is idempotent on `provider_ref`). The refund is always the full amount in the payment's currency; partial refunds and refunds of delivered orders are out of scope.
 
 ### 5.6 Stock reconciler and gate seeding
 
@@ -568,6 +678,8 @@ Stock changes outside checkout (restock, manual correction) are written to Postg
 | Double click, same key, concurrently | One order | Verified: 10 parallel requests produced 1 order; the others got `409 checkout_in_progress` and a retry returns the order |
 | Same key, different cart | | `422 idempotency_key_reused` (verified) |
 | Retry after the `idem:` key is gone | | PostgreSQL `UNIQUE (user_id, idempotency_key)` + `request_hash` returns the original order (verified) |
+| Shopper changes currency between start and payment | Order currency is fixed at start | The order keeps its currency and amounts; the payment is created in that currency. A new currency needs a new cart and a new order |
+| 3-D Secure abandoned | Payment stays `requires_action` | Order expires; a later capture is refunded (section 5.5) |
 | Confirm and expiry at the deadline | One wins | Row lock; conditions `expires_at > now()` and `expires_at <= now()` exclude each other |
 | Confirm and user cancel at the same time | One wins | Verified: 10 races, 5 confirmed and 5 cancelled, never both; `on_hand` and the gate both ended at 5 |
 | Two confirms (browser + webhook) | One capture | Status condition; `payments_one_capture` |
@@ -583,16 +695,19 @@ Stock changes outside checkout (restock, manual correction) are written to Postg
 
 - Only the order owner can pay, confirm or cancel (`user_id` in every statement); another user's order returns `404`, not `403`, so IDs can't be probed.
 - `Idempotency-Key` must match `^[A-Za-z0-9_-]{8,128}$`; it is scoped by user in both Valkey and PostgreSQL.
-- Prices, discounts and totals are computed on the server. The request carries no amounts.
+- Prices, discounts, shipping, tax and totals are computed on the server. The request carries no amounts and no currency: the order currency is the cart's. A coupon in another currency is refused.
+- The shipping address `country` is validated against `countries.enabled` before anything is reserved. Address validation (postal code regex, E.164 phone) happened when the address was saved (17/10); start re-checks only that the address belongs to the user and its country is enabled.
+- Address data (recipient name, line1, line2, phone, postal code) is personal data: it is in `orders.shipping_address` for the courier and for tax records, never in the `order:<uuid>` read model, logs, metrics or outbox payloads (feature 09 redaction list). It is nulled by the `pii-purge` job after `ORDER_RETENTION_YEARS` (17/08).
 - Quantities are 1 to 10 per line (`order_items` `CHECK`), at most 50 lines per order; `addressId` must belong to the user.
-- The webhook route accepts only a valid HMAC signature (constant-time compare) and is excluded from the session/CSRF middleware. `MOCK_WEBHOOK_SECRET` lives in `.env` (gitignored) and `.env.example` has a placeholder. A real provider would replace it with its own signature scheme.
-- No card or UPI data reaches the backend; logs never contain `paymentToken` (in `REDACT_FIELDS`, feature 09). The `order:<uuid>` read model has no address or payment data.
+- The webhook route `/api/payments/webhook/<provider>` accepts only a valid signature (constant-time compare, timestamp within 300 s) and is excluded from the session/CSRF middleware. It trusts nothing in the body: it calls `retrieve(provider_ref)` and acts on what the provider returns. `MOCK_WEBHOOK_SECRET` lives in `.env` (gitignored) and `.env.example` has a placeholder. A real provider brings its own signature scheme behind `verify_webhook`.
+- Card data never reaches our servers: the provider's hosted fields or redirect collect it, so the backend stays in PCI DSS SAQ A scope. Logs never contain `paymentToken` (in `REDACT_FIELDS`, feature 09).
+- `returnUrl` must be an https URL on the site origin; anything else is `422 invalid_return_url`. The `order:<uuid>` read model has no address or payment data.
 - Rate limits (feature 12): `/api/checkout/start` 5 per minute per user (sliding); other checkout routes use the `/api` rule; all `/api/checkout/*` fail closed.
 
 ## 8. Observability
 
-- Metrics: `checkout_started_total{result="created|replayed|out_of_stock|conflict|coupon"}`, `checkout_confirmed_total`, `checkout_expired_total`, `checkout_cancelled_total{reason}`, `payments_total{result}`, `payments_refunded_total{reason}`, `checkout_gate_compensations_total`, `stock_reconcile_fixes_total`, `stock_reconcile_drift_units` (gauge), `checkout_duration_seconds` (histogram).
-- Log events: `checkout.started`, `checkout.out_of_stock`, `checkout.confirmed`, `checkout.expired`, `checkout.refunded`, `stock.reconciled` with `orderId`, `traceId`, never the address.
+- Metrics: `checkout_started_total{result="created|replayed|out_of_stock|conflict|coupon|country|unserviceable|currency"}`, `checkout_confirmed_total{currency}` (label values are the enabled currencies only, bounded), `payments_total{result,method}` (`method` is limited to the provider's list), `payment_requires_action_total`, `checkout_confirm_stale_fx_total`, `checkout_expired_total`, `checkout_cancelled_total{reason}`, `payments_refunded_total{reason}`, `checkout_gate_compensations_total`, `stock_reconcile_fixes_total`, `stock_reconcile_drift_units` (gauge), `checkout_duration_seconds` (histogram).
+- Log events: `checkout.started`, `checkout.out_of_stock`, `checkout.confirmed`, `checkout.expired`, `checkout.refunded`, `stock.reconciled` with `orderId`, `traceId`, never the address, phone or recipient name.
 - Spans: `checkout.start` with children `valkey INCREX`, `pg start_tx`; `checkout.confirm`; `checkout.sweep`.
 - Alert: `stock_reconcile_fixes_total` increasing for 3 runs in a row (systematic gate drift), `checkout:expiry` oldest score older than 3 minutes.
 
@@ -600,8 +715,11 @@ Stock changes outside checkout (restock, manual correction) are written to Postg
 
 Write the tests in this order.
 
-1. Unit: `money.order_totals(lines, discount)`: 1999 with `VALKEY10` gives `(1999, 199, 0, 1800, 275)`; 899 gives shipping 49, total 948, `taxIncluded` 145; property (hypothesis): `total == subtotal - discount + shipping`, `0 <= taxIncluded <= total`.
-2. Unit: `request_fingerprint` ignores line order and prices, changes with quantity, address or coupon.
+1. Unit: totals with the table in section 4 as fixtures, each row a test: `test_tax_inclusive_modes` (IN, DE, JP, GB rows: total unchanged by tax, `tax` as listed), `test_tax_exclusive_added_on_top` (US-CA row: 5099 base, tax 370, total 5469), `test_zero_and_three_decimal_currencies` (JPY 3000 + 500 gives total 3500, tax 318; KWD 13500 base gives tax 675, total 14175), `test_free_shipping_boundary` (net exactly equal to `free_from` is free, one minor unit less pays the fee; NULL `free_from` never free), `test_shipping_fee_converted_to_order_currency` (399 GBP gives 519 USD cents), `test_percentage_discount_rounds_down`. Properties (hypothesis): inclusive `total == subtotal - discount + shipping` and `0 <= tax <= total`; exclusive `total == subtotal - discount + shipping + tax`; for 1800 bps inclusive `tax == (total * 18 + 59) // 118`.
+1a. Unit: `convert` and the reporting amount: INR 179910 gives EUR 1782; a missing rate raises instead of returning a number; same currency returns the amount unchanged.
+1b. Integration (PG, loaded with `schema.sql` and `reference-data.sql`): every row of the section 4 table inserts into `orders` without violating a `CHECK`; an exclusive order with a total that omits the tax violates `orders_check1`; confirming without `reporting_total_amount` violates `orders_check3`.
+2. Unit: `request_fingerprint` ignores line order and prices, changes with quantity, cart currency, address or coupon.
+2a. Integration: `test_checkout_rejects_disabled_country` (`US` disabled, or an enabled country without a `tax_rates` row: `422 country_not_supported`, nothing reserved), `test_checkout_rejects_unserviceable_address` (enabled country, no zone or no warehouse in it), `test_checkout_rejects_address_without_location`, `test_coupon_currency_mismatch_is_422` (INR coupon, EUR cart), `test_requote_uses_cart_currency` (the same product in an INR and a EUR cart: order unit prices are the converted prices and the order stores the cart currency), `test_request_with_client_prices_is_ignored`, `test_currency_unavailable_is_422` (cart currency disabled or rate older than 3 days).
 3. Unit: `Idempotency-Key` validation (7 chars rejected, 8 and 128 accepted, 129 rejected, spaces rejected).
 4. Integration (Valkey): gate wrappers: `take(p, q)` returns False on `[v, 0]`; missing key is seeded from a PostgreSQL value and retried; compensation restores the value.
 5. Integration (PG): `test_start_reserves_in_valkey_and_postgres`: one checkout leaves `reserved = q`, an `inventory_reservations` row, an `order.created` outbox row and a `checkout:expiry` member.
@@ -616,11 +734,13 @@ Write the tests in this order.
 14. Concurrency: `test_confirm_and_cancel_race`: per order, exactly one of the two wins; final `on_hand`, `reserved` and gate agree.
 15. Integration: `test_abandoned_reservation_is_released_after_deadline` (deadline set in the past): sweep cancels with `expired`, gate and `coupon_uses` restored once, even when two sweeps run together.
 16. Integration: `test_fallback_sweep_releases_orders_missing_from_zset`.
-17. Integration: `test_late_payment_after_expiry_is_refunded` and `test_webhook_rejects_bad_signature`.
+17. Integration: `test_late_payment_after_expiry_is_refunded` (also when the payment was `requires_action`) and `test_webhook_rejects_bad_signature_and_stale_timestamp` (changed body, wrong secret and a timestamp 301 s old: `401`).
+17a. Integration: `test_3ds_flow_requires_action_then_confirm` (`tok_3ds`: payment returns `requires_action` with a redirect URL, confirm before the challenge completes is `409 payment_pending`, after `complete_action(..., "captured")` the order is `confirmed`), `test_3ds_abandoned_order_expires_and_late_capture_is_refunded`, `test_payment_methods_depend_on_country_and_currency` (`upi` only for `IN`/`INR`), `test_payment_method_not_offered_is_422`, `test_invalid_return_url_is_422`, `test_webhook_before_confirm_confirms_once`.
+17b. Integration: `test_confirm_sets_reporting_amount` (INR order gives `reporting_currency = EUR`, 1782, `fx_as_of` equal to `fx:rates` `__asof`), `test_confirm_falls_back_to_pg_rates` (empty `fx:rates`).
 18. Integration: `test_coupon_redeemed_once_per_user` and `test_coupon_gate_never_exceeds_limit` (20 users race for a coupon with `usage_limit = 5`).
 19. Integration: reconciler: drift fixed only on the second run with unchanged version; a live checkout between read and write makes `SET ... IFEQ` return nil.
 20. Integration: `inventory.adjusted` consumer applies a restock once (duplicate delivery ignored by the `dedupe:` key).
-21. Contract: every route in section 4 against Pydantic models, including `taxIncluded` and no `tax` field; `GET /api/orders/:id` of another user is `404`.
+21. Contract: every route in section 4 against Pydantic models, including the `tax` object `{amount, inclusive, rateBps, name}`, money as `{amount, currency}` pairs and no `taxIncluded` field; `GET /api/orders/:id` of another user is `404`.
 22. Integration: `test_order_history_paginates_newest_first` (25 orders, `limit=10`, three pages, pending excluded by default, `status=all` includes them).
 
 ## 10. Issue breakdown
@@ -634,4 +754,6 @@ Write the tests in this order.
 ## 11. Open questions
 
 - Coupon use is counted in PostgreSQL only at confirm (as decided), so a drifted `coupon_uses:<CODE>` gate can let a paid order fail its coupon check. Recommendation: also increment `coupons.used_count` and insert `coupon_redemptions` in the start transaction (released on cancel), so PostgreSQL guarantees the limit at start, the same way it does for stock.
-- The frontend shows GST on the amount before shipping and rounds discounts with `Math.round`; the backend uses conventions section 5 (`taxIncluded` on `total`, discounts rounded down). Should the frontend switch to the backend numbers once the API exists?
+- The order stores `tax_rate_bps` but not the tax name, so `tax.name` is read from `tax_rates` by `(shipping_country, region)` when an order is rendered. If an operator renames a tax later, old orders show the new name. Recommendation: add `tax_name text NOT NULL DEFAULT ''` to `orders` (shared file `schema.sql`, reported to the lead).
+- The storefront shows GST on the amount before shipping and rounds discounts with `Math.round`; the backend uses the formulas in section 4. The frontend should show the API's numbers once it reads them (17/09).
+- US sales tax needs a `TaxProvider` that calls a tax service. Until then `US` is disabled and an exclusive-tax order is only covered by tests with a test row.

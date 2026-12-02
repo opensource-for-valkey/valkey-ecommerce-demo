@@ -2,7 +2,7 @@
 title: "[Delivery] Status changes, order shipped/delivered, delivery:<trackingId> read model with merge projection, GET /api/delivery/:trackingId"
 labels: [backend, feature:delivery, postgres, valkey, tdd]
 milestone: "M4 Checkout and delivery"
-depends_on: ["11-delivery/02-delivery-creation-and-assignment", "00-platform/06-projector"]
+depends_on: ["11-delivery/02-delivery-creation-and-assignment", "00-platform/06-projector", "17-global-commerce/10-address-validation"]
 ---
 ## Context
 
@@ -18,11 +18,13 @@ depends_on: ["11-delivery/02-delivery-creation-and-assignment", "00-platform/06-
 - [ ] `test_get_delivery_access` (owner, agent and admin get `200`; anyone else `404`; `access` never in the body).
 - [ ] `test_drop_member_removed_when_delivery_ends`.
 - [ ] `test_assigned_list_for_agent` (`GET /api/delivery/assigned`, `403 not_an_agent` for customers).
+- [ ] `test_agent_sees_recipient_only_while_delivery_is_active` (name and E.164 phone from the order's address snapshot while `assigned`, `picked_up` and `in_transit`; absent after `delivered` or `failed`; the owner and other agents get no `recipient`).
+- [ ] `test_recipient_never_in_valkey_events_or_logs` (scan `delivery:*`, `delivery_track:*`, `events:delivery`, the outbox payloads and captured logs for the recipient name and phone after a full delivery).
 - [ ] Contract: delivery document; order `delivery` block in `GET /api/orders/:id` (feature 10).
 
 ## Implementation (green)
 
-- [ ] `features/delivery/scripts/project_delivery.lua`, projector handler for `delivery.*`.
+- [ ] `features/delivery/scripts/project_delivery.lua`, projector handler for `delivery.*`. The read model carries `country` and no recipient data; the recipient block of `GET /api/delivery/:trackingId` and `/assigned` is read from PostgreSQL (`orders.shipping_address` through the delivery) for the assigned active agent, with `Cache-Control: no-store`.
 - [ ] No notification code here: the `notify` group (jobs process, `00-platform/10-notification-consumer`) reads `delivery.status_changed`. The projector only writes the read model and `geo:drops`.
 
 ## Acceptance criteria
@@ -32,3 +34,4 @@ depends_on: ["11-delivery/02-delivery-creation-and-assignment", "00-platform/06-
 ## Out of scope
 
 - Proof of delivery photos.
+- Showing the recipient contact after the delivery ends.

@@ -5,6 +5,7 @@ Design documents for the Valkey e-commerce backend: a Python 3.14 + Flask servic
 The ground rules:
 
 - **PostgreSQL 18 is the system of record.** Users, catalog, inventory, orders, payments, coupons, ads and deliveries live there.
+- **Built for shoppers anywhere**: amounts are integer minor units with a currency, tax and shipping are data per country, search and embeddings are multilingual, privacy consent is opt-in ([ADR 0016](adr/0016-global-commerce.md)).
 - **Assets live in an S3-compatible store**: Amazon S3 in AWS, RustFS 1.0.7 locally.
 - **Valkey does everything else**: read models and search (Valkey Search 1.3, JSON 1.1), sessions, carts, counters, leaderboards, rate limits, queues and streams, notifications, geo, caches, Bloom filters. FalkorDB on Valkey holds the recommendation graph.
 - Every feature is built test-first against real containers.
@@ -12,7 +13,7 @@ The ground rules:
 ## Read in this order
 
 1. [conventions.md](conventions.md): versions, where data lives, the Valkey key registry, verified command forms, security, code and test conventions. **Authoritative.**
-2. [schema.sql](schema.sql): the PostgreSQL schema (validated on `postgres:18`).
+2. [schema.sql](schema.sql): the PostgreSQL schema (validated on `postgres:18`), and [reference-data.sql](reference-data.sql): demo currencies, countries, tax and shipping rates, FX rates.
 3. The ADRs below.
 4. [features/00-platform.md](features/00-platform.md), then the feature you work on.
 5. [ci-cd.md](ci-cd.md) for build and deploy, [valkey-modules-review.md](valkey-modules-review.md) for the module review.
@@ -61,9 +62,10 @@ flowchart LR
 | [0010](adr/0010-queues-and-background-jobs.md) | Queues on Valkey Streams, delayed jobs, CronJobs |
 | [0011](adr/0011-k3s-on-graviton-runtime.md) | k3s on one EC2 Graviton instance behind a CloudFront VPC origin |
 | [0012](adr/0012-ci-cd-github-actions-oidc.md) | GitHub Actions, OIDC, GHCR, SSM deploys |
-| [0013](adr/0013-ids-money-and-time.md) | UUIDv7, `domain:uuidv7`, whole rupees, UTC |
+| [0013](adr/0013-ids-money-and-time.md) | UUIDv7, `domain:uuidv7`, integer money (see 0016), UTC |
 | [0014](adr/0014-tdd-test-strategy.md) | TDD with real containers |
 | [0015](adr/0015-session-tokens.md) | Opaque session tokens hashed in Valkey |
+| [0016](adr/0016-global-commerce.md) | Global commerce: currencies, tax, languages, addresses, privacy |
 
 ## Features
 
@@ -84,20 +86,21 @@ flowchart LR
 | 12 | [Rate limiting](features/12-rate-limiting.md) | 12 | [12-rate-limiting](../issues/12-rate-limiting/) |
 | 13 | [Recommendations](features/13-recommendations.md) | 13 | [13-recommendations](../issues/13-recommendations/) |
 | 14 | [Agentic search](features/14-agentic-search.md) | 14 | [14-agentic-search](../issues/14-agentic-search/) |
+| 17 | [Global commerce](features/17-global-commerce.md) | all (cross-cutting) | [17-global-commerce](../issues/17-global-commerce/) |
 | 15 | [CI/CD](ci-cd.md) | | [15-ci-cd](../issues/15-ci-cd/) |
 | 16 | Backlog (deferred HACKATHON items) | 6, 5, 7, 14 | [16-backlog](../issues/16-backlog/) |
 
 ## Milestones
 
-Generated from the `milestone` field of the 88 issue drafts (no issue depends on one in a later milestone):
+Generated from the `milestone` field of the 102 issue drafts (no issue depends on one in a later milestone, and there are no dependency cycles):
 
 | Milestone | Issues |
 |-----------|--------|
-| M1 Platform and auth | 00-platform (8), 01-auth (6), 12-rate-limiting (4), 09-observability (1: trace IDs and JSON logs), 15-ci-cd (1: CI workflow) |
-| M2 Catalog and cart | 02-catalog (5), 03-cart-coupons (5), 06-full-text-search (2: index, query builder), 04-trending (1: interaction events), 00-platform (1: notifications and SSE) |
-| M3 Search and discovery | 06-full-text-search (3), 07-vector-search (4), 05-ads (4), 13-recommendations (1: history and affinity) |
-| M4 Checkout and delivery | 10-checkout (5), 11-delivery (6), 04-trending (2: consumer buckets, read API), 00-platform (1: notification consumer) |
-| M5 Insights and AI | 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 04-trending (2), 05-ads (1), 15-ci-cd (4), 16-backlog (1) |
+| M1 Platform and auth | 00-platform (8), 01-auth (6), 09-observability (1), 12-rate-limiting (4), 15-ci-cd (1), 17-global-commerce (5) |
+| M2 Catalog and cart | 00-platform (1), 02-catalog (5), 03-cart-coupons (6), 04-trending (1), 06-full-text-search (3), 17-global-commerce (2) |
+| M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (2) |
+| M4 Checkout and delivery | 00-platform (1), 04-trending (2), 10-checkout (5), 11-delivery (6), 17-global-commerce (1) |
+| M5 Insights and AI | 04-trending (2), 05-ads (1), 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 15-ci-cd (4), 16-backlog (1), 17-global-commerce (1) |
 
 ## Validation
 

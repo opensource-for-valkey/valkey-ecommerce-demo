@@ -4,7 +4,7 @@
 #   scripts/create-issues.sh --repo OWNER/REPO            # dry run: shows what would be created
 #   scripts/create-issues.sh --repo OWNER/REPO --apply    # creates labels, milestones and issues
 #   scripts/create-issues.sh --repo OWNER/REPO --apply --yes   # same, without the confirmation prompt
-#   scripts/create-issues.sh --repo OWNER/REPO --relink   # rewrite bodies so every dependency is a #number
+#   scripts/create-issues.sh --repo OWNER/REPO --relink   # sync title, milestone and body of existing issues (dependencies as #number)
 #
 # Idempotent: created issue numbers are recorded in docs/issues/.created-OWNER-REPO.json and
 # drafts already listed there are skipped. Needs gh (authenticated, issues: write on the repo),
@@ -128,8 +128,9 @@ if [[ $RELINK -eq 1 ]]; then
   fixed=0
   for d in "${DRAFTS[@]}"; do
     number="$(state_get "$(field "$d" key)")"
-    [[ -z "$number" || -z "$(field "$d" depends_on)" ]] && continue
-    gh issue edit "$number" --repo "$REPO" --body "$(build_body "$d")" >/dev/null
+    [[ -z "$number" ]] && continue
+    gh issue edit "$number" --repo "$REPO" --title "$(field "$d" title)" \
+      --milestone "$(field "$d" milestone)" --body "$(build_body "$d")" >/dev/null
     gum log --level info "relinked  #$number"
     fixed=$((fixed + 1))
   done

@@ -13,7 +13,7 @@ Feature doc `01-auth.md` section 4. Concurrent sessions are counted with `HLEN u
 - [ ] Contract `test_logout_deletes_session_and_index_entry`: `204`, cookie cleared (`Max-Age=0`), old cookie then gets `401` on `/me`.
 - [ ] Contract `test_logout_without_session_is_204`.
 - [ ] Contract `test_logout_requires_csrf` → `403 csrf_failed`.
-- [ ] Contract `GET /api/auth/me`: profile from PostgreSQL with `addresses` as `addr:<uuid>` IDs, `csrfToken`, `activeSessions`, `expiresAt`; no `passwordHash`.
+- [ ] Contract `GET /api/auth/me`: profile from PostgreSQL (including `country`, `currency`, `locale`, `timezone`, a `+49...` style E.164 `phone`) with `addresses` as `addr:<uuid>` IDs, `csrfToken`, `activeSessions`, `expiresAt`; no `passwordHash`.
 - [ ] Integration `test_active_sessions_counts_only_live_sessions`: three sessions, one with a 1 s field TTL, after 2 s `activeSessions == 2`.
 - [ ] Contract `POST /api/auth/refresh` returns `expiresAt` ~ now + 86400 and needs CSRF.
 - [ ] Integration `test_revoke_all_sessions_ends_every_session_of_a_user`.

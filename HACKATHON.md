@@ -19,6 +19,8 @@ docker exec valkey valkey-cli MODULE LIST                         # search ver 6
 
 `MODULE LIST` reports versions as `major*65536 + minor*256 + patch`, so `66304` is Search 1.3.0.
 
+> **Amounts and tax.** The examples below use whole Indian rupees with GST included, to stay readable. The reference backend is global ([ADR 0016](docs/design/adr/0016-global-commerce.md)): amounts are integers in the currency's minor unit with a currency code (₹899 is `89900` INR), tax is chosen by destination.
+
 > **Reference backend design.** This guide keeps every entity in Valkey so each challenge works on its own. The reference backend in [`docs/design/`](docs/design/README.md) (Python 3.14 + Flask) makes PostgreSQL 18 the system of record and uses Valkey for read models, search, sessions, carts, counters, queues, caches and the rest. Its [conventions](docs/design/conventions.md#7-verified-valkey-command-forms) list the examples below that need care in production code (for example `HGETEX` re-times only the fields you list). The tracked work is in [`docs/issues/`](docs/issues/).
 
 ---
@@ -422,7 +424,7 @@ DEL login_attempts:{email}
 ### Acceptance Criteria
 - Passwords are never stored in plaintext
 - Sessions expire after 24 hours of inactivity
-- Failed login attempts are rate-limited (max 5 per 15 minutes)
+- Failed login attempts are rate-limited (max 5 per 15 minutes per account; the reference backend also allows 30 per 15 minutes per IP, because carrier and corporate NAT shares addresses worldwide)
 - Concurrent sessions per user are tracked
 
 ---

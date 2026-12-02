@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Validates the design documents in docs/design and docs/issues:
 #   1. every ```mermaid block renders with Mermaid CLI 12.2.0
-#   2. docs/design/schema.sql applies cleanly to an empty postgres:18
+#   2. docs/design/schema.sql and reference-data.sql apply cleanly to an empty postgres:18
 #   3. every ```python block parses
 #   4. diagrams/diagrams.json is valid, its links point at existing nodes, and it covers every ADR
 #   5. every issue draft has front matter and its depends_on entries exist
@@ -55,6 +55,11 @@ if [[ "${SKIP_PG:-0}" != 1 ]]; then
   sleep 2
   if docker exec -i "$PG_NAME" psql -q -U postgres -v ON_ERROR_STOP=1 < "$DESIGN/schema.sql" >"$WORK/pg.log" 2>&1; then
     gum log --level info "schema.sql: applies to postgres:18"
+    if docker exec -i "$PG_NAME" psql -q -U postgres -v ON_ERROR_STOP=1 < "$DESIGN/reference-data.sql" >"$WORK/pg2.log" 2>&1; then
+      gum log --level info "reference-data.sql: applies after schema.sql"
+    else
+      gum log --level error "reference-data.sql failed"; tail -5 "$WORK/pg2.log" >&2; fail=1
+    fi
   else
     gum log --level error "schema.sql failed"; tail -5 "$WORK/pg.log" >&2; fail=1
   fi

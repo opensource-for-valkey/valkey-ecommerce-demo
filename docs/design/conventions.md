@@ -20,6 +20,8 @@ The facts marked **verified** were run against the container images listed below
 | falkordb (Python) | 1.8.2 | `falkordb` | Graph client for the recommendations graph. |
 | fastembed | 0.9.1 | `fastembed` (onnxruntime 1.32.0) | `sentence-transformers/all-MiniLM-L6-v2`, 384 dimensions. aarch64 wheels exist for Python 3.14. |
 | numpy | 2.5.5 | `numpy` | `float16` query vectors. |
+| phonenumbers | 9.0.44 | `phonenumbers` | E.164 parsing and validation of phone numbers. |
+| defusedxml | 0.7.1 | `defusedxml` | Parses the ECB FX feed without XML entity attacks. |
 | httpx | 0.29.0 | `httpx` | LLM and OpenSearch-adjacent HTTP calls. |
 | prometheus-client | 0.26.0 | `prometheus-client` | Multiprocess mode under Gunicorn. |
 | OpenTelemetry SDK | 1.45.2 | `opentelemetry-sdk`, `opentelemetry-instrumentation-flask` 0.66b2, `opentelemetry-instrumentation-sqlalchemy` 0.66b2 | Traces. |
@@ -62,6 +64,7 @@ Pin exact versions in `backend/pyproject.toml` and `uv.lock`. Upgrade with a Dep
 | IDs, money, time | UUIDv7 in PG, `domain:uuidv7` in the API, integer rupees | [0013](adr/0013-ids-money-and-time.md) |
 | Testing | TDD, test pyramid, real containers for integration tests | [0014](adr/0014-tdd-test-strategy.md) |
 | Auth sessions | Opaque random token, hashed key in Valkey, cookie + CSRF | [0015](adr/0015-session-tokens.md) |
+| Global commerce | Minor-unit money + currency, destination tax, multilingual search and embeddings, opt-in consent | [0016](adr/0016-global-commerce.md) |
 
 ## 3. Where data lives
 
@@ -96,14 +99,18 @@ The rule: **PostgreSQL owns every fact the business can't lose. Valkey holds sta
 - Tracking IDs keep the HACKATHON format `DEL-<CITY>-<n>` for display; the PostgreSQL key is still a UUIDv7.
 - Session tokens are not UUIDs. See section 8.
 
-## 5. Money, time, text
+## 5. Money, tax, time, text (global: ADR 0016)
 
-- Amounts are **integer whole rupees** (`bigint` in PostgreSQL, JSON numbers in the API). The shipped catalog (`frontend/public/data/catalog/products.json`, prices 99 to 85,699) and the frontend formatter (`maximumFractionDigits: 0`) already use whole rupees. Column names end in `_amount`; every amount column has `CHECK (x >= 0)` and a sibling `currency char(3) NOT NULL DEFAULT 'INR'`.
-- GST is **included** in prices, as the frontend states (`GST_RATE`, "shown as included"). Orders record the included tax for display: `tax_included = (total * 18 + 59) // 118` (integer round-half-up of `total * 18 / 118`). This differs from the HACKATHON.md order example, which adds tax on top; the design documents follow the frontend.
-- Percentage discounts round **down** to a whole rupee: `discount = min(max_discount, subtotal * percent // 100)`.
+- Amounts are **integers in the minor unit of a currency** (`bigint` in PostgreSQL, JSON numbers in the API): `89900` with `"currency": "INR"` is ₹899.00, `1560` JPY is ¥1,560 (JPY has 0 decimals), `12345` KWD is 12.345 KWD (3 decimals). The exponent comes from `shop.currencies.exponent` (ISO 4217). Column names end in `_amount`; every amount column has `CHECK (x >= 0)` and a sibling `currency char(3) NOT NULL REFERENCES currencies` with **no default**. The API always sends the pair `{"amount", "currency"}`.
+- The static catalog in `frontend/public/data/catalog/` still has whole-rupee INR prices (99 to 85,699). The catalog seed multiplies them by `10^exponent` (INR: 100). The base currency of the catalog is `CATALOG_CURRENCY` (`INR`).
+- Conversion between currencies uses `fx_rates` (pivot EUR) with `Decimal` and rounds half up to the target minor unit. It is lossy (INR 899.00 to EUR and back gives INR 899.46), so orders store the converted unit prices and nothing converts back. Line total = converted unit price × quantity.
+- Tax is destination based and may be inclusive or added (`tax_rates`). Taxable base = `subtotal - discount + shipping`. Inclusive: `tax = (base * bps + (10000 + bps) // 2) // (10000 + bps)`. Exclusive: `tax = (base * bps + 5000) // 10000`. Order total = `subtotal - discount + shipping + (tax if exclusive)`. For 18% inclusive this equals the earlier `(total * 18 + 59) // 118`.
+- Percentage discounts round **down** to a minor unit: `discount = min(max_discount, subtotal * percent // 100)`. A coupon has a currency (`coupons.currency`); a cart in another currency can't use it (`422 coupon_currency_mismatch`).
 - Store times as `timestamptz` in PostgreSQL. The API returns ISO 8601 UTC strings (`2025-05-22T09:15:00Z`) and, where Valkey Search sorts on time, an integer `...Ts` field with Unix seconds.
 - Time-bucketed Valkey keys use UTC: minute bucket `<epoch_seconds // 60 * 60>`, hour bucket `<epoch_seconds // 3600 * 3600>`, date `YYYYMMDD`.
 - Emails are compared lower-cased (`lower(email)` unique index). Valkey keys never contain an email or a phone number: use `sha256(lower(email))` hex.
+- Phone numbers are stored in E.164 (`^\+[1-9][0-9]{6,14}$`), parsed with `phonenumbers` 9.0.44 using the address country as the default region. Names are free Unicode; `last_name` may be empty. Countries are ISO 3166-1 alpha-2, currencies ISO 4217, locales BCP 47 (`de`, `pt-BR`, `zh-Hans`).
+- Viewer context (country, currency, locale) is resolved per request by `platform/viewer.py` (ADR 0016 section 2). The HTTP response cache key (`cache:v1:...`) includes currency, locale and country.
 
 ## 6. Valkey key naming
 
@@ -117,22 +124,29 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 |-----|------|-----|---------|
 | `user:<uuid>`, `product:<uuid>`, `category:<uuid>`, `vendor:<uuid>`, `order:<uuid>`, `ad:<uuid>`, `coupon:<CODE>`, `delivery:<trackingId>` | JSON read models with a `version` field | none | 00, 02, 03, 05, 10, 11 |
 | `category_tree` | Path Hash, path = `/<slug>/<slug>` | none | 02 |
+| `product_i18n:<uuid>` | JSON `{ "<locale>": {name, shortDescription, description, features} }`, projected from `product_translations` | none | 02 |
+| `category_i18n:<uuid>` | JSON `{ "<locale>": {name} }` | none | 02 |
+| `product_<lang>:<uuid>` | Search document for language `<lang>` in `SEARCH_LANGUAGES` (translated and folded text plus the filter fields; no vector) | none | 06 |
+| `idx:products_<lang>` | Search index on `product_<lang>:` with `LANGUAGE <lang>` (the default-locale index is `idx:products`) | | 06 |
+| `fx:rates` | Hash `currency` → `per_pivot` (EUR pivot), plus fields `__asof` (the feed date, ISO) and `__synced` (time of the last successful sync, which the staleness rule uses); built as `fx:rates:new` and swapped in atomically; written by the `fx-sync` CronJob | none | 17 |
+| `ref:currencies`, `ref:countries`, `ref:tax`, `ref:shipping` | JSON documents copied from the reference tables by the `ref-sync` CronJob; the API keeps them in process memory for 60 s | none | 17 |
 | `idx:products` | Search index on `product:` | | 06, 07, 13, 14 |
 | `idx:orders` | Search index on `order:` | | 08 |
 | `session:<tokenHash>` | Hash, fields `userId csrf createdAt ip` | field TTL 24 h, sliding | 01 |
 | `user_sessions:<userId>` | Hash, field = `<tokenHash>`, value = createdAt | field TTL 24 h, sliding (`HEXPIRE` with each `HGETEX` of the session) | 01 |
 | `login_attempts:<emailHash>` | Counter | 15 min from first attempt | 01 |
-| `cart:<ownerId>` | Hash: `<productId>` → qty, `price_lock:<productId>` → amount (field TTL 15 min), `coupon` → code | 7 days, refreshed on write | 03 |
+| `cart:<ownerId>` | Hash: `<productId>` → qty, `price_lock:<productId>` → `<amount>` (field TTL 15 min, in the cart's currency), `coupon` → code, `currency` → ISO code (set with the first item); scripts `cart_upsert.lua`, `cart_requote.lua`, `cart_merge.lua` | 7 days, refreshed on write | 03 |
 | `coupon_uses:<CODE>` | Counter | none | 03 |
 | `stock:<productId>` | Counter (available units) | none | 10 |
 | `lock:checkout:<userId>` | String (request ID) | 30 s | 10 |
 | `idem:<userId>:<key>` | String | 24 h | 10 |
 | `checkout:expiry` | Sorted set, score = deadline (Unix ms), member = orderId | none | 10 |
 | `trending:<scope>:m5:<bucket>` / `trending:<scope>:h:<bucket>` | Sorted sets; scope = `global` or `cat:<categoryId>` | 2 h / 25 h | 04 |
-| `lb:<board>:<YYYYMM>` | Sorted set leaderboards | 400 days | 04 |
+| `lb:<board>:<YYYYMM>` | Sorted set leaderboards; revenue boards are in `REPORTING_CURRENCY` minor units | 400 days | 04 |
+| `lb:vendor_sales:<YYYYMM>:<CUR>` | Sorted set, exact revenue per order currency | 400 days | 04 |
 | `ads:category:<categoryId>`, `ads:keyword:<word>` | Sorted sets, score = bid | none | 05 |
 | `ad_impressions:<adId>:<YYYYMMDD>`, `ad_clicks:...`, `ad_spend:...` | Counters | 48 h | 05 |
-| `ad_freq:<viewerId>:<adId>:<YYYYMMDD>` | Counter | 24 h | 05 |
+| `ad_freq:<viewerId>:<adId>:<YYYYMMDD>` | Counter; only with `personalization` consent | 24 h | 05 |
 | `ad_token:<nonce>` | Hash, fields `imp click` (single-use impression/click proof) | 30 min | 05 |
 | `metrics:orders:count:<minute>` / `metrics:orders:count:h:<hour>` | Counters | 24 h / 7 days | 08 |
 | `metrics:revenue:<hour>`, `metrics:checkouts:<hour>` | Counters | 7 days | 08 |
@@ -149,14 +163,16 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `geo:warehouses:new`, `delivery_zones:new` | Transient build targets, `RENAME`d over the live key | | 11 |
 | `agents:online` | Hash, field TTL 30 s | | 11 |
 | `delivery_zones` | Path Hash keyed by geohash prefix | none | 11 |
+| `delivery:zone_countries` | Set of country codes that have delivery zones; built as `delivery:zone_countries:new`, then `RENAME`d | none | 11 |
+| `geo:warehouses:<CC>` | Geo set of warehouses per country (11 uses it for the nearest-warehouse search in the destination country) | none | 11 |
 | `delivery_track:<trackingId>` | Stream of location pings, `MAXLEN ~ 10000` | 7 days after delivery | 11 |
 | `ratelimit:rules` | Path Hash; every path stored with one trailing `/` (`PHPREFIXES` matches bytes, so `/api/cart` would also match `/api/cartography`) | none | 12 |
 | `rl:<subject>:<rulePath>:<windowStart>` | Counter (fixed window) | window | 12 |
 | `rl:<subject>:<rulePath>:log` | Sorted set (sliding-window log) | window | 12 |
 | `rl:<subject>:<rulePath>:tb` | Hash `tokens ts` (token bucket) | time to full + 1 s | 12 |
-| `user_history:<userId>`, `session_history:<guestId>` | Lists (50 / 20) | none / 30 min | 13 |
+| `user_history:<userId>`, `session_history:<guestId>` | Lists (50 / 20); only with `personalization` consent | none / 30 min | 13 |
 | `copurchase:<productId>` | Sorted set | none | 13 |
-| `user_affinity:<userId>`, `user_purchased:<userId>` | Sorted sets (`user_purchased` may hold the sentinel member `__none__`) | 90 days | 13 |
+| `user_affinity:<userId>`, `user_purchased:<userId>` | Sorted sets (`user_affinity` only with `personalization` consent; `user_purchased` is the user's own order data and may hold the sentinel member `__none__`) | 90 days | 13 |
 | `conversation:<conversationId>` | JSON | 30 min | 14 |
 | `events:<aggregate>` | Outbox streams written by the relay (`product`, `category`, `vendor`, `brand`, `user`, `order`, `coupon`, `ad`, `delivery`, `inventory`) | `MAXLEN ~ 1000000` | 00 |
 | `events:interaction` | Stream written directly by the API (views, add-to-cart from the cart service); not an outbox stream | `MAXLEN ~ 1000000` | 04 |
@@ -165,8 +181,8 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `notifications:<userId>` | Stream, `MAXLEN ~ 200`; `EXPIRE ... 7776000` after each `XADD` | 90 days | 00 |
 | `notifications_read:<userId>` | String, last read stream ID | 90 days | 00 |
 | `lock:job:<name>` | String (owner) | job timeout | 00 |
-| `dedupe:<group>:<outboxId>` | String | 7 days | 00; used by the `trending`, `recs`, `analytics`, `stock` and `notify` groups for outbox events, never for `events:interaction` entries |
-| `recs_seen:<viewerId>:<YYYYMMDD>` | Bloom filter, created and filled with `BF.INSERT ... CAPACITY 1000 ERROR 0.01 ITEMS ...` (`BF.RESERVE` fails on an existing filter) | 48 h | 13 |
+| `dedupe:<group>:<outboxId>` | String | 7 days | 00; used by the `trending`, `recs`, `analytics`, `stock`, `notify` and `privacy` groups for outbox events, never for `events:interaction` entries |
+| `recs_seen:<viewerId>:<YYYYMMDD>` | Bloom filter (only with `personalization` consent), created and filled with `BF.INSERT ... CAPACITY 1000 ERROR 0.01 ITEMS ...` (`BF.RESERVE` fails on an existing filter) | 48 h | 13 |
 
 Pub/Sub channels (not keys): `notify:<userId>`, `delivery:location:<trackingId>`.
 
@@ -174,10 +190,11 @@ Pub/Sub channels (not keys): `notify:<userId>`, `delivery:location:<trackingId>`
 
 | Key | Type | TTL | Feature |
 |-----|------|-----|---------|
-| `cache:v1:<route>:<sha256(query)>` | String (JSON response) | 10 to 300 s | 02, 04, 05, 06, 13 |
-| `emb:<model>:<sha256(text)>` | String (float16 bytes) | 24 h | 07, 14 |
-| `agent_cache:<sha256(tool+args)>` | String (JSON) | 300 s | 14 |
-| `semcache:<sha256(model + "\n" + question)>` | Hash `model scope answer embedding` | 1 h | 14 |
+| `cache:v1:<route>:<sha256(query + currency + locale + country)>` | String (JSON response). Exception: when the cached value is in catalog-currency minor units and the API converts it after the cache read (`recs-np`, `recs-similar`, `recs:feed`), currency, locale and country are left out of the key | 10 to 300 s | 02, 04, 05, 06, 13 |
+| `cache:v1:recs-np:<sha256(productId + categoryId)>` | String (JSON), non-personalized feed | 60 s | 13 |
+| `emb:<model>:<sha256(text)>` | String (float16 bytes); `<model>` is `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`; the text is NFKC, trimmed, `casefold()`ed, whitespace collapsed | 24 h | 07, 14 |
+| `agent_cache:<sha256(tool + args + locale + currency + country)>` | String (JSON) | 300 s | 14 |
+| `semcache:<sha256(model + "\n" + ctx + "\n" + question)>` | Hash `model ctx scope answer embedding`, where `ctx` is `locale:currency:country` | 1 h | 14 |
 | `idx:semcache` | Search index on `semcache:` | | 14 |
 | `recs:feed:<viewerId>` | String (JSON) | 60 s | 13 |
 
@@ -275,7 +292,8 @@ backend/
 - Public image URLs are `ASSETS_BASE_URL + "/" + object_key`. `ASSETS_BASE_URL` is the site origin with no path. New uploads use keys `media/...` in the assets bucket (CloudFront `/media/*`); seeded legacy images keep `assets/products/<file>` (no leading slash) in the site bucket (ADR 0003).
 - Trace context: requests that arrive through CloudFront (valid `X-Origin-Verify`) always start a new trace; a client `traceparent` is only recorded as the span attribute `client.traceparent`. Only internal callers may continue a trace. Never use a trace ID as a uniqueness key (rate-limit log members and request IDs are `uuid.uuid4().hex`).
 - Every response carries `X-Trace-Id` (Challenge 9) and, on rate-limited routes, the `X-RateLimit-*` headers (Challenge 12).
-- Settings come from environment variables; `.env` locally. Names: `DATABASE_URL`, `VALKEY_STATE_URL` (alias `VALKEY_URL`), `VALKEY_CACHE_URL`, `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `SHOP_ROUTES` (`api` or `realtime`), `PROMETHEUS_MULTIPROC_DIR`, `FASTEMBED_CACHE_PATH`, `MOCK_WEBHOOK_SECRET`, `DELIVERY_AVG_SPEED_KMH` (default 20), `DELIVERY_HANDLING_SECONDS`, `FALKORDB_URL`, `S3_ENDPOINT_URL`, `S3_BUCKET_ASSETS`, `OPENSEARCH_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `EMBED_MODEL`, `SESSION_COOKIE_SECURE`, `ORIGIN_VERIFY_SECRET` (value CloudFront sends in `X-Origin-Verify`, ADR 0011), `SEMCACHE_MAX_DISTANCE` (default `0.08`), `ADS_TOKEN_SECRET`, `ASSETS_BASE_URL`, `SEARCH_INDEX` (default `idx:products`; versioned on schema change, ADR 0007).
+- Global settings: `CATALOG_CURRENCY` (`INR` for the seed), `DEFAULT_CURRENCY` (`USD`), `REPORTING_CURRENCY` (`EUR`), `DEFAULT_LOCALE` (`en`), `ENABLED_LOCALES` (comma list), `SEARCH_LANGUAGES` (comma list, default `en`), `EMBED_MODEL` (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`), `FX_PROVIDER` (`ecb`), `FX_MAX_AGE_HOURS` (72), `ORDER_RETENTION_YEARS` (7), `CONSENT_POLICY_VERSION`.
+- Settings come from environment variables; `.env` locally. Names: `DATABASE_URL`, `VALKEY_STATE_URL` (alias `VALKEY_URL`), `VALKEY_CACHE_URL`, `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `SHOP_ROUTES` (`api` or `realtime`), `PROMETHEUS_MULTIPROC_DIR`, `FASTEMBED_CACHE_PATH`, `MOCK_WEBHOOK_SECRET`, `DELIVERY_AVG_SPEED_KMH` (default 20), `DELIVERY_HANDLING_SECONDS`, `FALKORDB_URL`, `S3_ENDPOINT_URL`, `S3_BUCKET_ASSETS`, `OPENSEARCH_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `EMBED_MODEL`, `SESSION_COOKIE_SECURE`, `ORIGIN_VERIFY_SECRET` (value CloudFront sends in `X-Origin-Verify`, ADR 0011), `SEMCACHE_MAX_DISTANCE` (default `0.01`, calibrated with the multilingual model: 0.08 hit 10 of 19 different-intent pairs, 0.01 hit none; it now catches case, punctuation and spacing variants, feature 14), `ADS_TOKEN_SECRET`, `ASSETS_BASE_URL`, `SEARCH_INDEX` (default `idx:products`; versioned on schema change, ADR 0007).
 - Viewer identity (`platform/viewer.py`): `viewerId` is `user:<uuid>` for a signed-in user, otherwise `guest:<guestId>` from the cookie `__Host-guest` (`secrets.token_urlsafe(16)`, `Secure; HttpOnly; SameSite=Lax; Path=/`, 30 days). The guest cart (`cart:guest:<guestId>`), guest history and ad frequency caps all use it.
 - `EXPIREAT` with a time in the past deletes the key: bucket writers skip events whose bucket has already expired.
 

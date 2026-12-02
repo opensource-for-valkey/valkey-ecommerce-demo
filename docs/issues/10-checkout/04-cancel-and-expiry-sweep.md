@@ -16,6 +16,7 @@ depends_on: ["10-checkout/02-checkout-start"]
 - [ ] `test_fallback_sweep_releases_orders_missing_from_zset` (ZSET entry deleted first).
 - [ ] `test_sweep_skips_confirmed_order_and_removes_zset_member`.
 - [ ] `test_sweep_releases_coupon_gate_never_below_zero`.
+- [ ] `test_expired_order_with_requires_action_payment_is_cancelled` (a 3-D Secure payment left open; the sweep cancels the order, a later capture is refunded, see issue 03).
 
 ## Implementation (green)
 

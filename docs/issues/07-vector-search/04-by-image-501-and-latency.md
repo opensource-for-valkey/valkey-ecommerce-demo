@@ -11,7 +11,7 @@ depends_on: ["07-vector-search/02-semantic-search"]
 ## Tests to write first (red)
 
 - [ ] Contract `test_by_image_returns_501` with `{"error":"not_implemented",...}` for any body.
-- [ ] Integration (nightly) `test_vector_latency_10k`: KNN 20, filtered KNN and `FT.HYBRID` p99 under 100 ms through the Flask test client, including query embedding.
+- [ ] Integration (nightly) `test_vector_latency_10k`: KNN 20, filtered KNN and `FT.HYBRID` p99 under 100 ms through the Flask test client, including query embedding with the multilingual model (measured on the development host, without the Flask layer: KNN p99 0.80 ms, filtered 0.98 ms, hybrid 2.96 ms, query embedding p50 2.46 ms and p99 10.77 ms).
 - [ ] Integration (nightly) `test_index_memory_report`: logs `used_memory` and `MEMORY USAGE` of a product document for the trend.
 
 ## Implementation (green)

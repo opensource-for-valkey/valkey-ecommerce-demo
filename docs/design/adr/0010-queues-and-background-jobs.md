@@ -11,7 +11,7 @@ The backend needs background work: projections, embedding generation, notificati
 
 - **Queues** are Valkey Streams `jobs:<queue>` with consumer group `workers`: at-least-once delivery, `XAUTOCLAIM` after 60 s idle, up to 5 attempts with exponential backoff, then `jobs:<queue>:dead`.
 - **Delayed and retried jobs** sit in the sorted set `jobs:delayed` (score = run-at in ms). A mover moves due entries to their stream with one Lua script, so two movers can't enqueue a job twice.
-- **Periodic tasks** are Kubernetes CronJobs running `python -m shop.cron <task>` with `concurrencyPolicy: Forbid`: `checkout-sweep`, `stock-reconcile`, `ads-rollup`, `delivery-archive`, `outbox-prune`, `ratelimit-sync`, `assets-orphans` (schedules in 00-platform section 3), plus a `lock:job:<name>` leader lock for tasks that also run in loops.
+- **Periodic tasks** are Kubernetes CronJobs running `python -m shop.cron <task>` with `concurrencyPolicy: Forbid`: `checkout-sweep`, `stock-reconcile`, `ads-rollup`, `delivery-archive`, `outbox-prune`, `ratelimit-sync`, `assets-orphans`, `fx-sync`, `ref-sync`, `pii-purge` (schedules in 00-platform section 3), plus a `lock:job:<name>` leader lock for tasks that also run in loops.
 - **Event fan-out** from PostgreSQL uses the outbox streams (ADR 0006); queues are for work items.
 - A small in-house library (`shop/platform/queue.py`, about 300 lines) rather than a framework.
 

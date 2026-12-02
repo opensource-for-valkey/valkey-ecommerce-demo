@@ -1280,15 +1280,15 @@
     },
     {
      "id": "rupees",
-     "label": "Whole rupees bigint",
+     "label": "Minor units + currency",
      "group": "chosen",
-     "detail": "Matches catalog and frontend; GST included."
+     "detail": "Integer minor units with an ISO 4217 code (ADR 0016); GST/VAT handled per destination."
     },
     {
      "id": "paise",
-     "label": "Paise everywhere",
+     "label": "Whole rupees (superseded)",
      "group": "rejected",
-     "detail": "Changes catalog, frontend and contracts."
+     "detail": "Correct for one currency only."
     },
     {
      "id": "numeric",
@@ -1459,6 +1459,160 @@
     {
      "source": "key",
      "target": "raw",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
+  },
+  {
+   "id": "adr-0016",
+   "title": "ADR 0016: Global commerce",
+   "doc": "../adr/0016-global-commerce.md",
+   "description": "Currency, tax, language, address and consent rules are data, applied per request and per destination.",
+   "nodes": [
+    {
+     "id": "ctx",
+     "label": "Viewer context",
+     "group": "app",
+     "detail": "Country, currency, locale from header, user, CloudFront country, defaults."
+    },
+    {
+     "id": "fx",
+     "label": "fx:rates (EUR pivot)",
+     "group": "store-valkey",
+     "detail": "Daily ECB rates; conversion is lossy and one way."
+    },
+    {
+     "id": "price",
+     "label": "Price",
+     "group": "chosen",
+     "detail": "Explicit product_prices override, else converted from the catalog currency."
+    },
+    {
+     "id": "cart",
+     "label": "Cart in one currency",
+     "group": "app",
+     "detail": "Re-quoted when the shopper changes currency."
+    },
+    {
+     "id": "addr",
+     "label": "Address country + region",
+     "group": "app",
+     "detail": "Validated: enabled country, postal regex, E.164 phone."
+    },
+    {
+     "id": "tax",
+     "label": "tax_rates",
+     "group": "store-pg",
+     "detail": "Inclusive (VAT, GST) or added (sales tax); basis points, round half up."
+    },
+    {
+     "id": "ship",
+     "label": "shipping_rates + zones",
+     "group": "store-pg",
+     "detail": "Fee per country; last-mile only in zones with warehouses in the same country."
+    },
+    {
+     "id": "order",
+     "label": "Order",
+     "group": "store-pg",
+     "detail": "Minor units, tax fields, reporting amount in the reporting currency."
+    },
+    {
+     "id": "search",
+     "label": "Multilingual search",
+     "group": "chosen",
+     "detail": "Folded text and CJK bigrams, one text index per language, one multilingual vector index."
+    },
+    {
+     "id": "consent",
+     "label": "Opt-in consent",
+     "group": "rule",
+     "detail": "analytics, personalization, marketing: off until the visitor agrees."
+    },
+    {
+     "id": "paise",
+     "label": "Whole rupees only",
+     "group": "rejected",
+     "detail": "Wrong for yen and dinar."
+    },
+    {
+     "id": "en",
+     "label": "English-only embeddings",
+     "group": "rejected",
+     "detail": "Translations score 0.92 to 1.10, as far as unrelated text."
+    }
+   ],
+   "links": [
+    {
+     "source": "ctx",
+     "target": "price",
+     "label": "currency",
+     "kind": "flow"
+    },
+    {
+     "source": "fx",
+     "target": "price",
+     "label": "convert",
+     "kind": "flow"
+    },
+    {
+     "source": "price",
+     "target": "cart",
+     "label": "flow",
+     "kind": "flow"
+    },
+    {
+     "source": "cart",
+     "target": "order",
+     "label": "flow",
+     "kind": "flow"
+    },
+    {
+     "source": "addr",
+     "target": "tax",
+     "label": "country + region",
+     "kind": "flow"
+    },
+    {
+     "source": "addr",
+     "target": "ship",
+     "label": "country",
+     "kind": "flow"
+    },
+    {
+     "source": "tax",
+     "target": "order",
+     "label": "flow",
+     "kind": "flow"
+    },
+    {
+     "source": "ship",
+     "target": "order",
+     "label": "flow",
+     "kind": "flow"
+    },
+    {
+     "source": "ctx",
+     "target": "search",
+     "label": "locale",
+     "kind": "flow"
+    },
+    {
+     "source": "ctx",
+     "target": "consent",
+     "label": "country",
+     "kind": "flow"
+    },
+    {
+     "source": "price",
+     "target": "paise",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "search",
+     "target": "en",
      "label": "rejected",
      "kind": "rejected"
     }
