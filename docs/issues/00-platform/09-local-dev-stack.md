@@ -15,7 +15,7 @@ depends_on: ["00-platform/01-backend-skeleton"]
 
 ## Implementation (green)
 
-- [ ] `compose.yaml`, `.env.example` with placeholders for every setting in conventions section 9 (including `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `ORIGIN_VERIFY_SECRET`, `ADS_TOKEN_SECRET`, `MOCK_WEBHOOK_SECRET`, `LLM_API_KEY`) and for the global settings (`CATALOG_CURRENCY=INR`, `DEFAULT_CURRENCY=USD`, `REPORTING_CURRENCY=EUR`, `DEFAULT_LOCALE=en`, `ENABLED_LOCALES=en,de,fr,ja`, `SEARCH_LANGUAGES=en`, `EMBED_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `FX_PROVIDER=ecb`, `CONSENT_POLICY_VERSION=2026-12-01`), `.env` in `.gitignore`.
+- [ ] `compose.yaml`, `.env.example` with placeholders for every setting in conventions section 9 (including `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `ORIGIN_VERIFY_SECRET`, `ADS_TOKEN_SECRET`, `MOCK_WEBHOOK_SECRET`, `LLM_API_KEY`) and for the global settings (`CATALOG_CURRENCY=INR`, `DEFAULT_CURRENCY=USD`, `REPORTING_CURRENCY=EUR`, `DEFAULT_LOCALE=en`, `ENABLED_LOCALES=en,es`, `SEARCH_LANGUAGES=en,es`, `EMBED_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `FX_PROVIDER=ecb`, `CONSENT_POLICY_VERSION=2026-12-01`), `.env` in `.gitignore`.
 - [ ] CRA dev-server proxy (`frontend/src/setupProxy.js`) for `/api` to the backend and `/media` to the RustFS assets bucket.
 - [ ] `clients/s3.py`: boto3 with `endpoint_url` when `S3_ENDPOINT_URL` is set, path-style addressing for RustFS.
 - [ ] `scripts/dev-up.sh` (gum spinner): `docker compose up -d`, wait for health, `alembic upgrade head`, `flask seed reference`, `flask seed catalog`, `flask fx sync` (one run of the `fx-sync` job), `flask projections rebuild all`.

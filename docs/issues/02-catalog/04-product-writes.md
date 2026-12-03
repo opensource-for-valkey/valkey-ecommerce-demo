@@ -36,4 +36,4 @@ Global model: prices are integers in minor units of the catalog currency (`produ
 
 ## Out of scope
 
-Images (02-catalog/05), category and vendor management, machine translation, a vendor UI for translations, base prices in other currencies.
+Images (02-catalog/05), category and vendor management, machine translation (issue 17-global-commerce/12), a vendor UI for translations, base prices in other currencies.

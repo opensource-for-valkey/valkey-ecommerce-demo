@@ -92,13 +92,13 @@ flowchart LR
 
 ## Milestones
 
-Generated from the `milestone` field of the 102 issue drafts (no issue depends on one in a later milestone, and there are no dependency cycles):
+Generated from the `milestone` field of the 103 issue drafts (no issue depends on one in a later milestone, and there are no dependency cycles):
 
 | Milestone | Issues |
 |-----------|--------|
 | M1 Platform and auth | 00-platform (8), 01-auth (6), 09-observability (1), 12-rate-limiting (4), 15-ci-cd (1), 17-global-commerce (5) |
 | M2 Catalog and cart | 00-platform (1), 02-catalog (5), 03-cart-coupons (6), 04-trending (1), 06-full-text-search (3), 17-global-commerce (2) |
-| M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (2) |
+| M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (3) |
 | M4 Checkout and delivery | 00-platform (1), 04-trending (2), 10-checkout (5), 11-delivery (6), 17-global-commerce (1) |
 | M5 Insights and AI | 04-trending (2), 05-ads (1), 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 15-ci-cd (4), 16-backlog (1), 17-global-commerce (1) |
 

@@ -2,7 +2,7 @@
 title: "[Agent] Agent loop: OpenAI-compatible tool calling, allow-listed tools, Pydantic arguments, 4 steps, 3 s budget"
 labels: [backend, feature:agentic-search, tdd, ai, security]
 milestone: "M5 Insights and AI"
-depends_on: ["00-platform/01-backend-skeleton", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
+depends_on: ["00-platform/01-backend-skeleton", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/12-launch-configuration"]
 ---
 ## Context
 
@@ -21,7 +21,7 @@ Feature doc `docs/design/features/14-agentic-search.md` section 5 ("Agent loop c
 
 ## Implementation (green)
 
-- [ ] `features/agent/loop.py` and `clients/llm.py` as in the doc.
+- [ ] `features/agent/loop.py` as in the doc. `clients/llm.py` already exists (17/12 introduced the OpenAI-compatible chat client); this issue adds tool calling to it.
 - [ ] `features/agent/prompts/system.md` (rules listed in the doc), rendered per request with the `Viewer`; `Viewer`, `Money` and `money_problem()` in `features/agent/loop.py` as in the doc.
 - [ ] Fallback path on `Budget`: 06's keyword search service on the raw message (no LLM, no embedding), `degraded: true`.
 - [ ] Test that `LLM_API_KEY` is redacted by feature 09's rule (name ends in `apikey` after normalising); httpx request logging off.

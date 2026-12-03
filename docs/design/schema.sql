@@ -124,6 +124,7 @@ CREATE TABLE category_translations (
   category_id  uuid NOT NULL REFERENCES categories (id) ON DELETE CASCADE,
   locale       text NOT NULL CHECK (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'),
   name         text NOT NULL,
+  machine_translated boolean NOT NULL DEFAULT false,
   PRIMARY KEY (category_id, locale)
 );
 
@@ -178,6 +179,7 @@ CREATE TABLE product_translations (
   short_description  text NOT NULL DEFAULT '',
   description        text NOT NULL DEFAULT '',
   features           jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(features) = 'array'),
+  machine_translated boolean NOT NULL DEFAULT false,                          -- true until a person reviews it
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (product_id, locale)

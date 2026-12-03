@@ -32,6 +32,11 @@ depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-comme
 - [ ] The Jest suite passes and the new tests are included in it.
 - [ ] With the API down, the static catalog still renders in INR.
 
+## Notes
+
+- Mexican Spanish formats pesos as `$99.50`, which reads as dollars. Whenever the viewer's currency is not the locale's own currency, show the ISO code (`MXN 99.50`, `Intl.NumberFormat` with `currencyDisplay: "code"`). Test with `es-MX` and USD, and `en-US` and MXN.
+- Launch languages are English and Spanish; a machine-translated product shows a small "machine translation" label with a link to the English text.
+
 ## Out of scope
 
 Wiring checkout to the API (feature 10 frontend issue), translating all UI text and the catalog, a currency-aware price filter UI (06/03), server-side rendering.

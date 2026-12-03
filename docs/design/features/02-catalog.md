@@ -115,6 +115,7 @@ CREATE TABLE product_translations (
   short_description  text NOT NULL DEFAULT '',
   description        text NOT NULL DEFAULT '',
   features           jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(features) = 'array'),
+  machine_translated boolean NOT NULL DEFAULT false,   -- true until a person reviews it
   ...
   PRIMARY KEY (product_id, locale)
 );
@@ -135,6 +136,7 @@ Rules the service enforces on top of the schema:
 - Amounts are integers in the minor unit of their currency (ADR 0016 section 1): `899900` with `INR` is ₹8,999.00, `1560` with `JPY` is ¥1,560. The service validates `0 <= amount <= 10^11` (below JavaScript's 2^53 for every exponent up to 4) and that the currency is enabled.
 - `compare_at_amount`, when set, is greater than `price_amount`. The same rule holds for a `product_prices` row.
 - `products.currency` equals `CATALOG_CURRENCY` in v1 (ADR 0016 section 3). A `product_prices` row is allowed only for an enabled currency other than `products.currency`.
+- `machine_translated` is `false` for any translation a vendor or admin writes through this API. Only the translate job (issue 17/12) writes `true`, through the same write service, and a vendor PATCH of a translation sets it back to `false`. The product detail response carries `"translation": {"locale": "es", "machine": true|false}` when the text is not in the product's own language.
 - `product_translations.locale` must be in `ENABLED_LOCALES` and is stored in canonical BCP 47 case (`pt-BR`, `zh-Hans`); the product's own text stays in `products` under `default_locale`, so a translation row for `default_locale` is refused (`400 validation_error`). Text is NFC-normalised and stripped of control characters before it is stored.
 - Brand names are 1 to 80 characters without a comma, because `brand` is a TAG field whose separator is `,`. `brands_name_lower_key` (`schema.sql`) makes brand names unique without regard to case, so the seed merges `Solimo`/`SOLIMO` and `Whole Foods Market`/`WHOLE FOODS MARKET` into 61 brands.
 

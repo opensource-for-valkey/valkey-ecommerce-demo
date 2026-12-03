@@ -108,6 +108,19 @@ Orders store `reporting_currency` and `reporting_total_amount` (converted with t
 
 All times are UTC in PostgreSQL and the API. "Daily" counters (ad budgets, frequency caps, metrics) use the UTC date. Display time zones are a client concern (`users.timezone`).
 
+## Launch configuration
+
+Chosen by the owner on 2026-12-02. It is data (`reference-data.sql`, `.env`), so changing it needs no code:
+
+| Setting | Launch value |
+|---------|--------------|
+| Currencies | EUR, USD, MXN, INR, JPY (EUR is the FX pivot and the reporting currency; USD is the default for unknown viewers; INR is the catalog currency of the seed) |
+| Countries | IN, DE, FR, JP, MX (US needs a tax provider; GB is off because GBP is not a launch currency) |
+| Languages | English (primary, default locale) and Spanish. `ENABLED_LOCALES=en,es`, `SEARCH_LANGUAGES=en,es` (`idx:products` for English, `idx:products_es` for Spanish) |
+| Tax | IN GST 18%, DE VAT 19%, FR VAT 20%, JP 10%, MX IVA 16%, all inclusive (demo values to verify) |
+
+A locale outside `ENABLED_LOCALES` is never offered: a German visitor gets English until German is enabled. Spanish content for 408 products and 48 categories is produced by a machine-translation job and marked `machine_translated` until reviewed (issue 17/12). In Mexico `es-MX` formats pesos as `$99.50`, which looks like dollars, so the storefront shows the currency code whenever the viewer's currency is not the locale's own.
+
 ## Alternatives considered
 
 | Option | Why not |
