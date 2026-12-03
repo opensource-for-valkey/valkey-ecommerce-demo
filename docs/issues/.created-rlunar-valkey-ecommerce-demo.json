@@ -100,5 +100,6 @@
  "17-global-commerce/08-export-and-delete": 99,
  "17-global-commerce/09-frontend-global": 100,
  "17-global-commerce/10-address-validation": 101,
- "17-global-commerce/11-log-privacy": 102
+ "17-global-commerce/11-log-privacy": 102,
+ "17-global-commerce/12-launch-configuration": 103
 }
