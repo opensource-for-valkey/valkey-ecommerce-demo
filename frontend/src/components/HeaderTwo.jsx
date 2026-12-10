@@ -1,3 +1,5 @@
+import AccountLabel from './AccountLabel';
+import { setCurrency, useCurrency } from '../helper/currency';
 import React, { useEffect, useState } from "react";
 import query from "jquery";
 import { Link, NavLink } from "react-router-dom";
@@ -31,9 +33,9 @@ const HeaderTwo = ({ category }) => {
   };
 
   // Set the default currency
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const selectedCurrency = useCurrency();
   const handleCurrencyChange = (currency) => {
-    setSelectedCurrency(currency);
+    setCurrency(currency);
   };
 
   // Mobile menu support
@@ -113,7 +115,7 @@ const HeaderTwo = ({ category }) => {
         </button>
         <div className='mobile-menu__inner'>
           <Link to='/' className='mobile-menu__logo'>
-            <img src='assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' />
+            <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
           </Link>
           <div className='mobile-menu__menu'>
             {/* Nav Menu Start */}
@@ -384,7 +386,7 @@ const HeaderTwo = ({ category }) => {
             {/* Logo Start */}
             <div className='logo'>
               <Link to='/' className='link'>
-                <img src='assets/images/logo/valkey-horizontal-color-light.svg' alt='Valkey' />
+                <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color-light.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
               </Link>
             </div>
             {/* Logo End  */}
@@ -515,70 +517,56 @@ const HeaderTwo = ({ category }) => {
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("Yen")}
+                          onClick={() => handleCurrencyChange("JPY")}
                         >
                           <img
                             src='assets/images/thumbs/flag2.png'
-                            alt='Yen'
+                            alt='JPY'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          Yen
+                          JPY
                         </Link>
                       </li>
                       <li>
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("Franc")}
+                          onClick={() => handleCurrencyChange("MXN")}
                         >
                           <img
                             src='assets/images/thumbs/flag3.png'
-                            alt='Franc'
+                            alt='MXN'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          Franc
+                          MXN
                         </Link>
                       </li>
                       <li>
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("EURO")}
+                          onClick={() => handleCurrencyChange("EUR")}
                         >
                           <img
                             src='assets/images/thumbs/flag4.png'
-                            alt='EURO'
+                            alt='EUR'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          EURO
+                          EUR
                         </Link>
                       </li>
                       <li>
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("BDT")}
+                          onClick={() => handleCurrencyChange("INR")}
                         >
                           <img
                             src='assets/images/thumbs/flag6.png'
-                            alt='BDT'
+                            alt='INR'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          BDT
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          to='#'
-                          className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("WON")}
-                        >
-                          <img
-                            src='assets/images/thumbs/flag5.png'
-                            alt='WON'
-                            className='w-16 h-12 rounded-4 border border-gray-100'
-                          />
-                          WON
+                          INR
                         </Link>
                       </li>
                     </ul>
@@ -637,14 +625,14 @@ const HeaderTwo = ({ category }) => {
                   </span>
                 </button>
                 <Link
-                  to='/account'
+                  to='/profile'
                   className='flex-align flex-column gap-8 item-hover-two'
                 >
                   <span className='text-2xl text-white d-flex position-relative item-hover__text'>
                     <i className='ph ph-user' />
                   </span>
                   <span className='text-md text-white item-hover__text d-none d-lg-flex'>
-                    Profile
+                    {<AccountLabel guest="Profile" />}
                   </span>
                 </Link>
                 <Link
@@ -735,7 +723,7 @@ const HeaderTwo = ({ category }) => {
                   </button>
                   <div className='logo px-16 d-lg-none d-block'>
                     <Link to='/' className='link'>
-                      <img src='assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' />
+                      <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
                     </Link>
                   </div>
                   <ul className='scroll-sm p-0 py-8 overflow-y-auto'>
@@ -1400,7 +1388,7 @@ const HeaderTwo = ({ category }) => {
                   </button>
                   <div className='logo px-16 d-lg-none d-block'>
                     <Link to='/' className='link'>
-                      <img src='assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' />
+                      <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
                     </Link>
                   </div>
                   <ul className='scroll-sm p-0 py-8 w-300 max-h-400 overflow-y-auto'>
@@ -2080,70 +2068,56 @@ const HeaderTwo = ({ category }) => {
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("Yen")}
+                          onClick={() => handleCurrencyChange("JPY")}
                         >
                           <img
                             src='assets/images/thumbs/flag2.png'
-                            alt='Yen'
+                            alt='JPY'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          Yen
+                          JPY
                         </Link>
                       </li>
                       <li>
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("Franc")}
+                          onClick={() => handleCurrencyChange("MXN")}
                         >
                           <img
                             src='assets/images/thumbs/flag3.png'
-                            alt='Franc'
+                            alt='MXN'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          Franc
+                          MXN
                         </Link>
                       </li>
                       <li>
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("EURO")}
+                          onClick={() => handleCurrencyChange("EUR")}
                         >
                           <img
                             src='assets/images/thumbs/flag4.png'
-                            alt='EURO'
+                            alt='EUR'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          EURO
+                          EUR
                         </Link>
                       </li>
                       <li>
                         <Link
                           to='#'
                           className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("BDT")}
+                          onClick={() => handleCurrencyChange("INR")}
                         >
                           <img
                             src='assets/images/thumbs/flag6.png'
-                            alt='BDT'
+                            alt='INR'
                             className='w-16 h-12 rounded-4 border border-gray-100'
                           />
-                          BDT
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          to='#'
-                          className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                          onClick={() => handleCurrencyChange("WON")}
-                        >
-                          <img
-                            src='assets/images/thumbs/flag5.png'
-                            alt='WON'
-                            className='w-16 h-12 rounded-4 border border-gray-100'
-                          />
-                          WON
+                          INR
                         </Link>
                       </li>
                     </ul>
@@ -2163,14 +2137,14 @@ const HeaderTwo = ({ category }) => {
                     </span>
                   </button>
                   <Link
-                    to='/account'
+                    to='/profile'
                     className='flex-align flex-column gap-8 item-hover-two'
                   >
                     <span className='text-2xl text-white d-flex position-relative item-hover__text'>
                       <i className='ph ph-user' />
                     </span>
                     <span className='text-md text-white item-hover__text d-none d-lg-flex'>
-                      Profile
+                      {<AccountLabel guest="Profile" />}
                     </span>
                   </Link>
                   <Link

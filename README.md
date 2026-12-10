@@ -1,6 +1,6 @@
-# Valkey E-Commerce Demo
+# ValkeyMarket: Valkey E-Commerce Demo
 
-An e-commerce platform starter built with React, designed to showcase [Valkey](https://valkey.io/) capabilities across multiple subsystems. Created for the **Build Beyond Limits** hackathon powered by Valkey, hosted by React Hyderabad.
+An e-commerce platform starter built with React, designed to showcase [Valkey](https://valkey.io/) capabilities across multiple subsystems. Created for the **Build Beyond Limits** hackathon powered by Valkey.
 
 ## Overview
 
@@ -9,7 +9,7 @@ This project provides a fully-featured e-commerce frontend that teams can extend
 ## Tech Stack
 
 **Frontend:**
-- React 18 (Create React App)
+- React 18 (Vite)
 - React Router v6
 - Bootstrap 5 + SCSS
 - Phosphor Icons, React Slick, AOS animations
@@ -66,7 +66,7 @@ The generated files are committed, so the site works right after cloning:
 |------|----------|
 | `frontend/public/data/catalog/products.json` | Products in the contract from [HACKATHON.md](HACKATHON.md) |
 | `frontend/public/data/catalog/categories.json` | Two-level category tree |
-| `frontend/public/data/catalog/vendors.json` | Six fictional Hyderabad sellers |
+| `frontend/public/data/catalog/vendors.json` | Six fictional ValkeyLand sellers |
 | `frontend/public/data/catalog/brands.json` | The 12 most common brands, for the brand sliders |
 | `frontend/public/assets/images/catalog/` | Text badges standing in for vendor and brand logos, plus app and payment badges |
 | `frontend/public/assets/products/abo/` | Product images (256 px) |
@@ -88,19 +88,16 @@ Both scripts need `gum` and Node.js. The import also uses `ffmpeg` for the banne
 
 ## Running Tests
 
-The frontend uses Jest and React Testing Library (included with Create React App).
+The frontend uses Vitest and React Testing Library.
 
 ```bash
 cd frontend
 
-# Run tests in watch mode (interactive)
+# Run tests once
 npm test
 
-# Run tests once (CI mode)
-CI=true npm test
-
-# Run tests with coverage report
-CI=true npm test -- --coverage
+# Run tests in watch mode (interactive)
+npm run test:watch
 ```
 
 ## Building for Production
@@ -193,9 +190,8 @@ Port: 6379
 | Command | Description |
 |---------|-------------|
 | `npm start` | Start development server |
-| `npm test` | Run tests in watch mode |
-| `CI=true npm test` | Run tests once |
-| `CI=true npm test -- --coverage` | Run tests with coverage |
+| `npm test` | Run tests once |
+| `npm run test:watch` | Run tests in watch mode |
 | `npm run build` | Create production build |
 | `docker exec -it valkey valkey-cli` | Open Valkey CLI |
 

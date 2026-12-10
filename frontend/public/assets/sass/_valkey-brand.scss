@@ -327,3 +327,21 @@ img[src^="/assets/products/abo-large/"] {
 .delivery img[src^="/assets/products/abo-large/"] {
   max-height: 200px !important;
 }
+
+/* ---------- ValkeyMarket wordmark ---------- */
+/* The store name is the Valkey logo followed by "Market" in the brand title font. */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.brand-logo__market {
+  font-family: "Play", sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--valkey-blue-aura);
+  transform: translateY(2px);
+}
+.mobile-menu__logo .brand-logo__market { font-size: 24px; }

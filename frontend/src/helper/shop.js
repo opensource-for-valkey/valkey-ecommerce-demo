@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { useCatalog } from './catalog';
+import { formatPrice, useCatalog } from './catalog';
 
 // Client-side cart and wishlist, kept in localStorage so they survive reloads.
 // This is the stand-in until a team builds the Valkey-backed cart (HACKATHON.md, Challenge 3):
@@ -90,7 +90,7 @@ export function ShopProvider({ children }) {
     const c = DEMO_COUPONS[String(code).trim().toUpperCase()];
     if (!c) return { ok: false, message: 'That coupon code is not valid.' };
     setState((s) => ({ ...s, coupon: c.code }));
-    return { ok: true, message: `${c.code} applied: ${c.percent}% off orders over ₹${c.minOrder}.` };
+    return { ok: true, message: `${c.code} applied: ${c.percent}% off orders over ${formatPrice(c.minOrder)}.` };
   }, []);
   const removeCoupon = useCallback(() => setState((s) => ({ ...s, coupon: null })), []);
 

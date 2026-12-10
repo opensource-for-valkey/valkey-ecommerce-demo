@@ -120,14 +120,14 @@ const TAXONOMY = [
   ] },
 ];
 
-// Fictional Hyderabad vendors (synthetic).
+// Fictional ValkeyLand vendors (synthetic).
 const VENDORS = [
-  { name: 'Charminar Home Store', city: 'Hyderabad', street: 'Pathergatti Road', postalCode: '500002', lat: 17.3616, lng: 78.4747 },
-  { name: 'HITEC Living', city: 'Hyderabad', street: 'Plot 15, HITEC City', postalCode: '500081', lat: 17.4435, lng: 78.3772 },
-  { name: 'Banjara Style House', city: 'Hyderabad', street: 'Road No. 12, Banjara Hills', postalCode: '500034', lat: 17.4156, lng: 78.4347 },
-  { name: 'Secunderabad Supply Co.', city: 'Secunderabad', street: 'SD Road', postalCode: '500003', lat: 17.4399, lng: 78.4983 },
-  { name: 'Gachibowli Goods', city: 'Hyderabad', street: 'Old Mumbai Highway', postalCode: '500032', lat: 17.4401, lng: 78.3489 },
-  { name: 'Kukatpally Bazaar', city: 'Hyderabad', street: 'JNTU Road', postalCode: '500072', lat: 17.4948, lng: 78.3996 },
+  { name: 'Charminar Home Store', city: 'ValkeyLand', street: 'Pathergatti Road', postalCode: '500002', lat: 17.3616, lng: 78.4747 },
+  { name: 'HITEC Living', city: 'ValkeyLand', street: 'Plot 15, HITEC City', postalCode: '500081', lat: 17.4435, lng: 78.3772 },
+  { name: 'Banjara Style House', city: 'ValkeyLand', street: 'Road No. 12, Banjara Hills', postalCode: '500034', lat: 17.4156, lng: 78.4347 },
+  { name: 'ValkeyLand Supply Co.', city: 'ValkeyLand', street: 'SD Road', postalCode: '500003', lat: 17.4399, lng: 78.4983 },
+  { name: 'Gachibowli Goods', city: 'ValkeyLand', street: 'Old Mumbai Highway', postalCode: '500032', lat: 17.4401, lng: 78.3489 },
+  { name: 'Kukatpally Bazaar', city: 'ValkeyLand', street: 'JNTU Road', postalCode: '500072', lat: 17.4948, lng: 78.3996 },
 ];
 const WAREHOUSES = ['HYD-WH-01', 'HYD-WH-02', 'HYD-WH-03'];
 
@@ -252,7 +252,7 @@ function buildVendors() {
     rating: Number(between(v.name, 'rating', 4.1, 4.9).toFixed(1)),
     totalProducts: 0,
     totalSales: Math.floor(between(v.name, 'sales', 2000, 20000)),
-    address: { street: v.street, city: v.city, state: 'Telangana', postalCode: v.postalCode, country: 'IN', lat: v.lat, lng: v.lng },
+    address: { street: v.street, city: v.city, state: 'ValkeyLand', postalCode: v.postalCode, country: 'IN', lat: v.lat, lng: v.lng },
     verified: true,
     joinedAt: new Date(base + i * 86400000).toISOString(),
   }));

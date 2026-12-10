@@ -292,7 +292,7 @@ const ProductDetailsView = () => {
                                         {vendor?.logo
                                             ? <img src={vendor.logo} alt="" className="w-44 h-44 rounded-circle" />
                                             : <span className="w-44 h-44 bg-white rounded-circle flex-center text-2xl"><i className="ph ph-storefront" /></span>}
-                                        <span className="text-white text-sm">by {vendor?.name ?? 'Valkey Shop'}</span>
+                                        <span className="text-white text-sm">by {vendor?.name ?? 'ValkeyMarket'}</span>
                                     </div>
                                     <Link to="/vendor-details" className="btn btn-white rounded-pill text-xs px-12 py-8 flex-shrink-0">
                                         View store
@@ -300,7 +300,7 @@ const ProductDetailsView = () => {
                                 </div>
                             </div>
                             {[
-                                ['ph-fill ph-truck', 'Fast delivery', `Next-day delivery in Hyderabad. Free on orders over ${formatPrice(FREE_DELIVERY_FROM)}.`],
+                                ['ph-fill ph-truck', 'Fast delivery', `Next-day delivery in ValkeyLand. Free on orders over ${formatPrice(FREE_DELIVERY_FROM)}.`],
                                 ['ph-fill ph-arrow-u-up-left', 'Easy 7-day returns', 'Return it unused within 7 days.'],
                                 ['ph-fill ph-check-circle', 'Pickup', `Collect from ${product.inventory.warehouse}, usually ready in 24 hours.`],
                                 ['ph-fill ph-credit-card', 'Payment', 'UPI, cards, net banking or cash on delivery.'],

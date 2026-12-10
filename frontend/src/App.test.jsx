@@ -10,8 +10,8 @@ import { ShopProvider } from './helper/shop';
 select2();
 
 beforeEach(() => {
-  window.scrollTo = jest.fn();
-  global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve([]) }));
+  window.scrollTo = vi.fn();
+  global.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve([]) }));
 });
 
 test('renders the home page with the Valkey logo', () => {

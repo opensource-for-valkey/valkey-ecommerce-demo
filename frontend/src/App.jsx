@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useCurrency } from "./helper/currency";
 import RouteScrollToTop from "./helper/RouteScrollToTop";
 import HomePageOne from "./pages/HomePageOne";
 import HomePageTwo from "./pages/HomePageTwo";
@@ -19,9 +20,15 @@ import VendorTwoPage from "./pages/VendorTwoPage";
 import VendorTwoDetailsPage from "./pages/VendorTwoDetailsPage";
 import BecomeSellerPage from "./pages/BecomeSellerPage";
 import WishlistPage from "./pages/WishlistPage";
+import OrdersPage from "./pages/OrdersPage";
+import TrackPage from "./pages/TrackPage";
+import ProfilePage from "./pages/ProfilePage";
+import RequireAuth from "./helper/RequireAuth";
+import SignOut from "./helper/SignOut";
 function App() {
+  const currency = useCurrency();
   return (
-    <BrowserRouter>
+    <BrowserRouter key={currency}>
       <RouteScrollToTop />
       <PhosphorIconInit />
 
@@ -41,10 +48,14 @@ function App() {
           element={<ProductDetailsPageTwo />}
         />
         <Route exact path='/cart' element={<CartPage />} />
-        <Route exact path='/checkout' element={<CheckoutPage />} />
+        <Route exact path='/checkout' element={<RequireAuth><CheckoutPage /></RequireAuth>} />
         <Route exact path='/become-seller' element={<BecomeSellerPage />} />
         <Route exact path='/wishlist' element={<WishlistPage />} />
         <Route exact path='/account' element={<AccountPage />} />
+        <Route exact path='/signout' element={<SignOut />} />
+        <Route exact path='/profile' element={<RequireAuth><ProfilePage /></RequireAuth>} />
+        <Route exact path='/orders' element={<RequireAuth><OrdersPage /></RequireAuth>} />
+        <Route exact path='/track' element={<RequireAuth><TrackPage /></RequireAuth>} />
         <Route exact path='/blog' element={<BlogPage />} />
         <Route exact path='/blog-details' element={<BlogDetailsPage />} />
         <Route exact path='/contact' element={<ContactPage />} />

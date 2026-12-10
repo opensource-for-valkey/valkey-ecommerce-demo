@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import Slider from "react-slick";
-import { WOW } from "wowjs";
+import { WOW } from "../helper/wow";
 import "animate.css";
 import { Link } from "react-router-dom";
 import { useBannerProducts } from '../helper/catalog'

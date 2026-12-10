@@ -34,7 +34,7 @@ for cmd in gum curl tar node; do
 done
 
 gum style --border rounded --padding "0 2" --border-foreground 212 \
-  "Valkey shop catalog import" "Amazon Berkeley Objects (Amazon.com, CC BY 4.0)"
+  "ValkeyMarket catalog import" "Amazon Berkeley Objects (Amazon.com, CC BY 4.0)"
 
 mkdir -p "$CACHE"
 if [[ ! -d "$CACHE/listings/metadata" || ! -f "$CACHE/images.csv.gz" ]]; then

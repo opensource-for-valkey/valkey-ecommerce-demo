@@ -1,3 +1,4 @@
+import { formatPrice } from '../helper/catalog';
 import React from "react";
 import { Link } from "react-router-dom";
 import { useCatalogProducts } from '../helper/catalog'
@@ -60,7 +61,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -102,7 +103,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -144,7 +145,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -186,7 +187,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -228,7 +229,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -270,7 +271,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -312,7 +313,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -354,7 +355,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -396,7 +397,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -438,7 +439,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -480,7 +481,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>
@@ -522,7 +523,7 @@ const VendorsList = () => {
                   to='/shop'
                   className='bg-white text-neutral-600 hover-bg-main-600 hover-text-white rounded-pill py-6 px-16 text-12 mt-8'
                 >
-                  ₹100 off your first order
+                  {formatPrice(100)} off your first order
                 </Link>
               </div>
               <div className='vendor-card__list mt-22 flex-center flex-wrap gap-8'>

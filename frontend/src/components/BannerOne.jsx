@@ -70,7 +70,7 @@ const BannerOne = () => {
                                 <div className="banner-slider__inner flex-between position-relative">
                                     <div className="banner-item__content">
                                         <h1 className="banner-item__title bounce">
-                                            Home, style and pantry picks, delivered across Hyderabad
+                                            Home, style and pantry picks, delivered across ValkeyLand
                                         </h1>
                                         <Link
                                             to="/shop"

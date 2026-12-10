@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { formatMoney } from './currency';
 
 // Demo catalog built by scripts/import-catalog.sh from the Amazon Berkeley Objects
 // dataset (Amazon.com, CC BY 4.0). Served as static files from public/data/catalog.
-const BASE = `${process.env.PUBLIC_URL}/data/catalog`;
+const BASE = `${import.meta.env.BASE_URL}data/catalog`;
 
 let cache;
 
@@ -39,8 +40,7 @@ export function useCatalog() {
   return state;
 }
 
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
-export const formatPrice = (amount) => inr.format(amount);
+export const formatPrice = (amount) => formatMoney(amount);
 
 export const formatCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 

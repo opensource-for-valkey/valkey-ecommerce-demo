@@ -1,3 +1,4 @@
+import { formatPrice } from '../helper/catalog';
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useBannerProducts } from '../helper/catalog'
@@ -24,7 +25,7 @@ const DeliveryOne = () => {
                                 <h4 className="text-white mb-8">
                                     Next-day delivery, 10:00 AM to 8:00 PM
                                 </h4>
-                                <p className="text-white">Free on orders over ₹999</p>
+                                <p className="text-white">Free on orders over {formatPrice(999)}</p>
                                 <Link
                                     to="/shop"
                                     className="mt-16 btn btn-main-two fw-medium d-inline-flex align-items-center rounded-pill gap-8"

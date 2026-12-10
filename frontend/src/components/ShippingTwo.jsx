@@ -1,3 +1,4 @@
+import { formatPrice } from '../helper/catalog';
 import React from 'react'
 
 const ShippingTwo = () => {
@@ -14,7 +15,7 @@ const ShippingTwo = () => {
                             <div className="">
                                 <h6 className="mb-0">Free Shipping</h6>
                                 <span className="text-sm text-heading">
-                                    On orders over ₹999 across Hyderabad
+                                    On orders over {formatPrice(999)} across ValkeyLand
                                 </span>
                             </div>
                         </div>

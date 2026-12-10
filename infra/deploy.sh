@@ -62,7 +62,7 @@ export ACCOUNT_ID AWS_PROFILE AWS_REGION=$REGION AWS_DEFAULT_REGION=$REGION
 mkdir -p "$LOG_DIR"
 
 gum style --border rounded --padding "0 2" --border-foreground 212 \
-  "Valkey shop deploy" "Account $ACCOUNT_ID · $REGION · profile $AWS_PROFILE"
+  "ValkeyMarket deploy" "Account $ACCOUNT_ID · $REGION · profile $AWS_PROFILE"
 
 # ---------- Credentials ----------
 caller_account() { aws sts get-caller-identity --query Account --output text 2>/dev/null || true; }
@@ -89,7 +89,7 @@ done
 run "Install frontend dependencies" "$LOG_DIR/frontend-install.log" npm ci --prefix "$FRONTEND_DIR"
 # No source maps in the public bucket.
 run "Build frontend" "$LOG_DIR/frontend-build.log" \
-  env GENERATE_SOURCEMAP=false npm run build --prefix "$FRONTEND_DIR"
+  npm run build --prefix "$FRONTEND_DIR"
 run "Install CDK dependencies" "$LOG_DIR/infra-install.log" npm ci --prefix "$INFRA_DIR"
 
 cd "$INFRA_DIR"

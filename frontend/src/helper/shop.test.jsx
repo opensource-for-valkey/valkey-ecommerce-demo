@@ -29,7 +29,7 @@ const CATALOG = {
 
 beforeEach(() => {
   window.localStorage.clear();
-  global.fetch = jest.fn((url) => {
+  global.fetch = vi.fn((url) => {
     const name = url.split('/').pop();
     return Promise.resolve({ ok: true, json: () => Promise.resolve(CATALOG[name]) });
   });
@@ -119,7 +119,7 @@ test('cart page lists lines, totals and removes items', async () => {
   window.localStorage.setItem('valkey-shop:v1', JSON.stringify({ cart: { 'product:b': 2 }, wishlist: [] }));
   await renderShop(<CartSection />);
   expect(await screen.findAllByText('Product product:b')).not.toHaveLength(0);
-  expect(screen.getAllByText('₹2,400').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('$28.80').length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: /remove/i }));
   expect(await screen.findByText('Your cart is empty')).toBeInTheDocument();
 });

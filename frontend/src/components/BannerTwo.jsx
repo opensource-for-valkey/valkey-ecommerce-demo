@@ -30,7 +30,7 @@ const BannerTwo = () => {
                             </button>
                             <div className="logo px-16 d-lg-none d-block">
                                 <Link to="/" className="link">
-                                    <img src="assets/images/logo/valkey-horizontal-color.svg" alt="Valkey" />
+                                    <span className="brand-logo"><img src="/assets/images/logo/valkey-horizontal-color.svg" alt="Valkey" /><span className="brand-logo__market">Market</span></span>
                                 </Link>
                             </div>
                             <ul className="responsive-dropdown__list scroll-sm p-0 py-8 overflow-y-auto ">

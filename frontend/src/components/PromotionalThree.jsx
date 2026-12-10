@@ -1,3 +1,4 @@
+import { formatPrice } from '../helper/catalog';
 import React from "react";
 import { Link } from "react-router-dom";
 import { useBannerProducts } from '../helper/catalog'
@@ -17,7 +18,7 @@ const PromotionalThree = () => {
             >
               <div className='text-start'>
                 <span className='text-white mb-24'>
-                  Free shipping on orders over ₹999
+                  Free shipping on orders over {formatPrice(999)}
                 </span>
                 <h2 className='text-white fw-medium mb-0 max-w-375'>
                   {B[0].category}{" "}

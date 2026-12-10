@@ -1,3 +1,4 @@
+import { formatPrice } from '../helper/catalog';
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalogProducts } from '../helper/catalog'
@@ -37,7 +38,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -75,7 +76,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -113,7 +114,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -151,7 +152,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -189,7 +190,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -227,7 +228,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -265,7 +266,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">
@@ -303,7 +304,7 @@ const TopVendorsOne = () => {
                                     to="/shop"
                                     className="btn btn-main-two rounded-pill py-6 px-16 text-12 mt-8"
                                 >
-                                    ₹100 off your first order
+                                    {formatPrice(100)} off your first order
                                 </Link>
                             </div>
                             <div className="vendor-card__list mt-22 flex-center flex-wrap gap-8">

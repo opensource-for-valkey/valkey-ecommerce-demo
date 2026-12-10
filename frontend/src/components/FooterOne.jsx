@@ -15,18 +15,18 @@ const FooterOne = () => {
                         <div className="footer-item__logo">
                             <Link to="/">
                                 {" "}
-                                <img src="assets/images/logo/valkey-horizontal-color-light.svg" alt="Valkey" />
+                                <span className="brand-logo"><img src="/assets/images/logo/valkey-horizontal-color-light.svg" alt="Valkey" /><span className="brand-logo__market">Market</span></span>
                             </Link>
                         </div>
                         <p className="mb-24">
-                            Valkey Shop is an open source demo store built on Valkey.
+                            ValkeyMarket is an open source demo store built on Valkey.
                         </p>
                         <div className="flex-align gap-16 mb-16">
                             <span className="w-32 h-32 flex-center rounded-circle bg-main-600 text-white text-md flex-shrink-0">
                                 <i className="ph-fill ph-map-pin" />
                             </span>
                             <span className="text-md text-gray-900 ">
-                                Plot 15, HITEC City, Hyderabad, Telangana
+                                Plot 15, HITEC City, ValkeyLand
                             </span>
                         </div>
                         <div className="flex-align gap-16 mb-16">
@@ -206,7 +206,7 @@ const FooterOne = () => {
                     </div>
                     <div className="footer-item">
                         <h6 className="">Shop on The Go</h6>
-                        <p className="mb-16">The Valkey Shop app is on its way.</p>
+                        <p className="mb-16">The ValkeyMarket app is on its way.</p>
                         <div className="flex-align gap-8 my-32">
                             <Link to="/https://www.apple.com/store" className="">
                                 <img src="/assets/images/catalog/app-ios-soon.svg" alt="iOS app coming soon" />
