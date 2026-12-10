@@ -3,6 +3,9 @@ title: "[Cart] Coupon read model coupon:<CODE> with categories expanded to desce
 labels: [backend, feature:cart-coupons, tdd, valkey, database]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/06-projector", "17-global-commerce/01-reference-data-and-config"]
+estimate: 3
+start: 2027-02-10
+due: 2027-02-12
 ---
 ## Context
 

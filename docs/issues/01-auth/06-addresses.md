@@ -3,6 +3,9 @@ title: "[Auth] Global delivery addresses: GET/POST/PATCH/DELETE /api/users/me/ad
 labels: [backend, feature:auth, tdd, database, security]
 milestone: "M1 Platform and auth"
 depends_on: ["01-auth/02-sessions-and-csrf", "00-platform/02-postgres-migrations", "17-global-commerce/01-reference-data-and-config", "17-global-commerce/10-address-validation"]
+estimate: 5
+start: 2027-01-13
+due: 2027-01-19
 ---
 ## Context
 

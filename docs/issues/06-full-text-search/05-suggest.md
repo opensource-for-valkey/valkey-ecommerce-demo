@@ -3,6 +3,9 @@ title: "[Search] GET /api/search/suggest: prefix autocomplete with cache and 20 
 labels: [backend, feature:full-text-search, api, valkey, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["06-full-text-search/02-query-builder", "06-full-text-search/07-language-indexes"]
+estimate: 2
+start: 2027-04-08
+due: 2027-04-09
 ---
 ## Context
 

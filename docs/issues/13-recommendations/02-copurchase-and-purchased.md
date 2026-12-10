@@ -3,6 +3,9 @@ title: "[Recs] Co-purchase sets and user_purchased from order.confirmed, with re
 labels: [backend, feature:recommendations, valkey, postgres, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["13-recommendations/01-history-and-affinity-consumer", "04-trending/02-trending-consumer-buckets", "10-checkout/03-payment-and-confirm", "17-global-commerce/07-consent"]
+estimate: 5
+start: 2027-05-21
+due: 2027-05-27
 ---
 ## Context
 

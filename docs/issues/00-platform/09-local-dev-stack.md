@@ -3,6 +3,9 @@ title: "[Platform] Local development stack: compose file, .env.example, S3 clien
 labels: [backend, feature:platform, devex, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/01-backend-skeleton"]
+estimate: 2
+start: 2027-01-25
+due: 2027-01-26
 ---
 ## Context
 

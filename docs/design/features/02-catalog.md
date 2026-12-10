@@ -443,13 +443,17 @@ The projector handles `category.*` events with `PHSET` and `JSON.SET category:<u
 
 | Purpose | Command (verified) | Reply |
 |---------|--------------------|-------|
-| Write a node | `PHSET category_tree /furniture/chairs FIELDS 4 id category:018cc251-f7e8-... name Chairs icon armchair sortOrder 0` | `OK` |
-| Breadcrumbs | `PHPREFIXES category_tree /furniture/chairs WITHVALUES` | `[["/furniture/chairs", {id, name, icon, sortOrder}], ["/furniture", {...}]]`, deepest first |
-| Breadcrumb names only | `PHPREFIXES category_tree /furniture/chairs FIELDS 1 name` | `[["/furniture/chairs", ["Chairs"]], ["/furniture", ["Furniture"]]]` |
+Every path is stored with one trailing `/` (`/furniture/chairs/`). `PHPREFIXES` matches bytes, not path segments: without the slash, a sibling whose slug starts with another's (`/home-decor/rugs` and `/home-decor/rugs-runners`) would list the shorter one as an ancestor (verified on the bundle, [modules/path-hash.md](../modules/path-hash.md)). The API strips the trailing slash, so `path` in responses stays `/furniture/chairs`.
+
+| Purpose | Command (verified) | Reply |
+|---------|--------------------|-------|
+| Write a node | `PHSET category_tree /furniture/chairs/ FIELDS 4 id category:018cc251-f7e8-... name Chairs icon armchair sortOrder 0` | `OK` |
+| Breadcrumbs | `PHPREFIXES category_tree /furniture/chairs/ WITHVALUES` | `[["/furniture/chairs/", {id, name, icon, sortOrder}], ["/furniture/", {...}]]`, deepest first |
+| Breadcrumb names only | `PHPREFIXES category_tree /furniture/chairs/ FIELDS 1 name` | `[["/furniture/chairs/", ["Chairs"]], ["/furniture/", ["Furniture"]]]` |
 | Whole tree | `PHPATHSCAN category_tree <cursor> COUNT 50` until the cursor is `0` | `[nextCursor, [paths...]]`; the cursor is an opaque string such as `1:2f6675726e...`, not a number |
-| Subtree | `PHPATHSCAN category_tree 0 PREFIX /furniture/ COUNT 50` | paths under `/furniture/` in lexicographic order |
-| Child count | `PHPATHCOUNT category_tree PREFIX /furniture/` | `5` (48 without `PREFIX`) |
-| Node payload | `PHGETALL category_tree /furniture` | `{id, name, icon, sortOrder}` |
+| Subtree | `PHPATHSCAN category_tree 0 PREFIX /furniture/ COUNT 50` | `/furniture/` itself, then the paths under it, in lexicographic order |
+| Child count | `PHPATHCOUNT category_tree PREFIX /furniture/` minus 1 | `6 - 1 = 5`: the prefix matches the node itself (48 without `PREFIX`) |
+| Node payload | `PHGETALL category_tree /furniture/` | `{id, name, icon, sortOrder}` |
 
 `GET /api/categories` runs the `PHPATHSCAN` loop, then one non-atomic GLIDE `Batch` of `PHGETALL` per path (one round trip for 48 paths), and assembles the tree. Names for the viewer's locale come from one more `Batch` of two `JSON.MGET category_i18n:...` calls (exact locale, then language; section 3.2 "Translations" applies unchanged: first non-empty answer, else the node's own `name`); with `de` the node `/lighting/lamps` is named `Lampen` and `/lighting` `Beleuchtung` (verified). The assembled JSON is cached on `valkey-cache` under `cache:v1:categories:<sha256(query + currency + locale + country)>` for 60 s; the tree itself does not depend on currency or country, so those parts only split the cache, which costs a few extra rebuilds of about 50 commands, and keeps one key rule for every cached response. Breadcrumbs (`PHPREFIXES`) get their names the same way. This is the only catalog response cached outside the read models, because it costs about 50 commands to rebuild; product detail and listings are not cached again, since they already are one or two Valkey commands.
 
@@ -738,7 +742,7 @@ Write the tests in this order. Integration tests use `valkey/valkey-bundle:9.2-a
 9. Unit: `test_image_url_has_one_slash`: `image_url("http://localhost:3000", "assets/products/abo/x.jpg") == "http://localhost:3000/assets/products/abo/x.jpg"` and the same for a `media/products/...` key; a key starting with `/` raises.
 10. Integration: `test_product_detail_overlays_stock` (`inventory.quantity` equals `GET stock:<productId>`; `null` when the key is missing; PostgreSQL stopped).
 11. Integration: `test_patch_price_reaches_read_model` within 1 s.
-12. Integration: `test_breadcrumbs_deepest_first` (`PHPREFIXES ... WITHVALUES`), `test_three_level_tree_round_trip` (`/a/b/c` builds a nested tree), `test_category_tree_scan_follows_string_cursor`.
+12. Integration: `test_breadcrumbs_deepest_first` (`PHPREFIXES ... WITHVALUES`), `test_three_level_tree_round_trip` (`/a/b/c/` builds a nested tree), `test_category_tree_scan_follows_string_cursor`, `test_sibling_slug_prefix_is_not_an_ancestor` (`/home-decor/rugs-runners/` does not list `/home-decor/rugs/`), `test_api_paths_have_no_trailing_slash`.
 13. Integration: `test_parent_category_lists_descendants` (60 under `/furniture` with the shipped seed).
 14. Integration: `test_listing_filters_price_brand_color_material_vendor`, each compared with a Python filter over `products.json`.
 15. Integration: `test_cursor_pages_are_disjoint_and_complete` for all four sorts (union of pages = full result, no duplicates, ordered).

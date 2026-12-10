@@ -3,6 +3,9 @@ title: "[Platform] PostgreSQL 18 schema with Alembic, roles and touch_row trigge
 labels: [backend, feature:platform, database, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/01-backend-skeleton"]
+estimate: 4
+start: 2026-12-17
+due: 2026-12-22
 ---
 ## Context
 

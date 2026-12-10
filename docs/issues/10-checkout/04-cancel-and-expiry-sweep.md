@@ -3,6 +3,9 @@ title: "[Checkout] POST /api/checkout/cancel and checkout-sweep CronJob (checkou
 labels: [backend, feature:checkout, valkey, postgres, cron, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["10-checkout/02-checkout-start"]
+estimate: 3
+start: 2027-05-17
+due: 2027-05-19
 ---
 ## Context
 

@@ -3,6 +3,9 @@ title: "[Global] Multilingual embedding model switch and calibration harness"
 labels: [backend, feature:global, tdd, valkey]
 milestone: "M3 Search and discovery"
 depends_on: ["07-vector-search/01-embedding-pipeline", "17-global-commerce/01-reference-data-and-config"]
+estimate: 4
+start: 2027-03-30
+due: 2027-04-02
 ---
 ## Context
 

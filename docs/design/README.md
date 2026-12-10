@@ -16,8 +16,10 @@ The ground rules:
 2. [schema.sql](schema.sql): the PostgreSQL schema (validated on `postgres:18`), and [reference-data.sql](reference-data.sql): demo currencies, countries, tax and shipping rates, FX rates.
 3. The ADRs below.
 4. [features/00-platform.md](features/00-platform.md), then the feature you work on.
-5. [ci-cd.md](ci-cd.md) for build and deploy, [valkey-modules-review.md](valkey-modules-review.md) for the module review.
-6. Interactive diagrams: `python3 -m http.server -d docs/design/diagrams 8000`, then open <http://localhost:8000>.
+5. [modules/](modules/README.md): one TDD guide per Valkey bundle capability (Path Hash, JSON, Bloom, Search, vector search, LDAP) and the 2026-12-10 plan review.
+6. [critical-path.md](critical-path.md): the dependency graph, the critical path, parallel tracks and dates.
+7. [ci-cd.md](ci-cd.md) for build and deploy, [valkey-modules-review.md](valkey-modules-review.md) for the module review.
+8. Interactive diagrams: `python3 -m http.server -d docs/design/diagrams 8000`, then open <http://localhost:8000>.
 
 ## Architecture
 
@@ -87,20 +89,22 @@ flowchart LR
 | 13 | [Recommendations](features/13-recommendations.md) | 13 | [13-recommendations](../issues/13-recommendations/) |
 | 14 | [Agentic search](features/14-agentic-search.md) | 14 | [14-agentic-search](../issues/14-agentic-search/) |
 | 17 | [Global commerce](features/17-global-commerce.md) | all (cross-cutting) | [17-global-commerce](../issues/17-global-commerce/) |
+| 18 | [Directory sign-in (LDAP)](features/18-ldap.md) | | [18-ldap](../issues/18-ldap/) |
+| 19 | [Storefront on the API](features/19-storefront-api.md) | | [19-storefront-api](../issues/19-storefront-api/) |
 | 15 | [CI/CD](ci-cd.md) | | [15-ci-cd](../issues/15-ci-cd/) |
 | 16 | Backlog (deferred HACKATHON items) | 6, 5, 7, 14 | [16-backlog](../issues/16-backlog/) |
 
 ## Milestones
 
-Generated from the `milestone` field of the 103 issue drafts (no issue depends on one in a later milestone, and there are no dependency cycles):
+Generated from the `milestone` field of the 115 issue drafts; dates are in [critical-path.md](critical-path.md) (no issue depends on one in a later milestone, and there are no dependency cycles):
 
 | Milestone | Issues |
 |-----------|--------|
-| M1 Platform and auth | 00-platform (8), 01-auth (6), 09-observability (1), 12-rate-limiting (4), 15-ci-cd (1), 17-global-commerce (5) |
-| M2 Catalog and cart | 00-platform (1), 02-catalog (5), 03-cart-coupons (6), 04-trending (1), 06-full-text-search (3), 17-global-commerce (2) |
-| M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (3) |
-| M4 Checkout and delivery | 00-platform (1), 04-trending (2), 10-checkout (5), 11-delivery (6), 17-global-commerce (1) |
-| M5 Insights and AI | 04-trending (2), 05-ads (1), 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 15-ci-cd (4), 16-backlog (1), 17-global-commerce (1) |
+| M1 Platform and auth | 00-platform (9), 01-auth (6), 09-observability (1), 12-rate-limiting (4), 15-ci-cd (1), 17-global-commerce (5), 18-ldap (3) |
+| M2 Catalog and cart | 00-platform (1), 02-catalog (5), 03-cart-coupons (6), 04-trending (1), 06-full-text-search (3), 17-global-commerce (2), 19-storefront-api (1) |
+| M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (3), 19-storefront-api (2) |
+| M4 Checkout and delivery | 00-platform (1), 04-trending (2), 10-checkout (5), 11-delivery (6), 17-global-commerce (1), 19-storefront-api (3) |
+| M5 Insights and AI | 04-trending (2), 05-ads (1), 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 15-ci-cd (4), 16-backlog (1), 17-global-commerce (1), 18-ldap (2) |
 
 ## Validation
 

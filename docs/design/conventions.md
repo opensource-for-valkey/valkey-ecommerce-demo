@@ -123,7 +123,7 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | Key | Type | TTL | Feature |
 |-----|------|-----|---------|
 | `user:<uuid>`, `product:<uuid>`, `category:<uuid>`, `vendor:<uuid>`, `order:<uuid>`, `ad:<uuid>`, `coupon:<CODE>`, `delivery:<trackingId>` | JSON read models with a `version` field | none | 00, 02, 03, 05, 10, 11 |
-| `category_tree` | Path Hash, path = `/<slug>/<slug>` | none | 02 |
+| `category_tree` | Path Hash, path = `/<slug>/<slug>/` (one trailing `/`, same reason as `ratelimit:rules`; the API strips it) | none | 02 |
 | `product_i18n:<uuid>` | JSON `{ "<locale>": {name, shortDescription, description, features} }`, projected from `product_translations` | none | 02 |
 | `category_i18n:<uuid>` | JSON `{ "<locale>": {name} }` | none | 02 |
 | `product_<lang>:<uuid>` | Search document for language `<lang>` in `SEARCH_LANGUAGES` (translated and folded text plus the filter fields; no vector) | none | 06 |
@@ -167,6 +167,9 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `geo:warehouses:<CC>` | Geo set of warehouses per country (11 uses it for the nearest-warehouse search in the destination country) | none | 11 |
 | `delivery_track:<trackingId>` | Stream of location pings, `MAXLEN ~ 10000` | 7 days after delivery | 11 |
 | `ratelimit:rules` | Path Hash; every path stored with one trailing `/` (`PHPREFIXES` matches bytes, so `/api/cart` would also match `/api/cartography`) | none | 12 |
+| `staff_session:<sha256(token)>` | Hash `uid role csrf createdAt ip` (staff signed in through LDAP) | field TTL 8 h, slid | 18 |
+| `staff_login_attempts:<sha256(uid)>` | Counter, `INCREX ... EX 900 ENX UBOUND 5` | 15 min | 18 |
+| `lock:job:ldap-acl-sync` | String lock (`SET NX PX`) | 60 s | 18 |
 | `rl:<subject>:<rulePath>:<windowStart>` | Counter (fixed window) | window | 12 |
 | `rl:<subject>:<rulePath>:log` | Sorted set (sliding-window log) | window | 12 |
 | `rl:<subject>:<rulePath>:tb` | Hash `tokens ts` (token bucket) | time to full + 1 s | 12 |
@@ -335,6 +338,9 @@ title: "[Auth] Sessions: create, validate with sliding TTL, logout"
 labels: [backend, feature:auth, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/03-valkey-clients"]
+estimate: 3
+start: 2026-12-21
+due: 2026-12-23
 ---
 ## Context
 ## Tests to write first (red)
@@ -343,7 +349,7 @@ depends_on: ["00-platform/03-valkey-clients"]
 ## Out of scope
 ```
 
-`scripts/create-issues.sh` reads these files and creates the issues with `gh issue create`. It is a dry run unless called with `--apply`.
+`estimate` (working days), `start` and `due` are written by `scripts/plan-schedule.sh` ([critical-path.md](critical-path.md)); edit `estimate` by hand when the default guess (tests / 3 + implementation steps / 4, between 1 and 5 days) is wrong, then re-run the script. `scripts/create-issues.sh` reads these files and creates the issues with `gh issue create`, adding the schedule to the body and the latest `due` of each milestone as its due date. It is a dry run unless called with `--apply`.
 
 ## 13. Diagrams
 

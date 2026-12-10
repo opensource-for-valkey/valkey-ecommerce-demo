@@ -3,6 +3,9 @@ title: "[Checkout] PaymentProvider flow: payment methods, payment with 3-D Secur
 labels: [backend, feature:checkout, postgres, concurrency, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["10-checkout/02-checkout-start", "17-global-commerce/02-money-and-fx", "17-global-commerce/05-payment-provider"]
+estimate: 5
+start: 2027-04-27
+due: 2027-05-03
 ---
 ## Context
 

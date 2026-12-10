@@ -3,6 +3,9 @@ title: "[Observability] logs:app stream handler and log-forwarder consumer: Open
 labels: [backend, feature:observability, valkey, opensearch, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/03-valkey-clients", "00-platform/07-job-queue", "17-global-commerce/11-log-privacy"]
+estimate: 5
+start: 2027-06-03
+due: 2027-06-09
 ---
 ## Context
 

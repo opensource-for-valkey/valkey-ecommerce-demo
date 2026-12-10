@@ -3,6 +3,9 @@ title: "[Delivery] Delivery zones and warehouses in Valkey, geohash probe, GET /
 labels: [backend, feature:delivery, valkey, geo, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["00-platform/03-valkey-clients", "00-platform/02-postgres-migrations", "17-global-commerce/01-reference-data-and-config"]
+estimate: 4
+start: 2027-04-14
+due: 2027-04-19
 ---
 ## Context
 

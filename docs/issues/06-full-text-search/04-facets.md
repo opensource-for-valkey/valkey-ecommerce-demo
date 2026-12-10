@@ -3,6 +3,9 @@ title: "[Search] Facets by brand, category and price range in /api/search and /a
 labels: [backend, feature:full-text-search, api, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["06-full-text-search/03-search-endpoint", "17-global-commerce/02-money-and-fx"]
+estimate: 3
+start: 2027-04-08
+due: 2027-04-12
 ---
 ## Context
 

@@ -3,6 +3,9 @@ title: "[Platform] Valkey GLIDE clients for valkey-state and valkey-cache, typed
 labels: [backend, feature:platform, valkey, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/01-backend-skeleton"]
+estimate: 5
+start: 2026-12-17
+due: 2026-12-23
 ---
 ## Context
 

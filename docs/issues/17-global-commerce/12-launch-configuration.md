@@ -3,6 +3,9 @@ title: "[Global] Launch configuration: EUR, USD, MXN, INR, JPY; English and Span
 labels: [backend, feature:global-commerce, i18n, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx", "02-catalog/04-product-writes", "06-full-text-search/07-language-indexes"]
+estimate: 4
+start: 2027-03-22
+due: 2027-03-25
 ---
 ## Context
 

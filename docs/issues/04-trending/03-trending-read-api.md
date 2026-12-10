@@ -3,6 +3,9 @@ title: "[Trending] GET /api/trending and /api/trending/:categoryId with 1h, 6h a
 labels: [backend, feature:trending, valkey, search, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["04-trending/02-trending-consumer-buckets", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
+estimate: 5
+start: 2027-05-10
+due: 2027-05-14
 ---
 ## Context
 

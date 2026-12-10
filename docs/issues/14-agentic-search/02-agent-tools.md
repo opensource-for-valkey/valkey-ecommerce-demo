@@ -3,6 +3,9 @@ title: "[Agent] Agent tools over 06/07/10/11 services: search_products, semantic
 labels: [backend, feature:agentic-search, tdd, valkey, search]
 milestone: "M5 Insights and AI"
 depends_on: ["14-agentic-search/01-agent-loop", "06-full-text-search/03-search-endpoint", "07-vector-search/02-semantic-search", "07-vector-search/03-similar-products", "10-checkout/01-stock-gate-and-reconciler", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/06-embedding-calibration"]
+estimate: 4
+start: 2027-05-28
+due: 2027-06-02
 ---
 ## Context
 

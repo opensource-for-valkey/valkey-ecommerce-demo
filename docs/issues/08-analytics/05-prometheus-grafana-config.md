@@ -3,6 +3,9 @@ title: "[Analytics] Prometheus scrape config and alert rules, Grafana dashboards
 labels: [backend, feature:analytics, ops, observability, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["08-analytics/03-business-collector-and-hot-keys"]
+estimate: 1
+start: 2027-07-08
+due: 2027-07-08
 ---
 ## Context
 

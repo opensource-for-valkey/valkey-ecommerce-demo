@@ -3,10 +3,13 @@ title: "[Global] Storefront: API prices with Intl, currency and language selecto
 labels: [backend, frontend, feature:global, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/07-consent", "02-catalog/02-catalog-read-api"]
+estimate: 3
+start: 2027-04-01
+due: 2027-04-05
 ---
 ## Context
 
-[17-global-commerce](../../design/features/17-global-commerce.md) section 5.12. The storefront formats prices in whole rupees with a fixed `en-IN` formatter and has constants for delivery (`49`, `999`) and GST (`0.18`). It must show the API's `{amount, currency}`, let the shopper choose a currency and a language, ask for consent and support right-to-left languages. Baseline before this issue: `CI=true npx react-scripts test --watchAll=false` passes (3 suites, 11 tests).
+[17-global-commerce](../../design/features/17-global-commerce.md) section 5.12. The storefront formats prices in whole rupees with a fixed `en-IN` formatter and has constants for delivery (`49`, `999`) and GST (`0.18`). It must show the API's `{amount, currency}`, let the shopper choose a currency and a language, ask for consent and support right-to-left languages. Baseline before this issue: the storefront runs on Vite 8 and Vitest; `npm test` passes (6 files, 27 tests) and `helper/currency.js` already converts the INR catalog to USD, EUR, MXN, INR and JPY with fixed demo rates. This issue replaces those rates with the API's prices.
 
 ## Tests to write first (red)
 

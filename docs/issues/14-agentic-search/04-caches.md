@@ -3,6 +3,9 @@ title: "[Agent] Semantic cache (idx:semcache), tool cache (agent_cache) and quer
 labels: [backend, feature:agentic-search, tdd, valkey, performance]
 milestone: "M5 Insights and AI"
 depends_on: ["14-agentic-search/03-conversation-and-endpoints", "07-vector-search/01-embedding-pipeline", "17-global-commerce/06-embedding-calibration", "17-global-commerce/03-viewer-context"]
+estimate: 4
+start: 2027-06-25
+due: 2027-06-30
 ---
 ## Context
 

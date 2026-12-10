@@ -3,6 +3,9 @@ title: "[Global] PaymentProvider interface, mock provider with 3-D Secure and si
 labels: [backend, feature:global, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["17-global-commerce/02-money-and-fx", "01-auth/02-sessions-and-csrf", "12-rate-limiting/02-fixed-window-middleware"]
+estimate: 3
+start: 2027-04-15
+due: 2027-04-19
 ---
 ## Context
 

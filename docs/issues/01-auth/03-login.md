@@ -3,6 +3,9 @@ title: "[Auth] Login: reserve an attempt with INCREX before bcrypt, enumeration-
 labels: [backend, feature:auth, tdd, valkey, security]
 milestone: "M1 Platform and auth"
 depends_on: ["01-auth/01-registration", "01-auth/02-sessions-and-csrf"]
+estimate: 4
+start: 2027-01-25
+due: 2027-01-28
 ---
 ## Context
 

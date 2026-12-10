@@ -3,6 +3,9 @@ title: "[Global] Money in minor units, currency conversion and the fx-sync job"
 labels: [backend, feature:global, tdd, valkey]
 milestone: "M1 Platform and auth"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "00-platform/02-postgres-migrations", "00-platform/03-valkey-clients"]
+estimate: 4
+start: 2027-01-04
+due: 2027-01-07
 ---
 ## Context
 

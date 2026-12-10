@@ -3,6 +3,9 @@ title: "[Analytics] idx:orders with confirmedAt, FT.AGGREGATE KPIs, admin analyt
 labels: [backend, feature:analytics, valkey, search, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["08-analytics/02-analytics-consumer-and-counters", "10-checkout/05-order-history-and-read-model", "17-global-commerce/02-money-and-fx"]
+estimate: 3
+start: 2027-06-29
+due: 2027-07-01
 ---
 ## Context
 

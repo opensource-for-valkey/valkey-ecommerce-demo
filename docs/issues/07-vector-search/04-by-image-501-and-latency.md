@@ -3,6 +3,9 @@ title: "[Vector] POST /api/search/by-image returns 501; nightly 10K-document vec
 labels: [backend, feature:vector-search, tdd, performance]
 milestone: "M3 Search and discovery"
 depends_on: ["07-vector-search/02-semantic-search"]
+estimate: 2
+start: 2027-04-13
+due: 2027-04-14
 ---
 ## Context
 

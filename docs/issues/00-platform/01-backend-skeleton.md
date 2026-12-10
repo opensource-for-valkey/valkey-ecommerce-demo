@@ -3,6 +3,9 @@ title: "[Platform] Backend skeleton: uv project, Flask app factory, settings, er
 labels: [backend, feature:platform, tdd]
 milestone: "M1 Platform and auth"
 depends_on: []
+estimate: 3
+start: 2026-12-14
+due: 2026-12-16
 ---
 ## Context
 

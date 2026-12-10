@@ -3,6 +3,9 @@ title: "[RateLimit] before_request limiter: PHPREFIXES rule lookup, INCREX fixed
 labels: [backend, feature:rate-limiting, tdd, valkey]
 milestone: "M1 Platform and auth"
 depends_on: ["12-rate-limiting/01-rules-and-sync", "01-auth/02-sessions-and-csrf"]
+estimate: 3
+start: 2027-01-18
+due: 2027-01-20
 ---
 ## Context
 

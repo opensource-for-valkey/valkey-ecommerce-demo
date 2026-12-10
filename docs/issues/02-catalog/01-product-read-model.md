@@ -3,6 +3,9 @@ title: "[Catalog] Product and category read models: ancestorIds, categoryPath, f
 labels: [backend, feature:catalog, valkey, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/06-projector", "00-platform/04-catalog-seed-postgres", "06-full-text-search/06-text-folding", "17-global-commerce/01-reference-data-and-config"]
+estimate: 5
+start: 2027-02-11
+due: 2027-02-17
 ---
 ## Context
 
@@ -18,7 +21,8 @@ Global model (ADR 0016): `price` is the base price in minor units of the base cu
 - [ ] Integration `test_product_read_model_matches_contract`: Pydantic contract plus the added fields; no `source`, no `inventory`.
 - [ ] Unit `test_image_url_has_one_slash`: `assets/products/abo/x.jpg` and `media/products/<id>/<uuid>.jpg` give `<origin>/<key>`; a key starting with `/` raises.
 - [ ] Integration `test_invalid_document_is_not_written`: a price that is not an integer is rejected by the mapper before `JSON.SET` (under `search.emulate-release 1.3.0` such a key would be dropped from the index).
-- [ ] Integration `test_category_tree_projection`: `PHPATHCOUNT category_tree` is 48 after the seed; `PHPREFIXES category_tree /furniture/chairs WITHVALUES` returns chairs then furniture.
+- [ ] Integration `test_category_tree_projection`: `PHPATHCOUNT category_tree` is 48 after the seed; `PHPREFIXES category_tree /furniture/chairs/ WITHVALUES` returns chairs then furniture. Every stored path ends with one `/` ([modules/path-hash.md](../../design/modules/path-hash.md) trap 1).
+- [ ] Integration `test_sibling_slug_prefix_is_not_an_ancestor`: with `/home-decor/rugs/` and `/home-decor/rugs-runners/` stored, the breadcrumbs of the second are `rugs-runners`, `home-decor` only.
 - [ ] Integration `test_parent_category_lists_descendants`: `@ancestorIds:{<furniture>}` returns 60, `@categoryId:{<furniture>}` 0.
 - [ ] Integration `test_every_card_field_present_in_every_document`: all 408 documents have `defaultLocale`, `priceOverrides`, `price.compareAt` and the other card paths.
 - [ ] Integration `test_seed_prices_are_minor_units`: `999` rupees is `99900`, the maximum is `8569900`, every product has `currency INR` and `default_locale en`; `test_seed_category_translations_cover_all_48_categories`.
@@ -30,7 +34,7 @@ Global model (ADR 0016): `price` is the base price in minor units of the base cu
 ## Implementation (green)
 
 - [ ] `features/catalog/mappers.py`: row to read model, `filter_attrs`, `image_url(settings.assets_base_url, object_key)`.
-- [ ] Category handler: `JSON.SET category:<uuid>`, `PHSET category_tree <path> FIELDS 4 id <id> name <name> icon <icon> sortOrder <n>`, `PHDEL` of old paths on a move.
+- [ ] Category handler: `JSON.SET category:<uuid>`, `PHSET category_tree <path>/ FIELDS 4 id <id> name <name> icon <icon> sortOrder <n>`, `PHDEL` of old paths on a move.
 - [ ] Typed wrappers used: `phset`, `phprefixes`, `phpathscan`, `phpathcount` (00-platform/03).
 - [ ] Projector: `product_i18n` and `category_i18n` writers; seed changes (prices, category translations); the projection query with `i18n` and `price_overrides` (02-catalog section 3.1).
 

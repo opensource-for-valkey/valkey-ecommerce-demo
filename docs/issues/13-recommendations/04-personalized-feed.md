@@ -3,6 +3,9 @@ title: "[Recs] Personalized feed: product-only blend, purchased exclusion, Bloom
 labels: [backend, feature:recommendations, valkey, search, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["13-recommendations/03-recently-viewed-and-trending-for-you", "07-vector-search/03-similar-products", "17-global-commerce/02-money-and-fx", "17-global-commerce/07-consent"]
+estimate: 5
+start: 2027-06-03
+due: 2027-06-09
 ---
 ## Context
 

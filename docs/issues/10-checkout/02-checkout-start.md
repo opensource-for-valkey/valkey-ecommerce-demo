@@ -3,6 +3,9 @@ title: "[Checkout] POST /api/checkout/start: idempotent, locked, repriced, reser
 labels: [backend, feature:checkout, valkey, postgres, concurrency, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["10-checkout/01-stock-gate-and-reconciler", "00-platform/05-outbox-relay", "11-delivery/01-zones-warehouses-serviceability", "03-cart-coupons/02-pricing-and-price-locks", "03-cart-coupons/05-apply-coupon", "01-auth/06-addresses", "17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/04-tax-and-shipping", "17-global-commerce/10-address-validation"]
+estimate: 5
+start: 2027-04-20
+due: 2027-04-26
 ---
 ## Context
 

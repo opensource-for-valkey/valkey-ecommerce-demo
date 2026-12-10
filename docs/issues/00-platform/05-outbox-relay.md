@@ -3,6 +3,9 @@ title: "[Platform] Transactional outbox relay: PostgreSQL outbox to Valkey Strea
 labels: [backend, feature:platform, valkey, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/03-valkey-clients"]
+estimate: 3
+start: 2026-12-28
+due: 2026-12-30
 ---
 ## Context
 

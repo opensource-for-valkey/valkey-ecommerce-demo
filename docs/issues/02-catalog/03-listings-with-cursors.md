@@ -3,6 +3,9 @@ title: "[Catalog] Product listings with filters and Search 1.3 cursor pagination
 labels: [backend, feature:catalog, valkey, search, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["02-catalog/01-product-read-model", "02-catalog/02-catalog-read-api", "06-full-text-search/01-index-and-settings", "06-full-text-search/02-query-builder", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
+estimate: 5
+start: 2027-03-02
+due: 2027-03-08
 ---
 ## Context
 

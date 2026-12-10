@@ -3,6 +3,9 @@ title: "[Global] Consent: cookie, POST /api/consent, consent.allows, withdrawal 
 labels: [backend, feature:global, tdd, valkey]
 milestone: "M2 Catalog and cart"
 depends_on: ["17-global-commerce/03-viewer-context", "01-auth/02-sessions-and-csrf", "00-platform/07-job-queue"]
+estimate: 4
+start: 2027-02-09
+due: 2027-02-12
 ---
 ## Context
 

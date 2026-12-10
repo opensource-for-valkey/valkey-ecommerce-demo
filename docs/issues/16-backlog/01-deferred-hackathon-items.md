@@ -3,6 +3,7 @@ title: "[Backlog] Items deferred in v1: image search, review text, ad segments, 
 labels: [backlog, tdd]
 milestone: "M5 Insights and AI"
 depends_on: []
+estimate: 1
 ---
 ## Context
 

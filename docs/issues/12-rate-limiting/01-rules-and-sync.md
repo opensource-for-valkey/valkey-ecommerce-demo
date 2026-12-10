@@ -3,6 +3,9 @@ title: "[RateLimit] rate_limit_rules seed (nine rules with algorithm) and CronJo
 labels: [backend, feature:rate-limiting, tdd, valkey, database]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/03-valkey-clients"]
+estimate: 3
+start: 2027-01-13
+due: 2027-01-15
 ---
 ## Context
 

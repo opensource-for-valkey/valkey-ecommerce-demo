@@ -3,6 +3,9 @@ title: "[Auth] Registration with bcrypt cost 12, password policy, global profile
 labels: [backend, feature:auth, tdd, database, security]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/05-outbox-relay", "17-global-commerce/01-reference-data-and-config", "17-global-commerce/03-viewer-context", "17-global-commerce/10-address-validation"]
+estimate: 5
+start: 2027-01-18
+due: 2027-01-22
 ---
 ## Context
 

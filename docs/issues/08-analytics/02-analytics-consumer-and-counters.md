@@ -3,6 +3,9 @@ title: "[Analytics] analytics consumer group and per-request recording: time-buc
 labels: [backend, feature:analytics, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["00-platform/06-projector", "10-checkout/03-payment-and-confirm", "04-trending/01-interaction-events-api", "03-cart-coupons/01-cart-items", "17-global-commerce/02-money-and-fx", "17-global-commerce/07-consent"]
+estimate: 4
+start: 2027-06-03
+due: 2027-06-08
 ---
 ## Context
 

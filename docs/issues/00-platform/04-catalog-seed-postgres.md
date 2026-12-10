@@ -3,6 +3,9 @@ title: "[Platform] Seed the ABO catalog into PostgreSQL (idempotent, keeps IDs)"
 labels: [backend, feature:platform, catalog, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/02-postgres-migrations", "17-global-commerce/01-reference-data-and-config"]
+estimate: 5
+start: 2027-01-04
+due: 2027-01-08
 ---
 ## Context
 

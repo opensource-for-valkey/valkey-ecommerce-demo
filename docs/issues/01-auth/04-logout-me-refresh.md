@@ -3,6 +3,9 @@ title: "[Auth] Logout, GET /api/auth/me, POST /api/auth/refresh and concurrent s
 labels: [backend, feature:auth, tdd, valkey]
 milestone: "M1 Platform and auth"
 depends_on: ["01-auth/02-sessions-and-csrf", "01-auth/03-login"]
+estimate: 4
+start: 2027-01-29
+due: 2027-02-03
 ---
 ## Context
 

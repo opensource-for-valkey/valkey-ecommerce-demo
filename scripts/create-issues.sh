@@ -6,6 +6,9 @@
 #   scripts/create-issues.sh --repo OWNER/REPO --apply --yes   # same, without the confirmation prompt
 #   scripts/create-issues.sh --repo OWNER/REPO --relink   # sync title, milestone and body of existing issues (dependencies as #number)
 #
+# Bodies end with the schedule from the draft (estimate, start, due: written by scripts/plan-schedule.sh),
+# and each milestone's due date is set to the latest due date of its drafts, with --apply and --relink.
+#
 # Idempotent: created issue numbers are recorded in docs/issues/.created-OWNER-REPO.json and
 # drafts already listed there are skipped. Needs gh (authenticated, issues: write on the repo),
 # gum and python3. Draft format: docs/design/conventions.md, section 12.
@@ -71,7 +74,8 @@ for path in sorted(root.glob('[0-9][0-9]-*/[0-9][0-9]-*.md')):
     key = f'{path.parent.name}/{path.stem}'
     print(json.dumps({'key': key, 'file': str(path.relative_to(root.parent.parent)),
                       'title': meta['title'], 'labels': meta['labels'], 'milestone': meta['milestone'],
-                      'depends_on': meta.get('depends_on', []), 'body': m.group(2).strip()}))
+                      'depends_on': meta.get('depends_on', []), 'body': m.group(2).strip(),
+                      'estimate': meta.get('estimate', ''), 'start': meta.get('start', ''), 'due': meta.get('due', '')}))
 PY
 }
 
@@ -110,6 +114,18 @@ if [[ $APPLY -eq 1 ]]; then
   done
 fi
 
+set_milestone_dates() {  # due date of each milestone = latest draft due date in it
+  local ms due number
+  while IFS=$'\t' read -r ms due; do
+    [[ -z "$due" ]] && continue
+    number="$(gh api "repos/$REPO/milestones?state=all&per_page=100" --jq ".[] | select(.title == \"$ms\") | .number")"
+    [[ -z "$number" ]] && continue
+    gh api -X PATCH "repos/$REPO/milestones/$number" -f due_on="${due}T23:59:59Z" >/dev/null
+    gum log --level info "milestone  $ms due $due"
+  done < <(for d in "${DRAFTS[@]}"; do printf '%s\t%s\n' "$(field "$d" milestone)" "$(field "$d" due)"; done |
+           sort -t$'\t' -k1,1 -k2,2r | awk -F'\t' '!seen[$1]++')
+}
+
 build_body() {  # $1 = draft JSON; prints the issue body
   local d="$1" deps="" dep n body
   while IFS= read -r dep; do
@@ -120,6 +136,9 @@ build_body() {  # $1 = draft JSON; prints the issue body
   body="$(field "$d" body)"
   body+=$'\n\n---\n'
   [[ -n "$deps" ]] && body+=$'**Depends on**\n'"$deps"$'\n'
+  if [[ -n "$(field "$d" due)" ]]; then
+    body+="**Schedule**: start $(field "$d" start), due $(field "$d" due) ($(field "$d" estimate) working days; plan in \`docs/design/critical-path.md\`)"$'\n\n'
+  fi
   body+="Source: \`$(field "$d" file)\`"
   printf '%s' "$body"
 }
@@ -134,6 +153,7 @@ if [[ $RELINK -eq 1 ]]; then
     gum log --level info "relinked  #$number"
     fixed=$((fixed + 1))
   done
+  set_milestone_dates
   gum style --foreground 99 "Done: $fixed issue bodies relinked."
   exit 0
 fi
@@ -164,4 +184,5 @@ for d in "${DRAFTS[@]}"; do
   created=$((created + 1))
 done
 
+[[ $APPLY -eq 1 ]] && set_milestone_dates
 gum style --foreground 99 "Done: $created created, $skipped already existed."

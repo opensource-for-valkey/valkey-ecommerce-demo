@@ -3,6 +3,9 @@ title: "[Trending] trending consumer group: 5-minute and hourly bucket sorted se
 labels: [backend, feature:trending, valkey, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["04-trending/01-interaction-events-api", "00-platform/05-outbox-relay", "10-checkout/03-payment-and-confirm"]
+estimate: 4
+start: 2027-05-04
+due: 2027-05-07
 ---
 ## Context
 

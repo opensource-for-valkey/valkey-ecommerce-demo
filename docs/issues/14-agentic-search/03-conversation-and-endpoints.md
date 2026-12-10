@@ -3,6 +3,9 @@ title: "[Agent] Conversation memory (conv_append.lua) and POST /api/agent/search
 labels: [backend, feature:agentic-search, tdd, valkey, security]
 milestone: "M5 Insights and AI"
 depends_on: ["14-agentic-search/02-agent-tools", "01-auth/02-sessions-and-csrf", "12-rate-limiting/04-sliding-and-token-bucket", "17-global-commerce/03-viewer-context"]
+estimate: 4
+start: 2027-06-10
+due: 2027-06-15
 ---
 ## Context
 

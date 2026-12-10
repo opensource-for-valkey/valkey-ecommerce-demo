@@ -3,6 +3,9 @@ title: "[Global] TaxProvider with table provider, and shipping fee by destinatio
 labels: [backend, feature:global, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx"]
+estimate: 2
+start: 2027-01-14
+due: 2027-01-15
 ---
 ## Context
 

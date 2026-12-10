@@ -3,6 +3,9 @@ title: "[RateLimit] Client IP: trust CloudFront-Viewer-Address only with the ori
 labels: [backend, feature:rate-limiting, tdd, security]
 milestone: "M1 Platform and auth"
 depends_on: ["12-rate-limiting/02-fixed-window-middleware"]
+estimate: 2
+start: 2027-01-26
+due: 2027-01-27
 ---
 ## Context
 

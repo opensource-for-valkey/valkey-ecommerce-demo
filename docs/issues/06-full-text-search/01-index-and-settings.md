@@ -3,6 +3,9 @@ title: "[Search] idx:products and per-language index schema, SEARCH_INDEX and SE
 labels: [backend, feature:full-text-search, valkey, security, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/03-valkey-clients", "02-catalog/01-product-read-model"]
+estimate: 4
+start: 2027-02-18
+due: 2027-02-23
 ---
 ## Context
 

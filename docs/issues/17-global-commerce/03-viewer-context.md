@@ -3,6 +3,9 @@ title: "[Global] Viewer context: country, currency, locale, timezone, preference
 labels: [backend, feature:global, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx", "01-auth/02-sessions-and-csrf"]
+estimate: 4
+start: 2027-01-08
+due: 2027-01-13
 ---
 ## Context
 

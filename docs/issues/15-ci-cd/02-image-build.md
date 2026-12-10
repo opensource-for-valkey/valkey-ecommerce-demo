@@ -3,6 +3,9 @@ title: "[CI/CD] images.yml: native arm64 + amd64 build, GHCR push by digest, SBO
 labels: [ci, feature:ci-cd]
 milestone: "M5 Insights and AI"
 depends_on: ["15-ci-cd/01-ci-workflow"]
+estimate: 2
+start: 2027-06-25
+due: 2027-06-28
 ---
 ## Context
 

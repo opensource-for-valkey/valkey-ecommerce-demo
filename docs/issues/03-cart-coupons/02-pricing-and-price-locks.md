@@ -3,6 +3,9 @@ title: "[Cart] Real-time cart pricing in minor units: read-model prices, 15-minu
 labels: [backend, feature:cart-coupons, tdd, valkey]
 milestone: "M2 Catalog and cart"
 depends_on: ["03-cart-coupons/01-cart-items", "03-cart-coupons/06-cart-currency", "00-platform/06-projector", "17-global-commerce/02-money-and-fx"]
+estimate: 3
+start: 2027-03-09
+due: 2027-03-11
 ---
 ## Context
 

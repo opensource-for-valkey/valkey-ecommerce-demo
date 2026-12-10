@@ -3,6 +3,9 @@ title: "[Cart] Cart hash with cart_upsert.lua: add, update, remove, clear (qty 1
 labels: [backend, feature:cart-coupons, tdd, valkey]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/03-valkey-clients", "01-auth/02-sessions-and-csrf", "02-catalog/01-product-read-model", "04-trending/01-interaction-events-api", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
+estimate: 4
+start: 2027-02-25
+due: 2027-03-02
 ---
 ## Context
 

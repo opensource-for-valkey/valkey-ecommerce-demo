@@ -3,6 +3,9 @@ title: "[Observability] alerting consumer group: hourly error buckets errors:h:<
 labels: [backend, feature:observability, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["09-observability/02-log-stream-and-opensearch-forwarder"]
+estimate: 2
+start: 2027-06-23
+due: 2027-06-24
 ---
 ## Context
 

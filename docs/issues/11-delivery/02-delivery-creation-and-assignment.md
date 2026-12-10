@@ -3,6 +3,9 @@ title: "[Delivery] Create a delivery on order.confirmed from the nearest warehou
 labels: [backend, feature:delivery, valkey, postgres, geo, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["11-delivery/01-zones-warehouses-serviceability", "10-checkout/03-payment-and-confirm", "00-platform/07-job-queue", "00-platform/05-outbox-relay"]
+estimate: 4
+start: 2027-05-04
+due: 2027-05-07
 ---
 ## Context
 

@@ -3,6 +3,9 @@ title: "[Platform] Job queue on Valkey Streams with retries, delayed jobs and de
 labels: [backend, feature:platform, valkey, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/03-valkey-clients"]
+estimate: 2
+start: 2027-01-11
+due: 2027-01-12
 ---
 ## Context
 

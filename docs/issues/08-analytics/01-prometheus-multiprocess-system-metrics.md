@@ -3,6 +3,9 @@ title: "[Analytics] System metrics with prometheus_client multiprocess mode unde
 labels: [backend, feature:analytics, observability, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["00-platform/01-backend-skeleton", "00-platform/03-valkey-clients"]
+estimate: 3
+start: 2027-06-09
+due: 2027-06-11
 ---
 ## Context
 

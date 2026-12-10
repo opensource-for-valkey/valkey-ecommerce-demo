@@ -3,6 +3,9 @@ title: "[Auth] Session store: HSETEX create, HGETEX sliding validation of all fi
 labels: [backend, feature:auth, tdd, valkey, security]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/03-valkey-clients"]
+estimate: 5
+start: 2026-12-28
+due: 2027-01-05
 ---
 ## Context
 

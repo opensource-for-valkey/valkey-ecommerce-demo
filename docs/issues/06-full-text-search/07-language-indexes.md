@@ -3,6 +3,9 @@ title: "[Search] Per-language search documents, search_index_for(locale), stop w
 labels: [backend, feature:full-text-search, i18n, valkey, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["06-full-text-search/01-index-and-settings", "06-full-text-search/02-query-builder", "02-catalog/01-product-read-model", "17-global-commerce/01-reference-data-and-config"]
+estimate: 3
+start: 2027-03-17
+due: 2027-03-19
 ---
 ## Context
 

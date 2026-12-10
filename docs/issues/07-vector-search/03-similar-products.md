@@ -3,6 +3,9 @@ title: "[Vector] similar() service and GET /api/products/:id/similar: same-categ
 labels: [backend, feature:vector-search, api, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["07-vector-search/01-embedding-pipeline", "06-full-text-search/01-index-and-settings", "02-catalog/02-catalog-read-api"]
+estimate: 2
+start: 2027-03-30
+due: 2027-03-31
 ---
 ## Context
 

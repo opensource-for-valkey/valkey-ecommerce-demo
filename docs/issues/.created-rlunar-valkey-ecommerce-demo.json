@@ -9,6 +9,7 @@
  "00-platform/08-notifications-sse": 8,
  "00-platform/09-local-dev-stack": 9,
  "00-platform/10-notification-consumer": 10,
+ "00-platform/11-bundle-conformance-suite": 104,
  "01-auth/01-registration": 11,
  "01-auth/02-sessions-and-csrf": 12,
  "01-auth/03-login": 13,
@@ -101,5 +102,16 @@
  "17-global-commerce/09-frontend-global": 100,
  "17-global-commerce/10-address-validation": 101,
  "17-global-commerce/11-log-privacy": 102,
- "17-global-commerce/12-launch-configuration": 103
+ "17-global-commerce/12-launch-configuration": 103,
+ "18-ldap/01-openldap-service": 105,
+ "18-ldap/02-valkey-ldap-module-and-acl-sync": 106,
+ "18-ldap/03-staff-sign-in": 107,
+ "18-ldap/04-ldap-observability": 108,
+ "18-ldap/05-ldap-on-kubernetes": 109,
+ "19-storefront-api/01-api-client-and-auth": 110,
+ "19-storefront-api/02-catalog-and-search": 111,
+ "19-storefront-api/03-cart-and-coupons": 112,
+ "19-storefront-api/04-checkout-orders-profile": 113,
+ "19-storefront-api/05-delivery-tracking-sse": 114,
+ "19-storefront-api/06-trending-and-e2e": 115
 }

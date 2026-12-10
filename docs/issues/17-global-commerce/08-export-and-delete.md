@@ -3,6 +3,9 @@ title: "[Global] Personal data export, account deletion and the pii-purge job"
 labels: [backend, feature:global, tdd, valkey, security]
 milestone: "M5 Insights and AI"
 depends_on: ["17-global-commerce/07-consent", "01-auth/03-login", "00-platform/05-outbox-relay", "00-platform/07-job-queue", "00-platform/08-notifications-sse", "00-platform/09-local-dev-stack", "10-checkout/03-payment-and-confirm", "11-delivery/02-delivery-creation-and-assignment"]
+estimate: 4
+start: 2027-05-28
+due: 2027-06-02
 ---
 ## Context
 

@@ -3,6 +3,9 @@ title: "[Trending] Interaction events API: validate views, append to events:inte
 labels: [backend, feature:trending, valkey, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/03-valkey-clients", "00-platform/05-outbox-relay", "00-platform/06-projector", "02-catalog/01-product-read-model", "17-global-commerce/03-viewer-context", "17-global-commerce/07-consent"]
+estimate: 5
+start: 2027-02-18
+due: 2027-02-24
 ---
 ## Context
 

@@ -3,6 +3,9 @@ title: "[Global] Address validation: postal code per country and E.164 phone num
 labels: [backend, feature:global, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["17-global-commerce/01-reference-data-and-config"]
+estimate: 2
+start: 2027-01-11
+due: 2027-01-12
 ---
 ## Context
 

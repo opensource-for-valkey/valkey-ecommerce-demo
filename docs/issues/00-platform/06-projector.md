@@ -3,6 +3,9 @@ title: "[Platform] Projector: version-guarded Valkey JSON read models and rebuil
 labels: [backend, feature:platform, valkey, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/05-outbox-relay"]
+estimate: 3
+start: 2027-01-06
+due: 2027-01-08
 ---
 ## Context
 
