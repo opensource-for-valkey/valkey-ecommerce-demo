@@ -10,7 +10,7 @@ const FooterTwo = () => {
                         <div className="footer-item__logo">
                             <Link to="/">
                                 {" "}
-                                <img src="assets/images/logo/logo-two-black.png" alt="" />
+                                <span className="brand-logo"><img src="/assets/images/logo/valkey-horizontal-color-light.svg" alt="Valkey" /><span className="brand-logo__market">Market</span></span>
                             </Link>
                         </div>
                         <p className="mb-24">
@@ -233,13 +233,13 @@ const FooterTwo = () => {
                     </div>
                     <div className="footer-item">
                         <h6 className="">Shop on The Go</h6>
-                        <p className="mb-16">Valkey App is available. Get it now</p>
+                        <p className="mb-16">The ValkeyMarket app is on its way.</p>
                         <div className="flex-align gap-8 my-32">
                             <Link to="/https://www.apple.com/store" className="">
-                                <img src="assets/images/thumbs/store-img1.png" alt="" />
+                                <img src="/assets/images/catalog/app-ios-soon.svg" alt="iOS app coming soon" />
                             </Link>
                             <Link to="/https://play.google.com/store/apps?hl=en" className="">
-                                <img src="assets/images/thumbs/store-img2.png" alt="" />
+                                <img src="/assets/images/catalog/app-android-soon.svg" alt="Android app coming soon" />
                             </Link>
                         </div>
                         <ul className="flex-align gap-16">

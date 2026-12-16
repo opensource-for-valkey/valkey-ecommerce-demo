@@ -1,9 +1,11 @@
 import React, { useEffect } from "react";
 import Slider from "react-slick";
-import { WOW } from "wowjs";
+import { WOW } from "../helper/wow";
 import "animate.css";
 import { Link } from "react-router-dom";
+import { useBannerProducts } from '../helper/catalog'
 const BannerThree = () => {
+    const B = useBannerProducts('BannerThree', 3, { categories: ['shoes', 'jewelry', 'bags-travel'], deals: true });
   useEffect(() => {
     const wow = new WOW({
       live: false,
@@ -101,7 +103,7 @@ const BannerThree = () => {
                 <div className='col-lg-6'>
                   <div className='span3'>
                     <span className='text-white mb-8 h6 wow bounceIn'>
-                      UP TO 50% OFF
+                      {B[0].discount ? `UP TO ${B[0].discount}% OFF` : "NEW IN"}
                     </span>
                     <h1 className='text-white display-one wow '>
                       New
@@ -110,16 +112,15 @@ const BannerThree = () => {
                         data-wow-duration='2s'
                         data-wow-delay='.5s'
                       >
-                        Style
+                        {B[0].category}
                       </span>{" "}
                       Just For You.
                     </h1>
                     <p className='text-white max-w-472 text-2xl mb-24 wow bounceInUp'>
-                      You appear ordinary if you dress simply. We are able to
-                      help you.
+                      {B[0].shortName}, now {B[0].price}.
                     </p>
                     <Link
-                      to='/shop'
+                      to={B[0].url}
                       className='btn btn-outline-white d-inline-flex align-items-center rounded-pill gap-8 mt-lg-4 mt-sm-1 wow bounceIn'
                       tabIndex={0}
                     >
@@ -142,7 +143,7 @@ const BannerThree = () => {
                     data-tilt-scale='1.06'
                   >
                     <img
-                      src='assets/images/thumbs/banner-three-img1.png'
+                      src={B[0].img} style={{ '--slot-w': '613px', '--slot-h': '624px' }}
                       alt=''
                     />
                   </div>
@@ -154,7 +155,7 @@ const BannerThree = () => {
                 <div className='col-lg-6'>
                   <div className=''>
                     <span className='text-white mb-8 h6 wow bounceIn'>
-                      UP TO 50% OFF
+                      {B[1].discount ? `UP TO ${B[1].discount}% OFF` : "NEW IN"}
                     </span>
                     <h1 className='text-white display-one wow '>
                       New
@@ -163,16 +164,15 @@ const BannerThree = () => {
                         data-wow-duration='2s'
                         data-wow-delay='.5s'
                       >
-                        Style
+                        {B[1].category}
                       </span>
                       Just For You.
                     </h1>
                     <p className='text-white max-w-472 text-2xl'>
-                      You appear ordinary if you dress simply. We are able to
-                      help you.
+                      {B[1].shortName}, now {B[1].price}.
                     </p>
                     <Link
-                      to='/shop'
+                      to={B[1].url}
                       className='btn btn-outline-white d-inline-flex align-items-center rounded-pill gap-8 mt-48 wow bounceIn'
                       tabIndex={0}
                     >
@@ -196,7 +196,7 @@ const BannerThree = () => {
                     data-tilt-scale='1.06'
                   >
                     <img
-                      src='assets/images/thumbs/banner-three-img2.png'
+                      src={B[1].img} style={{ '--slot-w': '545px', '--slot-h': '623px' }}
                       alt=''
                     />
                   </div>
@@ -208,7 +208,7 @@ const BannerThree = () => {
                 <div className='col-lg-6'>
                   <div className=''>
                     <span className='text-white mb-8 h6 wow bounceIn'>
-                      UP TO 50% OFF
+                      {B[2].discount ? `UP TO ${B[2].discount}% OFF` : "NEW IN"}
                     </span>
                     <h1 className='text-white display-one wow '>
                       New
@@ -217,16 +217,15 @@ const BannerThree = () => {
                         data-wow-duration='2s'
                         data-wow-delay='.5s'
                       >
-                        Style
+                        {B[2].category}
                       </span>{" "}
                       Just For You.
                     </h1>
                     <p className='text-white max-w-472 text-2xl'>
-                      You appear ordinary if you dress simply. We are able to
-                      help you.
+                      {B[2].shortName}, now {B[2].price}.
                     </p>
                     <Link
-                      to='/shop'
+                      to={B[2].url}
                       className='btn btn-outline-white d-inline-flex align-items-center rounded-pill gap-8 mt-48 wow bounceIn'
                       tabIndex={0}
                     >
@@ -250,7 +249,7 @@ const BannerThree = () => {
                     data-tilt-scale='1.06'
                   >
                     <img
-                      src='assets/images/thumbs/banner-three-img3.png'
+                      src={B[2].img} style={{ '--slot-w': '633px', '--slot-h': '623px' }}
                       alt=''
                     />
                   </div>

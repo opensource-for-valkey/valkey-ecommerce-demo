@@ -1,8 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useCatalogProducts } from '../helper/catalog'
+import { useCatalogVendors } from '../helper/catalog'
 
 const TopVendorsTwo = () => {
+    const V = useCatalogVendors(4);
+    const P = useCatalogProducts('TopVendorsTwo', 24);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (
@@ -63,11 +67,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[0].logo}
+                                        alt={V[0].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Organic Market</h6>
+                                    <h6 className="title mt-32 text-lg">{V[0].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -83,7 +87,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img1.png"
+                                                        src={P[0].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -91,7 +95,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img2.png"
+                                                        src={P[1].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -99,7 +103,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img3.png"
+                                                        src={P[2].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -107,7 +111,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img4.png"
+                                                        src={P[3].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -115,7 +119,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img5.png"
+                                                        src={P[4].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -123,7 +127,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img6.png"
+                                                        src={P[5].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -137,11 +141,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[1].logo}
+                                        alt={V[1].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Best Buy</h6>
+                                    <h6 className="title mt-32 text-lg">{V[1].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -156,7 +160,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img6.png"
+                                                        src={P[6].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -164,7 +168,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img7.png"
+                                                        src={P[7].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -172,7 +176,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img8.png"
+                                                        src={P[8].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -180,7 +184,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img9.png"
+                                                        src={P[9].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -188,7 +192,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img10.png"
+                                                        src={P[10].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -196,7 +200,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img11.png"
+                                                        src={P[11].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -210,11 +214,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[2].logo}
+                                        alt={V[2].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Organic Market</h6>
+                                    <h6 className="title mt-32 text-lg">{V[2].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -229,7 +233,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img1.png"
+                                                        src={P[12].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -237,7 +241,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img2.png"
+                                                        src={P[13].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -245,7 +249,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img3.png"
+                                                        src={P[14].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -253,7 +257,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img4.png"
+                                                        src={P[15].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -261,7 +265,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img5.png"
+                                                        src={P[16].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -269,7 +273,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img6.png"
+                                                        src={P[17].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -283,11 +287,11 @@ const TopVendorsTwo = () => {
                             <div className="vendor-card text-center px-16 pb-24">
                                 <div className="">
                                     <img
-                                        src="assets/images/thumbs/vendor-logo1.png"
-                                        alt=""
+                                        src={V[3].logo}
+                                        alt={V[3].name}
                                         className="vendor-card__logo m-12"
                                     />
-                                    <h6 className="title mt-32 text-lg">Best Buy</h6>
+                                    <h6 className="title mt-32 text-lg">{V[3].name}</h6>
                                     <div className="flex-align gap-6 justify-content-center">
                                         <span className="text-lg fw-medium text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
@@ -302,7 +306,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img6.png"
+                                                        src={P[18].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -310,7 +314,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img7.png"
+                                                        src={P[19].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -318,7 +322,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img8.png"
+                                                        src={P[20].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -326,7 +330,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img9.png"
+                                                        src={P[21].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -334,7 +338,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img10.png"
+                                                        src={P[22].img}
                                                         alt=""
                                                     />
                                                 </div>
@@ -342,7 +346,7 @@ const TopVendorsTwo = () => {
                                             <div className="">
                                                 <div className="vendor-card__item bg-white rounded-circle flex-center">
                                                     <img
-                                                        src="assets/images/thumbs/vendor-two-img11.png"
+                                                        src={P[23].img}
                                                         alt=""
                                                     />
                                                 </div>

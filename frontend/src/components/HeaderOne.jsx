@@ -1,8 +1,12 @@
+import AccountLabel from './AccountLabel';
+import { setCurrency, useCurrency } from '../helper/currency';
 import React, { useEffect, useState } from "react";
 import query from "jquery";
 import { Link, NavLink } from "react-router-dom";
+import { useShop } from '../helper/shop'
 
 const HeaderOne = () => {
+    const { cartCount, wishlistCount } = useShop();
   const [scroll, setScroll] = useState(false);
   useEffect(() => {
     window.onscroll = () => {
@@ -30,9 +34,9 @@ const HeaderOne = () => {
   };
 
   // Set the default currency
-  const [selectedCurrency, setSelectedCurrency] = useState("USD");
+  const selectedCurrency = useCurrency();
   const handleCurrencyChange = (currency) => {
-    setSelectedCurrency(currency);
+    setCurrency(currency);
   };
 
   // Mobile menu support
@@ -111,7 +115,7 @@ const HeaderOne = () => {
         </button>
         <div className='mobile-menu__inner'>
           <Link to='/' className='mobile-menu__logo'>
-            <img src='assets/images/logo/logo.png' alt='Logo' />
+            <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
           </Link>
           <div className='mobile-menu__menu'>
             {/* Nav Menu Start */}
@@ -575,77 +579,63 @@ const HeaderOne = () => {
                     <Link
                       to='#'
                       className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                      onClick={() => handleCurrencyChange("Yen")}
+                      onClick={() => handleCurrencyChange("JPY")}
                     >
                       <img
                         src='assets/images/thumbs/flag2.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
-                      Yen
+                      JPY
                     </Link>
                   </li>
                   <li>
                     <Link
                       to='#'
                       className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                      onClick={() => handleCurrencyChange("Franc")}
+                      onClick={() => handleCurrencyChange("MXN")}
                     >
                       <img
                         src='assets/images/thumbs/flag3.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
-                      Franc
+                      MXN
                     </Link>
                   </li>
                   <li>
                     <Link
                       to='#'
                       className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                      onClick={() => handleCurrencyChange("EURO")}
+                      onClick={() => handleCurrencyChange("EUR")}
                     >
                       <img
                         src='assets/images/thumbs/flag4.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
-                      EURO
+                      EUR
                     </Link>
                   </li>
                   <li>
                     <Link
                       to='#'
                       className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                      onClick={() => handleCurrencyChange("BDT")}
+                      onClick={() => handleCurrencyChange("INR")}
                     >
                       <img
                         src='assets/images/thumbs/flag6.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
-                      BDT
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to='#'
-                      className='hover-bg-gray-100 text-gray-500 text-xs py-6 px-16 flex-align gap-8 rounded-0'
-                      onClick={() => handleCurrencyChange("WON")}
-                    >
-                      <img
-                        src='assets/images/thumbs/flag5.png'
-                        alt=''
-                        className='w-16 h-12 rounded-4 border border-gray-100'
-                      />
-                      WON
+                      INR
                     </Link>
                   </li>
                 </ul>
               </li>
               <li className='border-right-item'>
                 <Link
-                  to='/account'
+                  to='/profile'
                   className='text-white text-sm py-8 flex-align gap-6'
                 >
                   <span className='icon text-md d-flex'>
@@ -653,7 +643,7 @@ const HeaderOne = () => {
                     <i className='ph ph-user-circle' />{" "}
                   </span>
                   <span className='hover-text-decoration-underline'>
-                    My Account
+                    {<AccountLabel guest="My Account" />}
                   </span>
                 </Link>
               </li>
@@ -669,7 +659,7 @@ const HeaderOne = () => {
             {/* Logo Start */}
             <div className='logo'>
               <Link to='/' className='link'>
-                <img src='assets/images/logo/logo.png' alt='Logo' />
+                <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
               </Link>
             </div>
             {/* Logo End  */}
@@ -755,9 +745,7 @@ const HeaderOne = () => {
                 <Link to='/wishlist' className='flex-align gap-4 item-hover'>
                   <span className='text-2xl text-gray-700 d-flex position-relative me-6 mt-6 item-hover__text'>
                     <i className='ph ph-heart' />
-                    <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>
-                      2
-                    </span>
+                    {wishlistCount > 0 && <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>{wishlistCount}</span>}
                   </span>
                   <span className='text-md text-gray-500 item-hover__text d-none d-lg-flex'>
                     Wishlist
@@ -766,9 +754,7 @@ const HeaderOne = () => {
                 <Link to='/cart' className='flex-align gap-4 item-hover'>
                   <span className='text-2xl text-gray-700 d-flex position-relative me-6 mt-6 item-hover__text'>
                     <i className='ph ph-shopping-cart-simple' />
-                    <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>
-                      2
-                    </span>
+                    {cartCount > 0 && <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>{cartCount}</span>}
                   </span>
                   <span className='text-md text-gray-500 item-hover__text d-none d-lg-flex'>
                     Cart
@@ -824,7 +810,7 @@ const HeaderOne = () => {
                   {/* Logo Start */}
                   <div className='logo px-16 d-lg-none d-block'>
                     <Link to='/' className='link'>
-                      <img src='assets/images/logo/logo.png' alt='Logo' />
+                      <span className="brand-logo"><img src='/assets/images/logo/valkey-horizontal-color.svg' alt='Valkey' /><span className="brand-logo__market">Market</span></span>
                     </Link>
                   </div>
                   {/* Logo End */}
@@ -1472,9 +1458,7 @@ const HeaderOne = () => {
                   <Link to='/wishlist' className='flex-align gap-4 item-hover'>
                     <span className='text-2xl text-gray-700 d-flex position-relative me-6 mt-6 item-hover__text'>
                       <i className='ph ph-heart' />
-                      <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>
-                        2
-                      </span>
+                      {wishlistCount > 0 && <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>{wishlistCount}</span>}
                     </span>
                     <span className='text-md text-gray-500 item-hover__text d-none d-lg-flex'>
                       Wishlist
@@ -1483,9 +1467,7 @@ const HeaderOne = () => {
                   <Link to='/cart' className='flex-align gap-4 item-hover'>
                     <span className='text-2xl text-gray-700 d-flex position-relative me-6 mt-6 item-hover__text'>
                       <i className='ph ph-shopping-cart-simple' />
-                      <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>
-                        2
-                      </span>
+                      {cartCount > 0 && <span className='w-16 h-16 flex-center rounded-circle bg-main-600 text-white text-xs position-absolute top-n6 end-n4'>{cartCount}</span>}
                     </span>
                     <span className='text-md text-gray-500 item-hover__text d-none d-lg-flex'>
                       Cart

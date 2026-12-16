@@ -1,5 +1,5 @@
 /* Font Family*/
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Exo:ital,wght@0,100..900;1,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Quicksand:wght@300..700&display=swap');
+/* Valkey brand fonts are self-hosted: see _valkey-brand.scss */
 
 $colors: (
   "main": (
@@ -196,11 +196,11 @@ $font-sizes: (
 :root {    
 
   /* Font Family Variable */
-  --heading-font: "Quicksand", sans-serif ;
-  --heading-font-two: "Exo", sans-serif;
-  --heading-font-three: "Outfit", sans-serif;;
-  --heading-font-four: "Dancing Script", cursive;;
-  --body-font: "Inter", sans-serif;
+  --heading-font: "Play", "Arial Narrow", sans-serif;
+  --heading-font-two: "Play", "Arial Narrow", sans-serif;
+  --heading-font-three: "Play", "Arial Narrow", sans-serif;
+  --heading-font-four: "Play", "Arial Narrow", sans-serif;
+  --body-font: "Open Sans", "Segoe UI", Tahoma, sans-serif;
   
   /* Font Size Variable Start */  
   --heading-one: clamp(2.25rem, -0.0733rem + 6.3692vw, 4.5rem); // Min:36px - Max:72px

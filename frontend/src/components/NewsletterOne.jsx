@@ -1,6 +1,8 @@
 import React from 'react'
+import { useBannerProducts } from '../helper/catalog'
 
 const NewsletterOne = () => {
+    const B = useBannerProducts('NewsletterOne', 1, { categories: ['grocery'] });
     return (
         <div className="newsletter">
             <div className="container container-lg">
@@ -35,7 +37,7 @@ const NewsletterOne = () => {
                             </div>
                         </div>
                         <div className="col-xl-6 text-center d-xl-block d-none">
-                            <img src="assets/images/thumbs/newsletter-img.png" alt="" />
+                            <img src={B[0].img} alt={B[0].name} style={{ '--slot-w': '583px', '--slot-h': '377px' }} />
                         </div>
                     </div>
                 </div>

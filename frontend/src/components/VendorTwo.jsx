@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useCatalogVendors } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
 
 const VendorTwo = () => {
+    const B = useBannerProducts('VendorTwo', 9, {});
+    const V = useCatalogVendors(9);
   let [grid, setGrid] = useState(false);
 
   let [active, setActive] = useState(false);
@@ -483,7 +487,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img1.png'
+                      src={B[0].img}
                       alt=''
                       className='cover-img'
                     />
@@ -492,8 +496,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon1.png'
-                          alt=''
+                          src={V[0].logo}
+                          alt={V[0].name}
                         />
                       </span>
                       <button
@@ -586,7 +590,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img2.png'
+                      src={B[1].img}
                       alt=''
                       className='cover-img'
                     />
@@ -595,8 +599,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon2.png'
-                          alt=''
+                          src={V[1].logo}
+                          alt={V[1].name}
                         />
                       </span>
                       <button
@@ -609,7 +613,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          Baishakhi
+                          {V[1].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>
@@ -689,7 +693,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img3.png'
+                      src={B[2].img}
                       alt=''
                       className='cover-img'
                     />
@@ -698,8 +702,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon3.png'
-                          alt=''
+                          src={V[2].logo}
+                          alt={V[2].name}
                         />
                       </span>
                       <button
@@ -792,7 +796,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img4.png'
+                      src={B[3].img}
                       alt=''
                       className='cover-img'
                     />
@@ -801,8 +805,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon1.png'
-                          alt=''
+                          src={V[3].logo}
+                          alt={V[3].name}
                         />
                       </span>
                       <button
@@ -815,7 +819,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          Cloth &amp; Fashion Shop
+                          {V[3].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>
@@ -895,7 +899,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img5.png'
+                      src={B[4].img}
                       alt=''
                       className='cover-img'
                     />
@@ -904,8 +908,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon5.png'
-                          alt=''
+                          src={V[4].logo}
+                          alt={V[4].name}
                         />
                       </span>
                       <button
@@ -918,7 +922,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          New Market Shop
+                          {V[4].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>
@@ -998,7 +1002,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img6.png'
+                      src={B[5].img}
                       alt=''
                       className='cover-img'
                     />
@@ -1007,8 +1011,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon6.png'
-                          alt=''
+                          src={V[5].logo}
+                          alt={V[5].name}
                         />
                       </span>
                       <button
@@ -1021,7 +1025,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          Zeilla Shop
+                          {V[5].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>
@@ -1101,7 +1105,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img7.png'
+                      src={B[6].img}
                       alt=''
                       className='cover-img'
                     />
@@ -1110,8 +1114,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon7.png'
-                          alt=''
+                          src={V[6].logo}
+                          alt={V[6].name}
                         />
                       </span>
                       <button
@@ -1124,7 +1128,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          Ever Green Shop
+                          {V[6].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>
@@ -1204,7 +1208,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img8.png'
+                      src={B[7].img}
                       alt=''
                       className='cover-img'
                     />
@@ -1213,8 +1217,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon8.png'
-                          alt=''
+                          src={V[7].logo}
+                          alt={V[7].name}
                         />
                       </span>
                       <button
@@ -1227,7 +1231,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          Maple Shop
+                          {V[7].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>
@@ -1307,7 +1311,7 @@ const VendorTwo = () => {
                 <div className='vendors-two-item__top bg-overlay style-two position-relative'>
                   <div className='vendors-two-item__thumbs h-210'>
                     <img
-                      src='assets/images/thumbs/vendors-two-img9.png'
+                      src={B[8].img}
                       alt=''
                       className='cover-img'
                     />
@@ -1316,8 +1320,8 @@ const VendorTwo = () => {
                     <div className='d-flex align-items-center justify-content-between'>
                       <span className='w-80 h-80 flex-center bg-white rounded-circle flex-shrink-0'>
                         <img
-                          src='assets/images/thumbs/vendors-two-icon2.png'
-                          alt=''
+                          src={V[8].logo}
+                          alt={V[8].name}
                         />
                       </span>
                       <button
@@ -1330,7 +1334,7 @@ const VendorTwo = () => {
                     <div className='mt-16'>
                       <h6 className='text-white fw-semibold mb-12'>
                         <Link to='/vendor-two-details' className=''>
-                          New Mart
+                          {V[8].name}
                         </Link>
                       </h6>
                       <div className='flex-align gap-6'>

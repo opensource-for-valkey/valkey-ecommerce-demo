@@ -1,7 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const PopularProductsThree = () => {
+    const { addToCart } = useShop();
+    const P = useCatalogProducts('PopularProductsThree', 8);
   return (
     <section className='popular-products-three pb-120 overflow-hidden'>
       <div className='container container-lg'>
@@ -13,12 +17,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[0].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img7.png'
-                    alt=''
+                    src={P[0].img}
+                    alt={P[0].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -62,12 +66,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[0].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[0].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -87,22 +89,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[0].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[0].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[0].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[0].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -115,12 +116,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[1].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img3.png'
-                    alt=''
+                    src={P[1].img}
+                    alt={P[1].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -164,12 +165,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[1].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[1].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -189,22 +188,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[1].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[1].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[1].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[1].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -217,12 +215,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[2].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img8.png'
-                    alt=''
+                    src={P[2].img}
+                    alt={P[2].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -266,12 +264,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[2].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[2].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -291,22 +287,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[2].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[2].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[2].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[2].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -319,12 +314,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[3].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img9.png'
-                    alt=''
+                    src={P[3].img}
+                    alt={P[3].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -368,12 +363,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[3].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[3].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -393,22 +386,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[3].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[3].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[3].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[3].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -421,12 +413,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[4].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img3.png'
-                    alt=''
+                    src={P[4].img}
+                    alt={P[4].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -470,12 +462,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[4].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[4].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -495,22 +485,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[4].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[4].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[4].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[4].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -523,12 +512,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[5].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img5.png'
-                    alt=''
+                    src={P[5].img}
+                    alt={P[5].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -572,12 +561,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[5].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[5].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -597,22 +584,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[5].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[5].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[5].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[5].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -625,12 +611,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[6].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img10.png'
-                    alt=''
+                    src={P[6].img}
+                    alt={P[6].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -674,12 +660,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[6].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[6].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -699,22 +683,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[6].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[6].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[6].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[6].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >
@@ -727,12 +710,12 @@ const PopularProductsThree = () => {
             <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
               <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                 <Link
-                  to='/product-details-two'
+                  to={P[7].url}
                   className='w-100 h-100 flex-center'
                 >
                   <img
-                    src='assets/images/thumbs/trending-three-img6.png'
-                    alt=''
+                    src={P[7].img}
+                    alt={P[7].name}
                     className='w-auto max-w-unset'
                   />
                 </Link>
@@ -776,12 +759,10 @@ const PopularProductsThree = () => {
               <div className='product-card__content mt-16 w-100'>
                 <h6 className='title text-lg fw-semibold my-16'>
                   <Link
-                    to='/product-details-two'
+                    to={P[7].url}
                     className='link text-line-2'
                     tabIndex={0}
-                  >
-                    Instax Mini 12 Instant Film Camera - Green
-                  </Link>
+                  >{P[7].name}</Link>
                 </h6>
                 <div className='flex-align gap-6'>
                   <div className='flex-align gap-8'>
@@ -801,22 +782,21 @@ const PopularProductsThree = () => {
                       <i className='ph-fill ph-star' />
                     </span>
                   </div>
-                  <span className='text-xs fw-medium text-gray-500'>4.8</span>
+                  <span className='text-xs fw-medium text-gray-500'>{P[7].rating}</span>
                   <span className='text-xs fw-medium text-gray-500'>(12K)</span>
                 </div>
                 <span className='py-2 px-8 text-xs rounded-pill text-main-two-600 bg-main-two-50 mt-16'>
                   Fulfilled by Valkey
                 </span>
                 <div className='product-card__price mt-16 mb-30'>
-                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                    $28.99
+                  <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[7].oldPrice}
                   </span>
                   <span className='text-heading text-md fw-semibold '>
-                    $14.99 <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
+                    {P[7].price} <span className='text-gray-500 fw-normal'>/Qty</span>{" "}
                   </span>
                 </div>
                 <Link
-                  to='/cart'
+                  to='/cart' onClick={() => addToCart(P[7].id)}
                   className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                   tabIndex={0}
                 >

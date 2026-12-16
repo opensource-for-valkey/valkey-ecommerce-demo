@@ -1,8 +1,10 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useBannerProducts } from '../helper/catalog'
 
 const BannerTwo = () => {
+    const B = useBannerProducts('BannerTwo', 2);
     const settings = {
         dots: true,
 
@@ -28,7 +30,7 @@ const BannerTwo = () => {
                             </button>
                             <div className="logo px-16 d-lg-none d-block">
                                 <Link to="/" className="link">
-                                    <img src="assets/images/logo/logo.png" alt="Logo" />
+                                    <span className="brand-logo"><img src="/assets/images/logo/valkey-horizontal-color.svg" alt="Valkey" /><span className="brand-logo__market">Market</span></span>
                                 </Link>
                             </div>
                             <ul className="responsive-dropdown__list scroll-sm p-0 py-8 overflow-y-auto ">
@@ -546,12 +548,12 @@ const BannerTwo = () => {
                             <Slider {...settings}>
                                 <div className="banner-item-two">
                                     <div className="banner-item-two__content">
-                                        <span className="text-white mb-8 h6">Starting at only $250</span>
+                                        <span className="text-white mb-8 h6">Starting at only {B[0].price}</span>
                                         <h2 className="banner-item-two__title bounce text-white">
-                                            Get The Sound You Love For Less
+                                            {B[0].shortName}
                                         </h2>
                                         <Link
-                                            to="/shop"
+                                            to={B[0].url}
                                             className="btn btn-outline-white d-inline-flex align-items-center rounded-pill gap-8 mt-48"
                                         >
                                             Shop Now
@@ -561,17 +563,17 @@ const BannerTwo = () => {
                                         </Link>
                                     </div>
                                     <div className="banner-item-two__thumb position-absolute bottom-0">
-                                        <img src="assets/images/thumbs/banner-two-img.png" alt="" />
+                                        <img src={B[0].img} style={{ '--slot-w': '555px', '--slot-h': '607px' }} alt="" />
                                     </div>
                                 </div>
                                 <div className="banner-item-two">
                                     <div className="banner-item-two__content">
-                                        <span className="text-white mb-8 h6">Starting at only $250</span>
+                                        <span className="text-white mb-8 h6">Starting at only {B[1].price}</span>
                                         <h2 className="banner-item-two__title bounce text-white">
-                                            Get The Sound You Love For Less
+                                            {B[1].shortName}
                                         </h2>
                                         <Link
-                                            to="/shop"
+                                            to={B[1].url}
                                             className="btn btn-outline-white d-inline-flex align-items-center rounded-pill gap-8 mt-48"
                                         >
                                             Shop Now
@@ -581,7 +583,7 @@ const BannerTwo = () => {
                                         </Link>
                                     </div>
                                     <div className="banner-item-two__thumb position-absolute bottom-0">
-                                        <img src="assets/images/thumbs/banner-two-img2.png" alt="" />
+                                        <img src={B[1].img} style={{ '--slot-w': '639px', '--slot-h': '613px' }} alt="" />
                                     </div>
                                 </div>
                             </Slider>

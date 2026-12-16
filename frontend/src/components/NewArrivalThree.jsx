@@ -1,7 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const NewArrivalThree = () => {
+    const { addToCart } = useShop();
+    const B = useBannerProducts('NewArrivalThree', 14, { categories: ['shoes', 'jewelry', 'bags-travel'], deals: true });
+    const P = useCatalogProducts('NewArrivalThree', 42);
   return (
     <section className='new-arrival-three py-120 overflow-hidden'>
       <div className='container container-lg'>
@@ -128,14 +134,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[0].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[0].discountLabel}</h5>
                         <Link
                           to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
@@ -156,12 +162,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[0].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[0].img}
+                              alt={P[0].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -205,12 +211,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[0].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[0].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -230,9 +234,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[0].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -241,18 +243,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[0].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[0].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[0].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -265,12 +266,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[1].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[1].img}
+                              alt={P[1].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -314,12 +315,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[1].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[1].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -339,9 +338,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[1].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -350,18 +347,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[1].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[1].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[1].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -374,12 +370,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[2].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[2].img}
+                              alt={P[2].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -423,12 +419,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[2].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[2].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -448,9 +442,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[2].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -459,18 +451,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[2].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[2].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[2].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -490,12 +481,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[3].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[3].img}
+                                alt={P[3].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -539,12 +530,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[3].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[3].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -564,9 +553,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[3].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -575,18 +562,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[3].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[3].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[3].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -599,12 +585,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[4].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[4].img}
+                                alt={P[4].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -648,12 +634,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[4].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[4].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -673,9 +657,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[4].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -684,18 +666,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[4].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[4].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[4].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -708,12 +689,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[5].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[5].img}
+                                alt={P[5].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -757,12 +738,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[5].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[5].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -782,9 +761,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[5].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -793,18 +770,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[5].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[5].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[5].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -821,7 +797,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[1].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -829,7 +805,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[1].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -845,7 +821,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[1].discount ? <>{B[1].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -871,14 +847,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[2].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[2].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -898,12 +874,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[6].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[6].img}
+                              alt={P[6].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -947,12 +923,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[6].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[6].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -972,9 +946,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[6].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -983,18 +955,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[6].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[6].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[6].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1007,12 +978,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[7].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[7].img}
+                              alt={P[7].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -1056,12 +1027,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[7].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[7].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -1081,9 +1050,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[7].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -1092,18 +1059,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[7].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[7].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[7].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1116,12 +1082,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[8].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[8].img}
+                              alt={P[8].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -1165,12 +1131,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[8].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[8].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -1190,9 +1154,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[8].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -1201,18 +1163,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[8].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[8].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[8].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1232,12 +1193,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[9].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[9].img}
+                                alt={P[9].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -1281,12 +1242,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[9].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[9].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -1306,9 +1265,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[9].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -1317,18 +1274,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[9].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[9].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[9].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -1341,12 +1297,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[10].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[10].img}
+                                alt={P[10].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -1390,12 +1346,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[10].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[10].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -1415,9 +1369,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[10].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -1426,18 +1378,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[10].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[10].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[10].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -1450,12 +1401,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[11].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[11].img}
+                                alt={P[11].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -1499,12 +1450,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[11].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[11].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -1524,9 +1473,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[11].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -1535,18 +1482,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[11].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[11].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[11].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -1563,7 +1509,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[3].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -1571,7 +1517,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[3].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -1587,7 +1533,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[3].discount ? <>{B[3].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -1613,14 +1559,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[4].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[4].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -1640,12 +1586,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[12].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[12].img}
+                              alt={P[12].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -1689,12 +1635,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[12].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[12].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -1714,9 +1658,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[12].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -1725,18 +1667,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[12].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[12].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[12].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1749,12 +1690,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[13].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[13].img}
+                              alt={P[13].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -1798,12 +1739,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[13].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[13].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -1823,9 +1762,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[13].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -1834,18 +1771,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[13].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[13].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[13].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1858,12 +1794,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[14].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[14].img}
+                              alt={P[14].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -1907,12 +1843,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[14].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[14].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -1932,9 +1866,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[14].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -1943,18 +1875,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[14].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[14].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[14].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -1974,12 +1905,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[15].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[15].img}
+                                alt={P[15].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -2023,12 +1954,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[15].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[15].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -2048,9 +1977,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[15].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -2059,18 +1986,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[15].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[15].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[15].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2083,12 +2009,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[16].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[16].img}
+                                alt={P[16].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -2132,12 +2058,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[16].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[16].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -2157,9 +2081,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[16].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -2168,18 +2090,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[16].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[16].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[16].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2192,12 +2113,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[17].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[17].img}
+                                alt={P[17].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -2241,12 +2162,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[17].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[17].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -2266,9 +2185,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[17].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -2277,18 +2194,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[17].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[17].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[17].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2305,7 +2221,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[5].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -2313,7 +2229,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[5].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -2329,7 +2245,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[5].discount ? <>{B[5].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -2355,14 +2271,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[6].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[6].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -2382,12 +2298,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[18].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[18].img}
+                              alt={P[18].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -2431,12 +2347,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[18].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[18].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -2456,9 +2370,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[18].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -2467,18 +2379,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[18].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[18].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[18].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -2491,12 +2402,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[19].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[19].img}
+                              alt={P[19].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -2540,12 +2451,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[19].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[19].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -2565,9 +2474,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[19].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -2576,18 +2483,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[19].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[19].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[19].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -2600,12 +2506,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[20].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[20].img}
+                              alt={P[20].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -2649,12 +2555,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[20].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[20].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -2674,9 +2578,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[20].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -2685,18 +2587,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[20].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[20].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[20].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -2716,12 +2617,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[21].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[21].img}
+                                alt={P[21].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -2765,12 +2666,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[21].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[21].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -2790,9 +2689,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[21].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -2801,18 +2698,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[21].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[21].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[21].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2825,12 +2721,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[22].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[22].img}
+                                alt={P[22].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -2874,12 +2770,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[22].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[22].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -2899,9 +2793,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[22].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -2910,18 +2802,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[22].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[22].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[22].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -2934,12 +2825,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[23].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[23].img}
+                                alt={P[23].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -2983,12 +2874,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[23].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[23].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -3008,9 +2897,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[23].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -3019,18 +2906,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[23].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[23].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[23].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3047,7 +2933,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[7].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -3055,7 +2941,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[7].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -3071,7 +2957,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[7].discount ? <>{B[7].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -3097,14 +2983,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[8].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[8].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -3124,12 +3010,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[24].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[24].img}
+                              alt={P[24].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -3173,12 +3059,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[24].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[24].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -3198,9 +3082,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[24].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -3209,18 +3091,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[24].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[24].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[24].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3233,12 +3114,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[25].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[25].img}
+                              alt={P[25].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -3282,12 +3163,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[25].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[25].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -3307,9 +3186,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[25].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -3318,18 +3195,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[25].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[25].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[25].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3342,12 +3218,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[26].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[26].img}
+                              alt={P[26].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -3391,12 +3267,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[26].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[26].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -3416,9 +3290,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[26].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -3427,18 +3299,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[26].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[26].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[26].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3458,12 +3329,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[27].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[27].img}
+                                alt={P[27].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -3507,12 +3378,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[27].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[27].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -3532,9 +3401,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[27].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -3543,18 +3410,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[27].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[27].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[27].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3567,12 +3433,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[28].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[28].img}
+                                alt={P[28].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -3616,12 +3482,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[28].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[28].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -3641,9 +3505,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[28].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -3652,18 +3514,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[28].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[28].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[28].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3676,12 +3537,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[29].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[29].img}
+                                alt={P[29].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -3725,12 +3586,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[29].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[29].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -3750,9 +3609,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[29].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -3761,18 +3618,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[29].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[29].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[29].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -3789,7 +3645,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[9].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -3797,7 +3653,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[9].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -3813,7 +3669,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[9].discount ? <>{B[9].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -3839,14 +3695,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[10].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[10].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -3866,12 +3722,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[30].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[30].img}
+                              alt={P[30].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -3915,12 +3771,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[30].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[30].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -3940,9 +3794,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[30].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -3951,18 +3803,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[30].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[30].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[30].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -3975,12 +3826,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[31].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[31].img}
+                              alt={P[31].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -4024,12 +3875,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[31].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[31].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -4049,9 +3898,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[31].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -4060,18 +3907,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[31].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[31].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[31].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4084,12 +3930,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[32].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[32].img}
+                              alt={P[32].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -4133,12 +3979,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[32].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[32].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -4158,9 +4002,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[32].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -4169,18 +4011,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[32].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[32].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[32].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4200,12 +4041,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[33].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[33].img}
+                                alt={P[33].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -4249,12 +4090,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[33].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[33].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -4274,9 +4113,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[33].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -4285,18 +4122,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[33].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[33].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[33].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4309,12 +4145,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[34].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[34].img}
+                                alt={P[34].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -4358,12 +4194,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[34].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[34].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -4383,9 +4217,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[34].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -4394,18 +4226,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[34].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[34].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[34].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4418,12 +4249,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[35].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[35].img}
+                                alt={P[35].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -4467,12 +4298,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[35].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[35].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -4492,9 +4321,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[35].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -4503,18 +4330,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[35].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[35].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[35].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -4531,7 +4357,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[11].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -4539,7 +4365,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[11].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -4555,7 +4381,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[11].discount ? <>{B[11].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>
@@ -4581,14 +4407,14 @@ const NewArrivalThree = () => {
                       className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                       style={{
                         backgroundImage:
-                          "url(assets/images/thumbs/new-arrival-promo-img1.png)",
+                          `linear-gradient(to right, rgb(255 253 250 / 96%), rgb(255 253 250 / 40%)), url(${B[12].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#FFFDFA',
                       }}
                     >
                       <div className='py-32 pe-32 text-end'>
                         <span className='text-uppercase fw-semibold text-neutral-600 text-md'>
                           Summer offer
                         </span>
-                        <h5 className='mb-0'>Get 85% Off</h5>
+                        <h5 className='mb-0'>{B[12].discountLabel}</h5>
                         <Link to='/shop'
                           className='btn btn-black rounded-pill gap-8 mt-32 flex-align d-inline-flex'
                           tabIndex={0}
@@ -4608,12 +4434,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[36].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img1.png'
-                              alt=''
+                              src={P[36].img}
+                              alt={P[36].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -4657,12 +4483,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[36].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Instax Mini 12 Instant Film Camera - Green
-                            </Link>
+                            >{P[36].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -4682,9 +4506,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[36].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -4693,18 +4515,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[36].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[36].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[36].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4717,12 +4538,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[37].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img2.png'
-                              alt=''
+                              src={P[37].img}
+                              alt={P[37].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -4766,12 +4587,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[37].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Velvet Blossom Dress
-                            </Link>
+                            >{P[37].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -4791,9 +4610,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[37].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -4802,18 +4619,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[37].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[37].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[37].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4826,12 +4642,12 @@ const NewArrivalThree = () => {
                       <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                         <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                           <Link
-                            to='/product-details-two'
+                            to={P[38].url}
                             className='w-100 h-100 flex-center'
                           >
                             <img
-                              src='assets/images/thumbs/trending-three-img3.png'
-                              alt=''
+                              src={P[38].img}
+                              alt={P[38].name}
                               className='w-auto max-w-unset'
                             />
                           </Link>
@@ -4875,12 +4691,10 @@ const NewArrivalThree = () => {
                         <div className='product-card__content mt-16 w-100'>
                           <h6 className='title text-lg fw-semibold my-16'>
                             <Link
-                              to='/product-details-two'
+                              to={P[38].url}
                               className='link text-line-2'
                               tabIndex={0}
-                            >
-                              Midnight Noir Leather Jacket
-                            </Link>
+                            >{P[38].name}</Link>
                           </h6>
                           <div className='flex-align gap-6'>
                             <div className='flex-align gap-8'>
@@ -4900,9 +4714,7 @@ const NewArrivalThree = () => {
                                 <i className='ph-fill ph-star' />
                               </span>
                             </div>
-                            <span className='text-xs fw-medium text-gray-500'>
-                              4.8
-                            </span>
+                            <span className='text-xs fw-medium text-gray-500'>{P[38].rating}</span>
                             <span className='text-xs fw-medium text-gray-500'>
                               (12K)
                             </span>
@@ -4911,18 +4723,17 @@ const NewArrivalThree = () => {
                             Fulfilled by Valkey
                           </span>
                           <div className='product-card__price mt-16 mb-30'>
-                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                              $28.99
+                            <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[38].oldPrice}
                             </span>
                             <span className='text-heading text-md fw-semibold '>
-                              $14.99{" "}
+                              {P[38].price}{" "}
                               <span className='text-gray-500 fw-normal'>
                                 /Qty
                               </span>{" "}
                             </span>
                           </div>
                           <Link
-                            to='/cart'
+                            to='/cart' onClick={() => addToCart(P[38].id)}
                             className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                             tabIndex={0}
                           >
@@ -4942,12 +4753,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[39].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img1.png'
-                                alt=''
+                                src={P[39].img}
+                                alt={P[39].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -4991,12 +4802,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[39].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Oasis Linen Jumpsuit
-                              </Link>
+                              >{P[39].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -5016,9 +4825,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[39].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -5027,18 +4834,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[39].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[39].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[39].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -5051,12 +4857,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[40].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img2.png'
-                                alt=''
+                                src={P[40].img}
+                                alt={P[40].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -5100,12 +4906,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[40].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Velvet Rose Clutch
-                              </Link>
+                              >{P[40].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -5125,9 +4929,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[40].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -5136,18 +4938,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[40].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[40].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[40].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -5160,12 +4961,12 @@ const NewArrivalThree = () => {
                         <div className='product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2'>
                           <div className='product-card__thumb rounded-8 bg-gray-50 position-relative'>
                             <Link
-                              to='/product-details-two'
+                              to={P[41].url}
                               className='w-100 h-100 flex-center'
                             >
                               <img
-                                src='assets/images/thumbs/trending-three-img3.png'
-                                alt=''
+                                src={P[41].img}
+                                alt={P[41].name}
                                 className='w-auto max-w-unset'
                               />
                             </Link>
@@ -5209,12 +5010,10 @@ const NewArrivalThree = () => {
                           <div className='product-card__content mt-16 w-100'>
                             <h6 className='title text-lg fw-semibold my-16'>
                               <Link
-                                to='/product-details-two'
+                                to={P[41].url}
                                 className='link text-line-2'
                                 tabIndex={0}
-                              >
-                                Echoes of Elegance Trench Coat
-                              </Link>
+                              >{P[41].name}</Link>
                             </h6>
                             <div className='flex-align gap-6'>
                               <div className='flex-align gap-8'>
@@ -5234,9 +5033,7 @@ const NewArrivalThree = () => {
                                   <i className='ph-fill ph-star' />
                                 </span>
                               </div>
-                              <span className='text-xs fw-medium text-gray-500'>
-                                4.8
-                              </span>
+                              <span className='text-xs fw-medium text-gray-500'>{P[41].rating}</span>
                               <span className='text-xs fw-medium text-gray-500'>
                                 (12K)
                               </span>
@@ -5245,18 +5042,17 @@ const NewArrivalThree = () => {
                               Fulfilled by Valkey
                             </span>
                             <div className='product-card__price mt-16 mb-30'>
-                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>
-                                $28.99
+                              <span className='text-gray-400 text-md fw-semibold text-decoration-line-through'>{P[41].oldPrice}
                               </span>
                               <span className='text-heading text-md fw-semibold '>
-                                $14.99{" "}
+                                {P[41].price}{" "}
                                 <span className='text-gray-500 fw-normal'>
                                   /Qty
                                 </span>{" "}
                               </span>
                             </div>
                             <Link
-                              to='/cart'
+                              to='/cart' onClick={() => addToCart(P[41].id)}
                               className='product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium'
                               tabIndex={0}
                             >
@@ -5273,7 +5069,7 @@ const NewArrivalThree = () => {
                         className='bg-img w-100 h-100 min-h-485 rounded-24 overflow-hidden'
                         style={{
                           backgroundImage:
-                            "url(assets/images/thumbs/new-arrival-promo-img2.png)",
+                            `linear-gradient(to right, rgb(48 23 110 / 92%), rgb(48 23 110 / 35%)), url(${B[13].img})`, backgroundSize: 'cover, contain', backgroundPosition: 'center, right center', backgroundRepeat: 'no-repeat', backgroundColor: '#30176E',
                         }}
                       >
                         <div className='py-32 pe-32 text-end'>
@@ -5281,7 +5077,7 @@ const NewArrivalThree = () => {
                             Get extra discount on first order
                           </span>
                           <h5 className='mb-0 text-white fw-medium'>
-                            Spring Collection
+                            {B[13].shortName}
                           </h5>
                           <Link
                             to='/shop'
@@ -5297,7 +5093,7 @@ const NewArrivalThree = () => {
                         <div className='bg-neutral-600 rounded-circle p-lg-5 p-md-4 p--24 max-w-260 max-h-260 w-100 h-100 ms-auto'>
                           <div className='bg-white bg-opacity-10 w-100 h-100 rounded-circle d-flex justify-content-center align-items-center'>
                             <h3 className='text-white mb-0 fw-medium'>
-                              45% <br /> Off
+                              {B[13].discount ? <>{B[13].discount}% <br /> Off</> : 'New'}
                             </h3>
                           </div>
                         </div>

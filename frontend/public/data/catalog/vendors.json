@@ -1,0 +1,134 @@
+[
+  {
+    "id": "vendor:01901931-9c00-77e5-a48b-26b0a9f18800",
+    "name": "Charminar Home Store",
+    "slug": "charminar-home-store",
+    "email": "support@charminar-home-store.example.com",
+    "phone": "+91-4086032359",
+    "logo": "/assets/images/catalog/vendor-charminar-home-store.svg",
+    "rating": 4.9,
+    "totalProducts": 63,
+    "totalSales": 11460,
+    "address": {
+      "street": "Pathergatti Road",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
+      "postalCode": "500002",
+      "country": "IN",
+      "lat": 17.3616,
+      "lng": 78.4747
+    },
+    "verified": true,
+    "joinedAt": "2024-06-15T00:00:00.000Z"
+  },
+  {
+    "id": "vendor:01901e57-f800-7291-909d-6ff116315672",
+    "name": "HITEC Living",
+    "slug": "hitec-living",
+    "email": "support@hitec-living.example.com",
+    "phone": "+91-4079316405",
+    "logo": "/assets/images/catalog/vendor-hitec-living.svg",
+    "rating": 4.6,
+    "totalProducts": 77,
+    "totalSales": 4821,
+    "address": {
+      "street": "Plot 15, HITEC City",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
+      "postalCode": "500081",
+      "country": "IN",
+      "lat": 17.4435,
+      "lng": 78.3772
+    },
+    "verified": true,
+    "joinedAt": "2024-06-16T00:00:00.000Z"
+  },
+  {
+    "id": "vendor:0190237e-5400-73d8-849b-8a17cb067a83",
+    "name": "Banjara Style House",
+    "slug": "banjara-style-house",
+    "email": "support@banjara-style-house.example.com",
+    "phone": "+91-4089985787",
+    "logo": "/assets/images/catalog/vendor-banjara-style-house.svg",
+    "rating": 4.6,
+    "totalProducts": 66,
+    "totalSales": 2460,
+    "address": {
+      "street": "Road No. 12, Banjara Hills",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
+      "postalCode": "500034",
+      "country": "IN",
+      "lat": 17.4156,
+      "lng": 78.4347
+    },
+    "verified": true,
+    "joinedAt": "2024-06-17T00:00:00.000Z"
+  },
+  {
+    "id": "vendor:019028a4-b000-75fd-93db-c5276f543d7a",
+    "name": "ValkeyLand Supply Co.",
+    "slug": "valkeyland-supply-co",
+    "email": "support@valkeyland-supply-co.example.com",
+    "phone": "+91-4059873975",
+    "logo": "/assets/images/catalog/vendor-valkeyland-supply-co.svg",
+    "rating": 4.1,
+    "totalProducts": 74,
+    "totalSales": 19909,
+    "address": {
+      "street": "SD Road",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
+      "postalCode": "500003",
+      "country": "IN",
+      "lat": 17.4399,
+      "lng": 78.4983
+    },
+    "verified": true,
+    "joinedAt": "2024-06-18T00:00:00.000Z"
+  },
+  {
+    "id": "vendor:01902dcb-0c00-734e-bf05-759c372ffc28",
+    "name": "Gachibowli Goods",
+    "slug": "gachibowli-goods",
+    "email": "support@gachibowli-goods.example.com",
+    "phone": "+91-4077489231",
+    "logo": "/assets/images/catalog/vendor-gachibowli-goods.svg",
+    "rating": 4.2,
+    "totalProducts": 57,
+    "totalSales": 10340,
+    "address": {
+      "street": "Old Mumbai Highway",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
+      "postalCode": "500032",
+      "country": "IN",
+      "lat": 17.4401,
+      "lng": 78.3489
+    },
+    "verified": true,
+    "joinedAt": "2024-06-19T00:00:00.000Z"
+  },
+  {
+    "id": "vendor:019032f1-6800-71f5-b8f0-d48e5da653d9",
+    "name": "Kukatpally Bazaar",
+    "slug": "kukatpally-bazaar",
+    "email": "support@kukatpally-bazaar.example.com",
+    "phone": "+91-4081204276",
+    "logo": "/assets/images/catalog/vendor-kukatpally-bazaar.svg",
+    "rating": 4.5,
+    "totalProducts": 71,
+    "totalSales": 18714,
+    "address": {
+      "street": "JNTU Road",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
+      "postalCode": "500072",
+      "country": "IN",
+      "lat": 17.4948,
+      "lng": 78.3996
+    },
+    "verified": true,
+    "joinedAt": "2024-06-20T00:00:00.000Z"
+  }
+]

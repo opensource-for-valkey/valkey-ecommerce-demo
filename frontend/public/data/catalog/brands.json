@@ -1,0 +1,74 @@
+[
+  {
+    "name": "AmazonBasics",
+    "slug": "amazonbasics",
+    "productCount": 60,
+    "logo": "/assets/images/catalog/brand-amazonbasics.svg"
+  },
+  {
+    "name": "Rivet",
+    "slug": "rivet",
+    "productCount": 40,
+    "logo": "/assets/images/catalog/brand-rivet.svg"
+  },
+  {
+    "name": "Solimo",
+    "slug": "solimo",
+    "productCount": 36,
+    "logo": "/assets/images/catalog/brand-solimo.svg"
+  },
+  {
+    "name": "Stone & Beam",
+    "slug": "stone-beam",
+    "productCount": 35,
+    "logo": "/assets/images/catalog/brand-stone-beam.svg"
+  },
+  {
+    "name": "Ravenna Home",
+    "slug": "ravenna-home",
+    "productCount": 28,
+    "logo": "/assets/images/catalog/brand-ravenna-home.svg"
+  },
+  {
+    "name": "Amazon Collection",
+    "slug": "amazon-collection",
+    "productCount": 25,
+    "logo": "/assets/images/catalog/brand-amazon-collection.svg"
+  },
+  {
+    "name": "365 Everyday Value",
+    "slug": "365-everyday-value",
+    "productCount": 13,
+    "logo": "/assets/images/catalog/brand-365-everyday-value.svg"
+  },
+  {
+    "name": "find.",
+    "slug": "find",
+    "productCount": 13,
+    "logo": "/assets/images/catalog/brand-find.svg"
+  },
+  {
+    "name": "Strathwood by Amazon.com",
+    "slug": "strathwood-by-amazon-com",
+    "productCount": 11,
+    "logo": "/assets/images/catalog/brand-strathwood-by-amazon-com.svg"
+  },
+  {
+    "name": "365 by Whole Foods Market",
+    "slug": "365-by-whole-foods-market",
+    "productCount": 10,
+    "logo": "/assets/images/catalog/brand-365-by-whole-foods-market.svg"
+  },
+  {
+    "name": "Flavia",
+    "slug": "flavia",
+    "productCount": 7,
+    "logo": "/assets/images/catalog/brand-flavia.svg"
+  },
+  {
+    "name": "Whole Foods Market",
+    "slug": "whole-foods-market",
+    "productCount": 6,
+    "logo": "/assets/images/catalog/brand-whole-foods-market.svg"
+  }
+]

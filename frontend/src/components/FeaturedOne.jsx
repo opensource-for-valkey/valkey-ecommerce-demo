@@ -1,8 +1,14 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useCatalogProducts } from '../helper/catalog'
+import { useBannerProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const FeaturedOne = () => {
+    const { addToCart } = useShop();
+    const B = useBannerProducts('FeaturedOne', 1, { deals: true });
+    const P = useCatalogProducts('FeaturedOne', 6);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (
@@ -84,30 +90,26 @@ const FeaturedOne = () => {
                                                             Sale 50%{" "}
                                                         </span>
                                                         <img
-                                                            src="assets/images/thumbs/product-two-img2.png"
-                                                            alt=""
+                                                            src={P[0].img}
+                                                            alt={P[0].name}
                                                             className="w-auto max-w-unset"
                                                         />
                                                     </Link>
                                                     <div className="product-card__content my-20 flex-grow-1">
                                                         <h6 className="title text-lg fw-semibold mb-12">
                                                             <Link
-                                                                to="/product-details-two"
+                                                                to={P[0].url}
                                                                 className="link text-line-2"
                                                                 tabIndex={0}
-                                                            >
-                                                                iPhone 15 Pro Warp Charge 30W Power Adapter
-                                                            </Link>
+                                                            >{P[0].name}</Link>
                                                         </h6>
                                                         <div className="flex-align gap-6 mb-12">
-                                                            <span className="text-xs fw-medium text-gray-500">
-                                                                4.8
-                                                            </span>
+                                                            <span className="text-xs fw-medium text-gray-500">{P[0].rating}</span>
                                                             <span className="text-15 fw-medium text-warning-600 d-flex">
                                                                 <i className="ph-fill ph-star" />
                                                             </span>
                                                             <span className="text-xs fw-medium text-gray-500">
-                                                                (17k)
+                                                                ({P[0].reviews})
                                                             </span>
                                                         </div>
                                                         <div className="flex-align gap-4">
@@ -115,20 +117,19 @@ const FeaturedOne = () => {
                                                                 <i className="ph-fill ph-storefront" />
                                                             </span>
                                                             <span className="text-gray-500 text-xs">
-                                                                By Lucky Supermarket
+                                                                By {P[0].vendor}
                                                             </span>
                                                         </div>
                                                         <div className="product-card__price my-20">
-                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                                $28.99
+                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[0].oldPrice}
                                                             </span>
                                                             <span className="text-heading text-md fw-semibold ">
-                                                                $14.99{" "}
+                                                                {P[0].price}{" "}
                                                                 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                             </span>
                                                         </div>
                                                         <Link
-                                                            to="/cart"
+                                                            to="/cart" onClick={() => addToCart(P[0].id)}
                                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                                             tabIndex={0}
                                                         >
@@ -140,7 +141,7 @@ const FeaturedOne = () => {
                                             <div className="">
                                                 <div className="mt-24 product-card d-flex gap-16 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[0].url}
                                                         className="product-card__thumb flex-center h-unset rounded-8 bg-gray-50 position-relative w-unset flex-shrink-0 p-24"
                                                         tabIndex={0}
                                                     >
@@ -148,30 +149,26 @@ const FeaturedOne = () => {
                                                             Best seller
                                                         </span>
                                                         <img
-                                                            src="assets/images/thumbs/product-two-img3.png"
-                                                            alt=""
+                                                            src={P[1].img}
+                                                            alt={P[1].name}
                                                             className="w-auto max-w-unset"
                                                         />
                                                     </Link>
                                                     <div className="product-card__content my-20 flex-grow-1">
                                                         <h6 className="title text-lg fw-semibold mb-12">
                                                             <Link
-                                                                to="/product-details-two"
+                                                                to={P[1].url}
                                                                 className="link text-line-2"
                                                                 tabIndex={0}
-                                                            >
-                                                                iPhone 15 Pro Warp Charge 30W Power Adapter
-                                                            </Link>
+                                                            >{P[1].name}</Link>
                                                         </h6>
                                                         <div className="flex-align gap-6 mb-12">
-                                                            <span className="text-xs fw-medium text-gray-500">
-                                                                4.8
-                                                            </span>
+                                                            <span className="text-xs fw-medium text-gray-500">{P[1].rating}</span>
                                                             <span className="text-15 fw-medium text-warning-600 d-flex">
                                                                 <i className="ph-fill ph-star" />
                                                             </span>
                                                             <span className="text-xs fw-medium text-gray-500">
-                                                                (17k)
+                                                                ({P[1].reviews})
                                                             </span>
                                                         </div>
                                                         <div className="flex-align gap-4">
@@ -179,20 +176,19 @@ const FeaturedOne = () => {
                                                                 <i className="ph-fill ph-storefront" />
                                                             </span>
                                                             <span className="text-gray-500 text-xs">
-                                                                By Lucky Supermarket
+                                                                By {P[1].vendor}
                                                             </span>
                                                         </div>
                                                         <div className="product-card__price my-20">
-                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                                $28.99
+                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[1].oldPrice}
                                                             </span>
                                                             <span className="text-heading text-md fw-semibold ">
-                                                                $14.99{" "}
+                                                                {P[1].price}{" "}
                                                                 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                             </span>
                                                         </div>
                                                         <Link
-                                                            to="/cart"
+                                                            to="/cart" onClick={() => addToCart(P[1].id)}
                                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                                             tabIndex={0}
                                                         >
@@ -208,7 +204,7 @@ const FeaturedOne = () => {
                                             <div className="">
                                                 <div className="mt-24 product-card d-flex gap-16 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[1].url}
                                                         className="product-card__thumb flex-center h-unset rounded-8 bg-gray-50 position-relative w-unset flex-shrink-0 p-24"
                                                         tabIndex={0}
                                                     >
@@ -216,30 +212,26 @@ const FeaturedOne = () => {
                                                             Best Sale
                                                         </span>
                                                         <img
-                                                            src="assets/images/thumbs/product-two-img4.png"
-                                                            alt=""
+                                                            src={P[2].img}
+                                                            alt={P[2].name}
                                                             className="w-auto max-w-unset"
                                                         />
                                                     </Link>
                                                     <div className="product-card__content my-20 flex-grow-1">
                                                         <h6 className="title text-lg fw-semibold mb-12">
                                                             <Link
-                                                                to="/product-details-two"
+                                                                to={P[2].url}
                                                                 className="link text-line-2"
                                                                 tabIndex={0}
-                                                            >
-                                                                iPhone 15 Pro Warp Charge 30W Power Adapter
-                                                            </Link>
+                                                            >{P[2].name}</Link>
                                                         </h6>
                                                         <div className="flex-align gap-6 mb-12">
-                                                            <span className="text-xs fw-medium text-gray-500">
-                                                                4.8
-                                                            </span>
+                                                            <span className="text-xs fw-medium text-gray-500">{P[2].rating}</span>
                                                             <span className="text-15 fw-medium text-warning-600 d-flex">
                                                                 <i className="ph-fill ph-star" />
                                                             </span>
                                                             <span className="text-xs fw-medium text-gray-500">
-                                                                (17k)
+                                                                ({P[2].reviews})
                                                             </span>
                                                         </div>
                                                         <div className="flex-align gap-4">
@@ -247,20 +239,19 @@ const FeaturedOne = () => {
                                                                 <i className="ph-fill ph-storefront" />
                                                             </span>
                                                             <span className="text-gray-500 text-xs">
-                                                                By Lucky Supermarket
+                                                                By {P[2].vendor}
                                                             </span>
                                                         </div>
                                                         <div className="product-card__price my-20">
-                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                                $28.99
+                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[2].oldPrice}
                                                             </span>
                                                             <span className="text-heading text-md fw-semibold ">
-                                                                $14.99{" "}
+                                                                {P[2].price}{" "}
                                                                 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                             </span>
                                                         </div>
                                                         <Link
-                                                            to="/cart"
+                                                            to="/cart" onClick={() => addToCart(P[2].id)}
                                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                                             tabIndex={0}
                                                         >
@@ -272,7 +263,7 @@ const FeaturedOne = () => {
                                             <div className="">
                                                 <div className="mt-24 product-card d-flex gap-16 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[2].url}
                                                         className="product-card__thumb flex-center h-unset rounded-8 bg-gray-50 position-relative w-unset flex-shrink-0 p-24"
                                                         tabIndex={0}
                                                     >
@@ -280,30 +271,26 @@ const FeaturedOne = () => {
                                                             New
                                                         </span>
                                                         <img
-                                                            src="assets/images/thumbs/product-two-img4.png"
-                                                            alt=""
+                                                            src={P[3].img}
+                                                            alt={P[3].name}
                                                             className="w-auto max-w-unset"
                                                         />
                                                     </Link>
                                                     <div className="product-card__content my-20 flex-grow-1">
                                                         <h6 className="title text-lg fw-semibold mb-12">
                                                             <Link
-                                                                to="/product-details-two"
+                                                                to={P[3].url}
                                                                 className="link text-line-2"
                                                                 tabIndex={0}
-                                                            >
-                                                                iPhone 15 Pro Warp Charge 30W Power Adapter
-                                                            </Link>
+                                                            >{P[3].name}</Link>
                                                         </h6>
                                                         <div className="flex-align gap-6 mb-12">
-                                                            <span className="text-xs fw-medium text-gray-500">
-                                                                4.8
-                                                            </span>
+                                                            <span className="text-xs fw-medium text-gray-500">{P[3].rating}</span>
                                                             <span className="text-15 fw-medium text-warning-600 d-flex">
                                                                 <i className="ph-fill ph-star" />
                                                             </span>
                                                             <span className="text-xs fw-medium text-gray-500">
-                                                                (17k)
+                                                                ({P[3].reviews})
                                                             </span>
                                                         </div>
                                                         <div className="flex-align gap-4">
@@ -311,20 +298,19 @@ const FeaturedOne = () => {
                                                                 <i className="ph-fill ph-storefront" />
                                                             </span>
                                                             <span className="text-gray-500 text-xs">
-                                                                By Lucky Supermarket
+                                                                By {P[3].vendor}
                                                             </span>
                                                         </div>
                                                         <div className="product-card__price my-20">
-                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                                $28.99
+                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[3].oldPrice}
                                                             </span>
                                                             <span className="text-heading text-md fw-semibold ">
-                                                                $14.99{" "}
+                                                                {P[3].price}{" "}
                                                                 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                             </span>
                                                         </div>
                                                         <Link
-                                                            to="/cart"
+                                                            to="/cart" onClick={() => addToCart(P[3].id)}
                                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                                             tabIndex={0}
                                                         >
@@ -340,7 +326,7 @@ const FeaturedOne = () => {
                                             <div className="">
                                                 <div className="mt-24 product-card d-flex gap-16 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[3].url}
                                                         className="product-card__thumb flex-center h-unset rounded-8 bg-gray-50 position-relative w-unset flex-shrink-0 p-24"
                                                         tabIndex={0}
                                                     >
@@ -348,30 +334,26 @@ const FeaturedOne = () => {
                                                             Sale 50%{" "}
                                                         </span>
                                                         <img
-                                                            src="assets/images/thumbs/product-two-img2.png"
-                                                            alt=""
+                                                            src={P[4].img}
+                                                            alt={P[4].name}
                                                             className="w-auto max-w-unset"
                                                         />
                                                     </Link>
                                                     <div className="product-card__content my-20 flex-grow-1">
                                                         <h6 className="title text-lg fw-semibold mb-12">
                                                             <Link
-                                                                to="/product-details-two"
+                                                                to={P[4].url}
                                                                 className="link text-line-2"
                                                                 tabIndex={0}
-                                                            >
-                                                                iPhone 15 Pro Warp Charge 30W Power Adapter
-                                                            </Link>
+                                                            >{P[4].name}</Link>
                                                         </h6>
                                                         <div className="flex-align gap-6 mb-12">
-                                                            <span className="text-xs fw-medium text-gray-500">
-                                                                4.8
-                                                            </span>
+                                                            <span className="text-xs fw-medium text-gray-500">{P[4].rating}</span>
                                                             <span className="text-15 fw-medium text-warning-600 d-flex">
                                                                 <i className="ph-fill ph-star" />
                                                             </span>
                                                             <span className="text-xs fw-medium text-gray-500">
-                                                                (17k)
+                                                                ({P[4].reviews})
                                                             </span>
                                                         </div>
                                                         <div className="flex-align gap-4">
@@ -379,20 +361,19 @@ const FeaturedOne = () => {
                                                                 <i className="ph-fill ph-storefront" />
                                                             </span>
                                                             <span className="text-gray-500 text-xs">
-                                                                By Lucky Supermarket
+                                                                By {P[4].vendor}
                                                             </span>
                                                         </div>
                                                         <div className="product-card__price my-20">
-                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                                $28.99
+                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[4].oldPrice}
                                                             </span>
                                                             <span className="text-heading text-md fw-semibold ">
-                                                                $14.99{" "}
+                                                                {P[4].price}{" "}
                                                                 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                             </span>
                                                         </div>
                                                         <Link
-                                                            to="/cart"
+                                                            to="/cart" onClick={() => addToCart(P[4].id)}
                                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                                             tabIndex={0}
                                                         >
@@ -404,7 +385,7 @@ const FeaturedOne = () => {
                                             <div className="">
                                                 <div className="mt-24 product-card d-flex gap-16 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                                     <Link
-                                                        to="/product-details-two"
+                                                        to={P[4].url}
                                                         className="product-card__thumb flex-center h-unset rounded-8 bg-gray-50 position-relative w-unset flex-shrink-0 p-24"
                                                         tabIndex={0}
                                                     >
@@ -412,30 +393,26 @@ const FeaturedOne = () => {
                                                             Best seller
                                                         </span>
                                                         <img
-                                                            src="assets/images/thumbs/product-two-img3.png"
-                                                            alt=""
+                                                            src={P[5].img}
+                                                            alt={P[5].name}
                                                             className="w-auto max-w-unset"
                                                         />
                                                     </Link>
                                                     <div className="product-card__content my-20 flex-grow-1">
                                                         <h6 className="title text-lg fw-semibold mb-12">
                                                             <Link
-                                                                to="/product-details-two"
+                                                                to={P[5].url}
                                                                 className="link text-line-2"
                                                                 tabIndex={0}
-                                                            >
-                                                                iPhone 15 Pro Warp Charge 30W Power Adapter
-                                                            </Link>
+                                                            >{P[5].name}</Link>
                                                         </h6>
                                                         <div className="flex-align gap-6 mb-12">
-                                                            <span className="text-xs fw-medium text-gray-500">
-                                                                4.8
-                                                            </span>
+                                                            <span className="text-xs fw-medium text-gray-500">{P[5].rating}</span>
                                                             <span className="text-15 fw-medium text-warning-600 d-flex">
                                                                 <i className="ph-fill ph-star" />
                                                             </span>
                                                             <span className="text-xs fw-medium text-gray-500">
-                                                                (17k)
+                                                                ({P[5].reviews})
                                                             </span>
                                                         </div>
                                                         <div className="flex-align gap-4">
@@ -443,20 +420,19 @@ const FeaturedOne = () => {
                                                                 <i className="ph-fill ph-storefront" />
                                                             </span>
                                                             <span className="text-gray-500 text-xs">
-                                                                By Lucky Supermarket
+                                                                By {P[5].vendor}
                                                             </span>
                                                         </div>
                                                         <div className="product-card__price my-20">
-                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">
-                                                                $28.99
+                                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through">{P[5].oldPrice}
                                                             </span>
                                                             <span className="text-heading text-md fw-semibold ">
-                                                                $14.99{" "}
+                                                                {P[5].price}{" "}
                                                                 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                                             </span>
                                                         </div>
                                                         <Link
-                                                            to="/cart"
+                                                            to="/cart" onClick={() => addToCart(P[5].id)}
                                                             className="product-card__cart btn bg-gray-50 text-heading hover-bg-main-600 hover-text-white py-11 px-24 rounded-8 flex-center gap-8 fw-medium"
                                                             tabIndex={0}
                                                         >
@@ -480,13 +456,13 @@ const FeaturedOne = () => {
                             />
                             <div className="py-xl-4 text-center">
                                 <span className="h6 mb-20 text-white">
-                                    iPhone Smart Phone - Red
+                                    {B[0].shortName}
                                 </span>
                                 <div className="flex-center gap-12 text-white">
                                     <span className="">FROM</span>
-                                    <h4 className="mb-8 text-white">$890</h4>
+                                    <h4 className="mb-8 text-white">{B[0].price}</h4>
                                     <span className="badge-style-two position-relative me-8 bg-main-two-600 text-white text-sm py-2 px-8 rounded-4">
-                                        20% off
+                                        {B[0].discountLabel}
                                     </span>
                                 </div>
                                 <Link
@@ -501,7 +477,7 @@ const FeaturedOne = () => {
                                 </Link>
                             </div>
                             <img
-                                src="assets/images/thumbs/featured-product-img.png"
+                                src={B[0].img} style={{ '--slot-w': '225px', '--slot-h': '449px' }}
                                 alt=""
                                 className="d-xxl-inline-flex d-none"
                             />

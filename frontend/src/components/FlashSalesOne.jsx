@@ -2,6 +2,7 @@ import React, { memo, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { getCountdown } from '../helper/Countdown';
+import { useCatalogProducts } from '../helper/catalog'
 
 
 const SampleNextArrow = memo(function SampleNextArrow(props) {
@@ -31,6 +32,7 @@ const SamplePrevArrow = memo(function SamplePrevArrow(props) {
 });
 
 const FlashSalesOne = () => {
+    const P = useCatalogProducts('FlashSalesOne', 3);
 
 
     const settings = {
@@ -92,10 +94,10 @@ const FlashSalesOne = () => {
                                     className="position-absolute inset-block-start-0 inset-inline-start-0 w-100 h-100 object-fit-cover z-n1 flash-sales-item__bg"
                                 />
                                 <div className="flash-sales-item__thumb d-sm-block d-none">
-                                    <img src="assets/images/thumbs/flash-sale-img1.png" alt="" />
+                                    <img src={P[0].img} alt="" />
                                 </div>
                                 <div className="flash-sales-item__content ms-sm-auto">
-                                    <h6 className="text-32 mb-20">Fresh Vegetables</h6>
+                                    <h6 className="text-32 mb-20">{P[0].shortName}</h6>
                                     <div className="countdown" id="countdown1">
                                         <ul className="countdown-list flex-align flex-wrap">
                                             <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium">
@@ -136,10 +138,10 @@ const FlashSalesOne = () => {
                                     className="position-absolute inset-block-start-0 inset-inline-start-0 w-100 h-100 object-fit-cover z-n1 flash-sales-item__bg"
                                 />
                                 <div className="flash-sales-item__thumb d-sm-block d-none">
-                                    <img src="assets/images/thumbs/flash-sale-img2.png" alt="" />
+                                    <img src={P[1].img} alt="" />
                                 </div>
                                 <div className="flash-sales-item__content ms-sm-auto">
-                                    <h6 className="text-32 mb-20">Daily Snacks</h6>
+                                    <h6 className="text-32 mb-20">{P[1].shortName}</h6>
                                     <div className="countdown" id="countdown2">
                                         <ul className="countdown-list flex-align flex-wrap">
                                             <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium">
@@ -180,10 +182,10 @@ const FlashSalesOne = () => {
                                     className="position-absolute inset-block-start-0 inset-inline-start-0 w-100 h-100 object-fit-cover z-n1 flash-sales-item__bg"
                                 />
                                 <div className="flash-sales-item__thumb d-sm-block d-none">
-                                    <img src="assets/images/thumbs/flash-sale-img2.png" alt="" />
+                                    <img src={P[2].img} alt="" />
                                 </div>
                                 <div className="flash-sales-item__content ms-sm-auto">
-                                    <h6 className="text-32 mb-20">Daily Snacks</h6>
+                                    <h6 className="text-32 mb-20">{P[2].shortName}</h6>
                                     <div className="countdown" id="countdown3">
                                         <ul className="countdown-list flex-align flex-wrap">
                                             <li className="countdown-list__item text-heading flex-align gap-4 text-sm fw-medium">

@@ -1,7 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useBannerProducts } from '../helper/catalog'
 
 const PromotionalTwo = () => {
+    const B = useBannerProducts('PromotionalTwo', 3);
     return (
         <section className="promotional-banner mt-32">
             <div className="container container-lg">
@@ -16,7 +18,7 @@ const PromotionalTwo = () => {
                             <div className="flex-between flex-wrap gap-16">
                                 <div className="">
                                     <span className="text-heading text-sm mb-8">Latest Deal</span>
-                                    <h6 className="mb-0">iPhone 15 Pro Max</h6>
+                                    <h6 className="mb-0">{B[0].shortName}</h6>
                                     <Link
                                         to="/shop"
                                         className="d-inline-flex align-items-center gap-8 mt-16 text-heading text-md fw-medium border border-top-0 border-end-0 border-start-0 border-gray-900 hover-text-main-two-600 hover-border-main-two-600"
@@ -28,7 +30,7 @@ const PromotionalTwo = () => {
                                     </Link>
                                 </div>
                                 <div className="pe-xxl-4">
-                                    <img src="assets/images/thumbs/promo-img1.png" alt="" />
+                                    <img src={B[0].img} style={{ '--slot-w': '86px', '--slot-h': '124px' }} alt="" />
                                 </div>
                             </div>
                         </div>
@@ -42,8 +44,8 @@ const PromotionalTwo = () => {
                             />
                             <div className="flex-between flex-wrap gap-16">
                                 <div className="">
-                                    <span className="text-heading text-sm mb-8">Get 60% Off</span>
-                                    <h6 className="mb-0">Instax Mini 11 Camera</h6>
+                                    <span className="text-heading text-sm mb-8">{B[1].discountLabel}</span>
+                                    <h6 className="mb-0">{B[1].shortName}</h6>
                                     <Link
                                         to="/shop"
                                         className="d-inline-flex align-items-center gap-8 mt-16 text-heading text-md fw-medium border border-top-0 border-end-0 border-start-0 border-gray-900 hover-text-main-two-600 hover-border-main-two-600"
@@ -55,7 +57,7 @@ const PromotionalTwo = () => {
                                     </Link>
                                 </div>
                                 <div className="pe-xxl-4">
-                                    <img src="assets/images/thumbs/promo-img2.png" alt="" />
+                                    <img src={B[1].img} style={{ '--slot-w': '98px', '--slot-h': '115px' }} alt="" />
                                 </div>
                             </div>
                         </div>
@@ -69,8 +71,8 @@ const PromotionalTwo = () => {
                             />
                             <div className="flex-between flex-wrap gap-16">
                                 <div className="">
-                                    <span className="text-heading text-sm mb-8">Start From $250</span>
-                                    <h6 className="mb-0">Airpod Headphone</h6>
+                                    <span className="text-heading text-sm mb-8">From {B[2].price}</span>
+                                    <h6 className="mb-0">{B[2].shortName}</h6>
                                     <Link
                                         to="/shop"
                                         className="d-inline-flex align-items-center gap-8 mt-16 text-heading text-md fw-medium border border-top-0 border-end-0 border-start-0 border-gray-900 hover-text-main-two-600 hover-border-main-two-600"
@@ -82,7 +84,7 @@ const PromotionalTwo = () => {
                                     </Link>
                                 </div>
                                 <div className="pe-xxl-4">
-                                    <img src="assets/images/thumbs/promo-img3.png" alt="" />
+                                    <img src={B[2].img} style={{ '--slot-w': '95px', '--slot-h': '104px' }} alt="" />
                                 </div>
                             </div>
                         </div>

@@ -1,7 +1,9 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useBannerProducts } from '../helper/catalog'
 
 const DiscountOne = () => {
+    const B = useBannerProducts('DiscountOne', 2, { deals: true });
     return (
         <section className="discount py-80">
             <div className="container container-lg">
@@ -16,10 +18,10 @@ const DiscountOne = () => {
                             <div className="w-100 flex-between gap-20">
                                 <div className="discount-item__content">
                                     <span className="fw-semibold text-tertiary-600 mb-20">
-                                        UP TO 30% OFF
+                                        {B[0].discountLabel}
                                     </span>
                                     <h6 className="mb-20">
-                                        57" Odyssey Neo G9 Dual 4K UHD Quantum Mini-LED
+                                        {B[0].shortName}
                                     </h6>
                                     <Link
                                         to="/shop"
@@ -30,7 +32,7 @@ const DiscountOne = () => {
                                     </Link>
                                 </div>
                                 <img
-                                    src="assets/images/thumbs/discount-img1.png"
+                                    src={B[0].img} style={{ '--slot-w': '328px', '--slot-h': '146px' }}
                                     alt=""
                                     className="d-sm-block d-none"
                                 />
@@ -47,10 +49,10 @@ const DiscountOne = () => {
                             <div className="w-100 flex-between gap-20">
                                 <div className="discount-item__content">
                                     <span className="fw-semibold text-tertiary-600 mb-20">
-                                        UP TO 30% OFF
+                                        {B[1].discountLabel}
                                     </span>
                                     <h6 className="mb-20">
-                                        57" Odyssey Neo G9 Dual 4K UHD Quantum Mini-LED
+                                        {B[1].shortName}
                                     </h6>
                                     <Link
                                         to="/shop"
@@ -61,7 +63,7 @@ const DiscountOne = () => {
                                     </Link>
                                 </div>
                                 <img
-                                    src="assets/images/thumbs/discount-img2.png"
+                                    src={B[1].img} style={{ '--slot-w': '203px', '--slot-h': '204px' }}
                                     alt=""
                                     className="d-sm-block d-none"
                                 />

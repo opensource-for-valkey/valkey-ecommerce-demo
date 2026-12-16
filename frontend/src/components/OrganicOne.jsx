@@ -1,8 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
+import { useCatalogProducts } from '../helper/catalog'
+import { useShop } from '../helper/shop'
 
 const OrganicOne = () => {
+    const { addToCart } = useShop();
+    const P = useCatalogProducts('OrganicOne', 7);
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (
@@ -94,43 +98,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[0].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img20.png" alt="" />
+                                    <img src={P[0].img} alt={P[0].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[0].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[0].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[0].url} className="link text-line-2">{P[0].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[0].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[0].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[0].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[0].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -142,43 +143,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[1].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img21.png" alt="" />
+                                    <img src={P[1].img} alt={P[1].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[1].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[1].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[1].url} className="link text-line-2">{P[1].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[1].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[1].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[1].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[1].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -190,43 +188,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[2].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img22.png" alt="" />
+                                    <img src={P[2].img} alt={P[2].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[2].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[2].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[2].url} className="link text-line-2">{P[2].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[2].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[2].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[2].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[2].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -238,43 +233,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[3].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img23.png" alt="" />
+                                    <img src={P[3].img} alt={P[3].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[3].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[3].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[3].url} className="link text-line-2">{P[3].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[3].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[3].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[3].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[3].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -286,43 +278,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[4].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img24.png" alt="" />
+                                    <img src={P[4].img} alt={P[4].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[4].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[4].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[4].url} className="link text-line-2">{P[4].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[4].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[4].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[4].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[4].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -334,43 +323,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[5].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img25.png" alt="" />
+                                    <img src={P[5].img} alt={P[5].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[5].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[5].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[5].url} className="link text-line-2">{P[5].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[5].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[5].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[5].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[5].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />
@@ -382,43 +368,40 @@ const OrganicOne = () => {
                         <div>
                             <div className="product-card px-8 py-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
                                 <Link
-                                    to="/product-details"
+                                    to={P[6].url}
                                     className="product-card__thumb flex-center"
                                 >
-                                    <img src="assets/images/thumbs/product-img21.png" alt="" />
+                                    <img src={P[6].img} alt={P[6].name} />
                                 </Link>
                                 <div className="product-card__content mt-12">
                                     <div className="flex-align gap-6">
-                                        <span className="text-xs fw-bold text-gray-500">4.8</span>
+                                        <span className="text-xs fw-bold text-gray-500">{P[6].rating}</span>
                                         <span className="text-15 fw-bold text-warning-600 d-flex">
                                             <i className="ph-fill ph-star" />
                                         </span>
-                                        <span className="text-xs fw-bold text-gray-500">(17k)</span>
+                                        <span className="text-xs fw-bold text-gray-500">({P[6].reviews})</span>
                                     </div>
                                     <h6 className="title text-lg fw-semibold mt-12 mb-8">
-                                        <Link to="/product-details" className="link text-line-2">
-                                            Taylor Farms Broccoli Florets Vegetables
-                                        </Link>
+                                        <Link to={P[6].url} className="link text-line-2">{P[6].name}</Link>
                                     </h6>
                                     <div className="flex-align gap-4">
                                         <span className="text-main-600 text-md d-flex">
                                             <i className="ph-fill ph-storefront" />
                                         </span>
                                         <span className="text-gray-500 text-xs">
-                                            By Lucky Supermarket
+                                            By {P[6].vendor}
                                         </span>
                                     </div>
                                     <div className="flex-between gap-8 mt-24 flex-wrap">
                                         <div className="product-card__price">
-                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">
-                                                $28.99
+                                            <span className="text-gray-400 text-md fw-semibold text-decoration-line-through d-block">{P[6].oldPrice}
                                             </span>
                                             <span className="text-heading text-md fw-semibold ">
-                                                $14.99 <span className="text-gray-500 fw-normal">/Qty</span>{" "}
+                                                {P[6].price} <span className="text-gray-500 fw-normal">/Qty</span>{" "}
                                             </span>
                                         </div>
                                         <Link
-                                            to="/cart"
+                                            to="/cart" onClick={() => addToCart(P[6].id)}
                                             className="product-card__cart btn bg-main-50 text-main-600 hover-bg-main-600 hover-text-white py-11 px-24 rounded-pill flex-align gap-8"
                                         >
                                             Add <i className="ph ph-shopping-cart" />

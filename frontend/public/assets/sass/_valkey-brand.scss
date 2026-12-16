@@ -1,0 +1,347 @@
+/*
+ * Valkey brand layer (Valkey Brand Guidelines v2.0).
+ * Imported last from main.scss so it overrides the template's tokens and colors.
+ * Source of truth: valkey-shareable-content/valkey-brand.
+ */
+
+/* ---------- Fonts (self-hosted, SIL OFL; licenses in assets/fonts/valkey) ---------- */
+@font-face { font-family: "Play"; src: url("../fonts/valkey/Play-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Play"; src: url("../fonts/valkey/Play-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url("../fonts/valkey/OpenSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url("../fonts/valkey/OpenSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url("../fonts/valkey/OpenSans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url("../fonts/valkey/OpenSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url("../fonts/valkey/OpenSans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Canonical palette */
+  --valkey-blue-aura: #6983FF;
+  --valkey-black-denim: #1A2026;
+  --valkey-best-white: #FFFDFA;
+  --valkey-purple-indigo: #30176E;
+  --valkey-palace-burgundy: #642637;
+  --valkey-candy: #E0A2AF;
+  --valkey-summer-lavender: #BCB5E7;
+  --valkey-cold-cream-3: #F7FBFE;
+  --valkey-misty-ice: #D3DDE7;
+  --valkey-deep-purple: #2D2471; /* valkey.io dark card surface */
+  --valkey-link-blue: #2054B2;   /* valkey.io body link on light */
+
+  /* Canonical gradients: do not change angles or stops */
+  --valkey-light-ice-aura: linear-gradient(135deg, #FFFDFA 0%, #D3DDE7 52%, #6983FF 100%);
+  --valkey-light-lavender-sky: linear-gradient(120deg, #F7FBFE 0%, #BCB5E7 58%, #6983FF 100%);
+  --valkey-light-candy-bloom: linear-gradient(145deg, #FFFDFA 0%, #E0A2AF 50%, #BCB5E7 100%);
+  --valkey-light-misty-lavender: linear-gradient(105deg, #F7FBFE 0%, #D3DDE7 48%, #BCB5E7 100%);
+  --valkey-light-candy-frost: linear-gradient(160deg, #D3DDE7 0%, #FFFDFA 46%, #E0A2AF 100%);
+  --valkey-dark-midnight-aura: linear-gradient(135deg, #1A2026 0%, #30176E 58%, #6983FF 100%);
+  --valkey-dark-blue-descent: linear-gradient(180deg, #6983FF 0%, #30176E 40%, #1A2026 100%);
+  --valkey-dark-indigo-pulse: linear-gradient(105deg, #1A2026 0%, #30176E 46%, #6983FF 100%);
+  --valkey-dark-indigo-dusk: linear-gradient(155deg, #1A2026 0%, #30176E 72%, #BCB5E7 100%);
+  --valkey-dark-lavender-descent: linear-gradient(180deg, #BCB5E7 0%, #30176E 38%, #1A2026 100%);
+
+  /* Type roles: Play for titles, Open Sans for everything readable */
+  --font-display: "Play", "Arial Narrow", sans-serif;
+  --font-body: "Open Sans", "Segoe UI", Tahoma, sans-serif;
+  --heading-font: var(--font-display);
+  --heading-font-two: var(--font-display);
+  --heading-font-three: var(--font-display);
+  --heading-font-four: var(--font-display);
+  --poppins-font: var(--font-body);
+  --body-font: var(--font-body);
+
+  /* Template tokens remapped to the brand (HSL triplets, as main.css expects) */
+  --black: 210 19% 13%;          /* ValkeyBlackDenim */
+  --light: 214 13% 42%;          /* #5C6878 body text, 5.7:1 on white */
+  --heading-color: 257 65% 26%;  /* ValkeyPurpleIndigo */
+
+
+  --bg-color-one: var(--valkey-cold-cream-3);
+  --bg-color-two: var(--valkey-best-white);
+  --bg-color-three: var(--valkey-misty-ice);
+
+  --shadow-card: 0 4px 24px 0 rgb(105 131 255 / 0.10);
+  --shadow-card-hover: 0 8px 32px 0 rgb(105 131 255 / 0.18);
+}
+
+/* The template's second theme (html.color-two, set by ColorInit on most inner
+   pages) swaps the accent to orange. Keep ValkeyBlueAura everywhere. */
+.color-two:root {
+  --main-h: 230;
+  --main-s: 100%;
+  --main-l: 71%;
+}
+
+/* ---------- Base ---------- */
+body {
+  background-color: var(--valkey-best-white);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+a { color: var(--valkey-link-blue); }
+a:hover { color: var(--valkey-purple-indigo); }
+
+.btn,
+.nav-menu__link,
+.nav-submenu__link {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--valkey-blue-aura);
+  outline-offset: 2px;
+}
+
+/* ---------- Logo ---------- */
+/* Horizontal logo at valkey.io header size (minimum 120 px wide). */
+.logo img,
+.footer-item__logo a img {
+  width: auto;
+  height: 46px;
+  max-width: none;
+  max-height: none;
+}
+
+/* ---------- Contrast fixes ---------- */
+/* White text on ValkeyBlueAura is 3.3:1, too low for normal text.
+   Text-bearing BlueAura surfaces move to ValkeyPurpleIndigo; icon circles stay blue. */
+.btn-main,
+.hover-bg-main-600:hover,
+.bg-main-600.text-white:not(.rounded-circle),
+.header-top.bg-main-600 {
+  background-color: var(--valkey-purple-indigo) !important;
+  border-color: var(--valkey-purple-indigo) !important;
+  color: var(--valkey-best-white) !important;
+}
+.btn-main:hover,
+.btn-main:focus-visible {
+  background-color: var(--valkey-blue-aura) !important;
+  border-color: var(--valkey-blue-aura) !important;
+  color: var(--valkey-black-denim) !important;
+}
+
+/* BlueAura label on a pale-blue pill (product "Add" buttons) is ~3:1. */
+.bg-main-50.text-main-600 { color: var(--valkey-purple-indigo) !important; }
+.bg-main-50.text-main-600:hover { color: var(--valkey-best-white) !important; }
+
+/* Tabs: white on BlueAura fails for 16px labels. */
+.common-tab .nav-item .nav-link.active {
+  color: var(--valkey-best-white) !important;
+  border-color: var(--valkey-purple-indigo) !important;
+  background-color: var(--valkey-purple-indigo) !important;
+}
+.common-tab .nav-item .nav-link:hover { color: var(--valkey-purple-indigo); }
+
+/* Product badges: off-brand blues → ValkeyPurpleIndigo. Burgundy "Sale" badges already pass. */
+.product-card__badge.bg-primary-600,
+.product-card__badge.bg-info-600 {
+  background-color: var(--valkey-purple-indigo) !important;
+}
+
+/* Orange badges: white on #FF9F29 is about 2:1. Use ValkeyCandy with dark text. */
+.product-card__badge.bg-warning-600,
+.badge-notification.bg-warning-600 {
+  background-color: var(--valkey-candy) !important;
+  color: var(--valkey-black-denim) !important;
+}
+
+/* Shop price slider */
+.horizontal-slider .example-track.example-track-1 { background-color: var(--valkey-blue-aura) !important; }
+.horizontal-slider .example-thumb.example-thumb {
+  background-color: var(--valkey-purple-indigo) !important;
+  color: var(--valkey-best-white) !important;
+}
+
+/* ---------- Dark brand surfaces (Midnight Aura) ---------- */
+.offer-card.bg-main-600,
+.delivery.bg-main-600,
+.hot-deals.bg-main-600 {
+  background: var(--valkey-dark-midnight-aura) !important;
+}
+.offer-card .text-main-two-600,
+.delivery .text-main-two-600,
+.hot-deals .text-main-two-600 {
+  color: var(--valkey-candy) !important;
+}
+
+/* Buttons on dark brand surfaces: light pill, as on the valkey.io hero */
+.delivery .btn-main-two,
+.delivery .btn-main,
+.hot-deals .btn-main,
+.hot-deals .btn-main-two {
+  background-color: var(--valkey-best-white) !important;
+  border-color: var(--valkey-best-white) !important;
+  color: var(--valkey-purple-indigo) !important;
+}
+.delivery .btn-main-two:hover,
+.delivery .btn-main:hover,
+.hot-deals .btn-main:hover,
+.hot-deals .btn-main-two:hover {
+  background-color: var(--valkey-blue-aura) !important;
+  border-color: var(--valkey-blue-aura) !important;
+  color: var(--valkey-black-denim) !important;
+}
+
+/* Newsletter sits right above the dark footer: give it the brand gradient. */
+.newsletter-box {
+  background: var(--valkey-dark-midnight-aura) !important;
+}
+
+/* Hero */
+.banner-item {
+  background: var(--valkey-dark-midnight-aura);
+}
+.banner-item__title {
+  color: var(--valkey-best-white);
+  letter-spacing: 0.01em;
+}
+.banner-item .btn-main {
+  background-color: var(--valkey-best-white) !important;
+  border-color: var(--valkey-best-white) !important;
+  color: var(--valkey-purple-indigo) !important;
+}
+.banner-item .btn-main:hover {
+  background-color: var(--valkey-blue-aura) !important;
+  border-color: var(--valkey-blue-aura) !important;
+  color: var(--valkey-black-denim) !important;
+}
+
+/* ---------- Light pastel surfaces → brand tints ---------- */
+/* Category circles sit inside slick slides, so alternate on the slide.
+   :nth-child(n) matches the template selector's specificity. */
+.feature-item-wrapper .feature-item:nth-child(n) .feature-item__thumb { background: var(--valkey-cold-cream-3); }
+.feature-item-wrapper .slick-slide:nth-child(4n+1) .feature-item:nth-child(n) .feature-item__thumb { background: #EEF1FF; }
+.feature-item-wrapper .slick-slide:nth-child(4n+2) .feature-item:nth-child(n) .feature-item__thumb { background: #EFEDFA; }
+.feature-item-wrapper .slick-slide:nth-child(4n+3) .feature-item:nth-child(n) .feature-item__thumb { background: #F9ECEF; }
+.feature-item-wrapper .slick-slide:nth-child(4n+4) .feature-item:nth-child(n) .feature-item__thumb { background: var(--valkey-cold-cream-3); }
+
+.vendor-card,
+.vendor-card-wrapper div[class*=col] .vendor-card { background: var(--valkey-cold-cream-3); }
+.vendor-card-wrapper div[class*=col]:nth-child(4n+2) .vendor-card { background: #EEF1FF; }
+.vendor-card-wrapper div[class*=col]:nth-child(4n+3) .vendor-card { background: #EFEDFA; }
+.vendor-card-wrapper div[class*=col]:nth-child(4n+4) .vendor-card { background: #F9ECEF; }
+
+.trending-products-box { background-color: var(--valkey-cold-cream-3); }
+.bg-light-purple { background: #EFEDFA !important; }
+
+/* ---------- Footer: ValkeyBlackDenim, as on valkey.io ---------- */
+.footer {
+  background-color: var(--valkey-black-denim);
+  color: var(--valkey-misty-ice);
+}
+.footer .body-bottom-bg { display: none; }
+.footer h1, .footer h2, .footer h3, .footer h4, .footer h5, .footer h6,
+.footer .text-heading,
+.footer .text-gray-900 {
+  color: var(--valkey-cold-cream-3) !important;
+}
+.footer p,
+.footer .text-gray-600,
+.footer .text-gray-700,
+.footer .text-gray-500 {
+  color: var(--valkey-misty-ice) !important;
+}
+.footer a:hover,
+.footer .hover-text-main-600:hover {
+  color: var(--valkey-blue-aura) !important;
+  text-decoration: underline;
+}
+.footer .bg-main-50 { background-color: rgb(255 255 255 / 0.08) !important; }
+.footer .text-main-600 { color: var(--valkey-blue-aura) !important; }
+
+.bottom-footer {
+  background-color: var(--valkey-black-denim) !important;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.bottom-footer,
+.bottom-footer .bottom-footer__text,
+.bottom-footer .text-heading {
+  color: var(--valkey-misty-ice) !important;
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Catalog product images (Amazon Berkeley Objects, 256 px) ---------- */
+/* Fit the square product photos into the template's image slots, whatever size they expect.
+   multiply lets the photos' white backgrounds take the card's tint. */
+img[src^="/assets/products/abo/"] {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.feature-item__thumb img[src^="/assets/products/abo/"],
+.vendor-card__item img[src^="/assets/products/abo/"] {
+  max-width: 70% !important;
+  max-height: 70% !important;
+  border-radius: 8px;
+}
+
+/* Banner photos (640 px): never larger than the slot the template's placeholder had
+   (--slot-w / --slot-h set inline), and never wider than their column. */
+img[src^="/assets/products/abo-large/"] {
+  width: auto !important;
+  height: auto !important;
+  max-width: min(100%, var(--slot-w, 100%)) !important;
+  max-height: var(--slot-h, 420px) !important;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* Promotional tiles: the photo sits on the right over a quiet brand gradient, the title on the left. */
+.promotional-banner-item {
+  background: var(--valkey-light-misty-lavender);
+}
+.promotional-banner-item > img[src^="/assets/products/abo-large/"] {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: right bottom;
+  padding: 16px 16px 16px 40%;
+  mix-blend-mode: multiply;
+  border-radius: 0;
+}
+
+/* The delivery strip is shorter than its old placeholders: keep both photos inside it. */
+.delivery img[src^="/assets/products/abo-large/"] {
+  max-height: 200px !important;
+}
+
+/* ---------- ValkeyMarket wordmark ---------- */
+/* The store name is the Valkey logo followed by "Market" in the brand title font. */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.brand-logo__market {
+  font-family: "Play", sans-serif;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--valkey-blue-aura);
+  transform: translateY(2px);
+}
+.mobile-menu__logo .brand-logo__market { font-size: 24px; }

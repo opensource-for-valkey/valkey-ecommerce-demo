@@ -10,6 +10,7 @@ import OfferOne from "../components/OfferOne";
 import RecommendedOne from "../components/RecommendedOne";
 import HotDealsOne from "../components/HotDealsOne";
 import TopVendorsOne from "../components/TopVendorsOne";
+import TrendingLeaderboard from "../components/TrendingLeaderboard";
 import BestSellsOne from "../components/BestSellsOne";
 import DeliveryOne from "../components/DeliveryOne";
 import OrganicOne from "../components/OrganicOne";
@@ -32,7 +33,7 @@ const HomePageOne = () => {
       <Preloader />
 
       {/* ScrollToTop */}
-      <ScrollToTop smooth color="#299E60" />
+      <ScrollToTop smooth color="#30176E" />
 
       {/* ColorInit */}
       <ColorInit color={false} />
@@ -66,6 +67,9 @@ const HomePageOne = () => {
 
       {/* TopVendorsOne */}
       <TopVendorsOne />
+
+      {/* TrendingLeaderboard */}
+      <TrendingLeaderboard />
 
       {/* BestSellsOne */}
       <BestSellsOne />

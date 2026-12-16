@@ -2,11 +2,82 @@
 
 This document provides a detailed technical breakdown of each challenge area for the **Build Beyond Limits** hackathon. Each section describes the subsystem, the Valkey data structures and modules to use, expected API contracts, and implementation guidance.
 
-Use the [valkey-bundle](https://github.com/valkey-io/valkey-bundle) Docker image which includes all modules (Search, JSON, Bloom, etc.):
+This guide targets **Valkey 9.2** and **Valkey Search 1.3**. Both ship in the [valkey-bundle](https://github.com/valkey-io/valkey-bundle) Docker image, together with JSON and Bloom:
 
 ```bash
-docker run -d --name valkey -p 6379:6379 valkey/valkey-bundle:9-alpine
+docker run -d --name valkey -p 127.0.0.1:6379:6379 valkey/valkey-bundle:9.2-alpine
 ```
+
+The port is published on `127.0.0.1` only. The image has no password by default, so don't publish it on all interfaces.
+
+Check the versions:
+
+```bash
+docker exec valkey valkey-cli INFO server | grep valkey_version   # valkey_version:9.2.x
+docker exec valkey valkey-cli MODULE LIST                         # search ver 66304 = 1.3.0
+```
+
+`MODULE LIST` reports versions as `major*65536 + minor*256 + patch`, so `66304` is Search 1.3.0.
+
+> **Amounts and tax.** The examples below use whole Indian rupees with GST included, to stay readable. The reference backend is global ([ADR 0016](docs/design/adr/0016-global-commerce.md)): amounts are integers in the currency's minor unit with a currency code (₹899 is `89900` INR), tax is chosen by destination.
+
+> **Reference backend design.** This guide keeps every entity in Valkey so each challenge works on its own. The reference backend in [`docs/design/`](docs/design/README.md) (Python 3.14 + Flask) makes PostgreSQL 18 the system of record and uses Valkey for read models, search, sessions, carts, counters, queues, caches and the rest. Its [conventions](docs/design/conventions.md#7-verified-valkey-command-forms) list the examples below that need care in production code (for example `HGETEX` re-times only the fields you list). The tracked work is in [`docs/issues/`](docs/issues/).
+
+---
+
+## What's New in Valkey 9.2 and Valkey Search 1.3
+
+The 9.2 and 1.3 examples in this guide were run against `valkey/valkey-bundle:9.2-alpine` (Valkey 9.2.0, Search 1.3.0). The table lists the new features and the challenges that use them.
+
+### Valkey 9.2 (core)
+
+| Feature | What it does | Used in |
+|---------|--------------|---------|
+| `INCREX` | Increment and set the expiration in one atomic command, with optional lower/upper bounds. Replaces `INCR` + `EXPIRE` pairs and most counter Lua scripts. | Auth, Cart, Ads, Analytics, Checkout, Rate Limiting |
+| `EXEC IFEQ / IFNE / NX / XX` | Run a `MULTI` transaction only if a key holds (or doesn't hold) a value. Optimistic locking without `WATCH`. | Cart, Checkout |
+| `DELEX key IFEQ value` | Delete a key only if its value matches. Safe lock release without Lua. | Checkout |
+| `SET ... IFNE` | `SET` already had `IFEQ`; 9.2 adds `IFNE`. | Checkout |
+| Path Hash (`PH*` commands) | A radix-tree data type: exact lookup, longest-prefix match (`PHPREFIXES`) and prefix traversal (`PHPATHSCAN`) over paths. | Catalog, Delivery, Rate Limiting |
+| `XACKDEL` / `XDELEX` | Acknowledge and delete stream entries in one call. `ACKED` mode deletes an entry only after every consumer group is done with it. | Observability |
+| `HOTKEYS GET` | Server-side top-K hottest keys with estimated QPS. Enable with `hotkeys-top-k`. | Trending, Analytics, Observability |
+| ACL roles (`ACL SETROLE`, `role=`) | Define a permission set once and assign it to many users. | General Guidelines |
+| B+ tree sorted sets | Large sorted sets use 36% to 43% less memory per member. No code changes. | Trending, Recommendations |
+| Listpack hashes with field TTLs | Small hashes that use `HSETEX`/`HEXPIRE` stay compact. | Auth, Cart, Checkout, Delivery |
+| Forkless snapshots, compressed replication | Ops features: `forkless-policy`, `repl-compression`. | General Guidelines (optional) |
+
+Hash field expiration (`HSETEX`, `HGETEX`, `HEXPIRE`, `HTTL`) arrived in 9.0 and `MSETEX` in 9.1. This guide uses them too.
+
+### Valkey Search 1.3
+
+| Feature | What it does | Used in |
+|---------|--------------|---------|
+| BM25STD scoring | Full-text results are ranked by relevance. `WITHSCORES` returns the score, `$weight` boosts clauses, `SCORE_FIELD` adds a per-document boost. | Full-Text Search |
+| `FT.HYBRID` | Runs a text/tag/numeric search and a vector search over one index and fuses the two rankings (`RRF`, `LINEAR` or a custom `FUNCTION`). | Vector Search, Agentic Search |
+| Vector range queries | `@field:[VECTOR_RANGE radius $vec]` returns everything within a distance. | Vector Search, Recommendations, Agentic Search |
+| `FLOAT16` / `BFLOAT16` vectors | About half the memory of `FLOAT32` per vector. | Vector Search, Agentic Search |
+| Shared vector memory | Vectors in `HASH` documents are stored once, not duplicated in the index. | Vector Search |
+| Cursors | `WITHCURSOR` on `FT.SEARCH` / `FT.AGGREGATE` / `FT.HYBRID`, then `FT.CURSOR READ`. | Catalog, Full-Text Search |
+| `FILTER` on `FT.CREATE` | Index only the keys that match an expression (for example active products). | Full-Text Search |
+| `INKEYS` on `FT.SEARCH` | Restrict a query to a given set of keys. | Recommendations |
+| 12 stemming languages | `LANGUAGE` on `FT.CREATE`: English, French, German, Spanish, Italian, Portuguese, Russian, Swedish, Turkish, Dutch, Indonesian, Arabic. | Full-Text Search |
+| New `FT.AGGREGATE` reducers | `QUANTILE`, `COUNT_DISTINCTISH`, `TOLIST`, `FIRST_VALUE`, `RANDOM_SAMPLE`. | Full-Text Search, Analytics |
+| `HYBRID_POLICY` | Choose how a filtered KNN query runs: `ADHOC_BF` (filter first, exact distances) or `BATCHES`. | Vector Search |
+
+Sources: [Valkey 9.2 release blog](https://valkey.io/blog/valkey-9.2-release/), [Valkey Search 1.3.0 release notes](https://github.com/valkey-io/valkey-search/releases/tag/1.3.0), [command reference](https://valkey.io/commands/).
+
+### Things that trip people up
+
+- **No `FT.SUGADD` / `FT.SUGGET`.** Valkey Search has no suggestion dictionary. Build autocomplete with a prefix query (`@name:gal*`), see Challenge 6.
+- **No field `WEIGHT` in `FT.CREATE`.** Only `1.0` is accepted. Boost at query time with `=>{$weight: 3.0}`.
+- **A JSON array is not a TAG field.** A TAG field reads one string and splits it on `SEPARATOR`. Keep a comma-joined copy of the tags (`searchTags` in the product contract) and index that.
+- **Store timestamps as numbers to sort by them.** Index `createdAtTs` (Unix seconds) as `NUMERIC SORTABLE`, not the ISO `createdAt` string.
+- **Escape punctuation in TAG queries.** IDs contain `:`, so query `@categoryId:{category\:0192d4e2-...}`.
+- **`FT.SEARCH` without `SORTBY` is ordered by relevance in 1.3.** Add `SORTBY` when you need a fixed order.
+- **`FT.AGGREGATE` names JSON groups by path.** `GROUPBY 1 @brand` on a JSON index returns the group under `$.brand`.
+- **Query vectors must match the index type.** A `FLOAT16` index expects 2 bytes per dimension (`numpy.float16(...).tobytes()`); a `FLOAT32` index expects 4.
+- **Bare `(` is no longer a score bound.** `ZRANGEBYSCORE key ( 10` is an error in 9.2; use `(5` or `-inf`.
+- **Some Search 1.3 fixes are opt-in.** `search.emulate-release` defaults to `1.0.0`; set it to `1.3.0` to enable the breaking compatibility fixes listed in the [release notes](https://github.com/valkey-io/valkey-search/releases/tag/1.3.0).
+- **Lua + JSON paths.** `JSON.GET key '$.inventory.quantity'` returns `[150]` (an array), so `tonumber()` on it gives `nil`. Use `INCREX` counters (Challenge 10) or decode the array.
 
 ---
 
@@ -69,6 +140,8 @@ const { domain, uuid } = parseId('user:0192d4e0-7b3a-7f5c-9e1a-4b8c2d6f0a1e');
 
 The following JSON structures define the shared data contracts all teams should follow. This ensures frontend and backend teams can work in parallel with consistent schemas.
 
+A ready-made catalog of 408 products that follows these contracts is in `frontend/public/data/catalog/` (from the Amazon Berkeley Objects dataset, CC BY 4.0). Load it into Valkey with `scripts/seed-valkey.sh`; see the README. Its products have no `embedding` yet: generate one per product for Challenge 7.
+
 All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUIDv7 means you can sort entities by ID to get chronological order — no need for a separate timestamp index in most cases. The domain prefix makes every ID self-describing.
 
 ### Users
@@ -88,8 +161,8 @@ All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUI
       "id": "addr:0192d4e1-a2c8-7d4b-8f3e-1a9b5c7d2e4f",
       "label": "Home",
       "street": "42 MG Road, Banjara Hills",
-      "city": "Hyderabad",
-      "state": "Telangana",
+      "city": "ValkeyLand",
+      "state": "ValkeyLand",
       "postalCode": "500034",
       "country": "IN",
       "lat": 17.4156,
@@ -193,6 +266,7 @@ All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUI
     "os": "Android 15"
   },
   "tags": ["smartphone", "5g", "flagship", "camera", "samsung"],
+  "searchTags": "smartphone,5g,flagship,camera,samsung",
   "inventory": {
     "quantity": 150,
     "reserved": 12,
@@ -203,11 +277,19 @@ All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUI
     "count": 2341
   },
   "embedding": [0.023, -0.156, 0.891, 0.445, ...],
+  "popularity": 0.82,
   "status": "active",
   "createdAt": "2025-03-01T08:00:00Z",
+  "createdAtTs": 1740816000,
   "updatedAt": "2025-05-18T12:30:00Z"
 }
 ```
+
+Three fields exist for Valkey Search:
+
+- `searchTags`: the tags as one comma-separated string. A TAG field can't index a JSON array.
+- `popularity`: a 0.0 to 1.0 boost read by `SCORE_FIELD`. Recompute it from sales or trending data.
+- `createdAtTs`: `createdAt` as Unix seconds, so results can be sorted by date.
 
 ### Vendors
 
@@ -224,8 +306,8 @@ All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUI
   "totalSales": 15420,
   "address": {
     "street": "Plot 15, HITEC City",
-    "city": "Hyderabad",
-    "state": "Telangana",
+    "city": "ValkeyLand",
+    "state": "ValkeyLand",
     "postalCode": "500081",
     "country": "IN",
     "lat": 17.4435,
@@ -261,8 +343,8 @@ All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUI
   "total": 100299,
   "shippingAddress": {
     "street": "42 MG Road, Banjara Hills",
-    "city": "Hyderabad",
-    "state": "Telangana",
+    "city": "ValkeyLand",
+    "state": "ValkeyLand",
     "postalCode": "500034",
     "country": "IN",
     "lat": 17.4156,
@@ -281,6 +363,7 @@ All `id` fields follow the `domain:uuidv7` format. The monotonic property of UUI
     "status": "in_transit"
   },
   "createdAt": "2025-05-22T09:15:00Z",
+  "createdAtTs": 1747905300,
   "updatedAt": "2025-05-22T10:00:00Z"
 }
 ```
@@ -296,7 +379,7 @@ Implement user registration, login, and session management using Valkey as the s
 
 - **Registration**: Hash passwords with bcrypt (cost factor 12+), store user JSON in Valkey using `JSON.SET`.
 - **Login**: Validate credentials, generate a session token (UUID v4 or JWT), store it in Valkey with a TTL.
-- **Session Management**: Use Valkey strings with expiration for session tokens. Refresh TTL on each authenticated request.
+- **Session Management**: Store each session as a hash whose fields expire (`HSETEX`). Refresh the TTL on each authenticated request with `HGETEX`.
 - **Logout**: Delete the session key from Valkey.
 
 ### Valkey Commands & Data Structures
@@ -305,21 +388,27 @@ Implement user registration, login, and session management using Valkey as the s
 # Store user profile (key = userId, e.g. "user:0192d4e0-...")
 JSON.SET {userId} $ '{...user JSON...}'
 
-# Create session (expires in 24 hours)
-SET session:{token} {userId} EX 86400
+# Create session: a hash whose fields expire in 24 hours (HSETEX, Valkey 9.0+)
+HSETEX session:{token} EX 86400 FIELDS 3 userId {userId} csrf {csrfToken} ip {clientIp}
 
-# Validate session
-GET session:{token}
+# Validate the session and slide its 24h window in one call (HGETEX)
+HGETEX session:{token} EX 86400 FIELDS 1 userId
+# Null reply → session expired or unknown
 
-# Refresh session TTL
-EXPIRE session:{token} 86400
+# Track concurrent sessions per user
+SADD user_sessions:{userId} {token}
+# On read, drop tokens whose session key no longer exists
 
 # Logout
 DEL session:{token}
+SREM user_sessions:{userId} {token}
 
-# Track failed login attempts (rate limiting)
-INCR login_attempts:{email}
-EXPIRE login_attempts:{email} 900
+# Failed login attempts: count and set the 15-minute window atomically (INCREX, Valkey 9.2)
+INCREX login_attempts:{email} EX 900 ENX UBOUND 5
+# Reply: [attempts, applied]. applied = 0 → 5 attempts already used: reject the login.
+# ENX sets the TTL only when the counter is created, so failed retries don't extend the window.
+# On successful login:
+DEL login_attempts:{email}
 ```
 
 ### API Endpoints
@@ -335,7 +424,7 @@ EXPIRE login_attempts:{email} 900
 ### Acceptance Criteria
 - Passwords are never stored in plaintext
 - Sessions expire after 24 hours of inactivity
-- Failed login attempts are rate-limited (max 5 per 15 minutes)
+- Failed login attempts are rate-limited (max 5 per 15 minutes per account; the reference backend also allows 30 per 15 minutes per IP, because carrier and corporate NAT shares addresses worldwide)
 - Concurrent sessions per user are tracked
 
 ---
@@ -348,9 +437,9 @@ Build a product catalog service that stores and retrieves products, categories, 
 ### Technical Requirements
 
 - **Product Storage**: Store each product as a JSON document using `JSON.SET`. Support partial updates with `JSON.SET` on nested paths.
-- **Category Hierarchy**: Model parent-child category relationships. Support breadcrumb navigation.
+- **Category Hierarchy**: Model parent-child category relationships. Support breadcrumb navigation. A Path Hash (Valkey 9.2) stores the whole tree in one key.
 - **Filtering**: Filter products by category, price range, brand, attributes, and vendor.
-- **Pagination**: Implement cursor-based or offset pagination for product listings.
+- **Pagination**: Implement cursor-based or offset pagination for product listings. Search 1.3 cursors (`WITHCURSOR`) page through large result sets.
 
 ### Valkey Commands & Data Structures
 
@@ -382,6 +471,28 @@ SADD brand_products:{brand} {productId}
 # Price range index (score = price in paise)
 ZADD price_index 8999900 product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f
 ZRANGEBYSCORE price_index 5000000 10000000
+
+# Category tree as a Path Hash (Valkey 9.2): one key, one path per category slug
+PHSET category_tree /electronics FIELDS 2 id category:0192d4e2-1f5a-7c3d-9b2e-8a4f6d0c1e3b name Electronics
+PHSET category_tree /electronics/smartphones FIELDS 2 id category:0192d4e2-3a7b-7e1f-8c4d-2b6a9f0e5d7c name Smartphones
+
+# Breadcrumbs: every stored ancestor of a path, deepest first
+PHPREFIXES category_tree /electronics/smartphones FIELDS 1 name
+# → /electronics/smartphones Smartphones, /electronics Electronics
+
+# All descendants for a menu (lexicographic; follow the returned cursor until it is 0)
+PHPATHSCAN category_tree 0 PREFIX /electronics/ COUNT 50
+
+# Number of subcategories
+PHPATHCOUNT category_tree PREFIX /electronics/
+
+# Filtered listings with the search index from Challenge 6, paged with a cursor (Search 1.3)
+FT.SEARCH idx:products "@categoryId:{category\:0192d4e2-3a7b-7e1f-8c4d-2b6a9f0e5d7c} @price:[50000 100000]"
+  SORTBY createdAt DESC
+  WITHCURSOR COUNT 20
+# The reply ends with a cursor id; fetch the next page with:
+FT.CURSOR READ idx:products {cursorId}
+# A cursor is a snapshot of the results at query time. Delete it early with FT.CURSOR DEL.
 ```
 
 ### API Endpoints
@@ -458,8 +569,23 @@ JSON.SET coupon:{code} $ '{
 SADD coupon_used:{code} {userId}
 SISMEMBER coupon_used:{code} {userId}
 
-# Increment global usage
+# Global usage limit, enforced atomically (INCREX, Valkey 9.2)
+INCREX coupon_uses:{code} BYINT 1 UBOUND 1000
+# Reply: [uses, applied]. applied = 0 → usageLimit reached: reject the coupon.
+# Mirror the count into the coupon JSON for display:
 JSON.NUMINCRBY coupon:{code} $.usedCount 1
+
+# Price lock: hold the quoted price for 15 minutes as a field on the cart (hash field expiration)
+HSETEX cart:{userId} EX 900 FIELDS 1 price_lock:{productId} 89999
+HTTL cart:{userId} FIELDS 1 price_lock:{productId}
+# Only the price_lock field expires; the quantity fields stay.
+
+# Merge the guest cart on login, only if the guest cart still exists (EXEC conditions, Valkey 9.2)
+MULTI
+HSET cart:{userId} product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f 2
+DEL cart:{sessionId}
+EXEC XX cart:{sessionId}
+# Null reply → the guest cart is gone (already merged or expired): nothing to do
 ```
 
 ### API Endpoints
@@ -523,7 +649,15 @@ ZCOUNT product_views:{date} {timestamp - 3600} {timestamp}
 
 # Expire hourly buckets (auto-cleanup)
 EXPIRE trending:global:1h 3600
+
+# Cross-check with the server's own view of the hottest keys (Valkey 9.2)
+CONFIG SET hotkeys-top-k 50
+HOTKEYS GET
+# Each entry: key, db, estimated qps over the last completed window (default 1 s, 1% sampling).
+# Hot product:{id} keys are the products shoppers are opening right now.
 ```
+
+Valkey 9.2 stores large sorted sets in a B+ tree, which uses 36% to 43% less memory per member than the old skiplist. Trending sets with many members benefit without code changes.
 
 ### API Endpoints
 
@@ -575,19 +709,17 @@ JSON.SET {adId} $ '{
 # Index ads by category (sorted by bid)
 ZADD ads:category:0192d4e2-1f5a-7c3d-9b2e-8a4f6d0c1e3b 500 ad:0192d4e9-6f7a-7d8e-9b0c-3d4e5f6a7b8c
 
-# Track impressions today
-INCR ad_impressions:{adId}:{date}
-EXPIRE ad_impressions:{adId}:{date} 86400
+# Track impressions and clicks today (INCREX sets the TTL in the same command, Valkey 9.2)
+INCREX ad_impressions:{adId}:{date} EX 172800 ENX
+INCREX ad_clicks:{adId}:{date} EX 172800 ENX
 
-# Track clicks
-INCR ad_clicks:{adId}:{date}
+# Frequency cap: at most 3 impressions per user per ad per day
+INCREX ad_freq:{userId}:{adId}:{date} EX 86400 ENX UBOUND 3
+# Reply: [count, applied]. applied = 0 → cap reached: serve another ad.
 
-# Frequency cap per user per day
-INCR ad_freq:{userId}:{adId}:{date}
-EXPIRE ad_freq:{userId}:{adId}:{date} 86400
-
-# Daily spend tracking
-INCRBY ad_spend:{adId}:{date} {bidAmount}
+# Daily budget: charge the bid only if it still fits under the budget
+INCREX ad_spend:{adId}:{date} BYINT {bidAmount} UBOUND {dailyBudget} EX 172800 ENX
+# applied = 0 → budget exhausted: stop serving this ad today
 ```
 
 ### API Endpoints
@@ -612,54 +744,74 @@ INCRBY ad_spend:{adId}:{date} {bidAmount}
 ## Challenge 6: Full-Text Search
 
 ### Objective
-Implement product search with full-text capabilities using Valkey Search module. Support autocomplete, typo tolerance, and faceted filtering.
+Implement product search with full-text capabilities using the Valkey Search module (1.3). Support relevance ranking, autocomplete, typo tolerance, and faceted filtering.
 
 ### Technical Requirements
 
 - **Index Creation**: Create a search index on product JSON documents covering name, description, brand, tags, category, and price.
-- **Query Support**: Full-text queries with stemming, prefix matching, and fuzzy matching.
+- **Query Support**: Full-text queries with stemming, prefix matching, and fuzzy matching, ranked by BM25STD relevance.
 - **Faceted Search**: Return aggregated counts by category, brand, and price range alongside results.
-- **Autocomplete**: Provide search suggestions as the user types (prefix-based).
+- **Autocomplete**: Provide search suggestions as the user types (prefix query on the product name).
 - **Sorting**: Support sorting by relevance, price (asc/desc), rating, and newest.
 
 ### Valkey Commands & Data Structures
 
 ```
-# Create search index on JSON documents
+# Create search index on JSON documents (Valkey Search 1.3)
 FT.CREATE idx:products ON JSON PREFIX 1 product:
+  FILTER "@status == 'active'"
+  SCORE_FIELD $.popularity
+  LANGUAGE ENGLISH
   SCHEMA
-    $.name AS name TEXT WEIGHT 5.0
-    $.description AS description TEXT WEIGHT 1.0
-    $.brand AS brand TEXT WEIGHT 3.0 SORTABLE
-    $.tags AS tags TAG SEPARATOR ","
+    $.name AS name TEXT
+    $.description AS description TEXT
+    $.brand AS brand TAG SORTABLE
+    $.searchTags AS tags TAG SEPARATOR ","
     $.categoryId AS categoryId TAG
     $.price.amount AS price NUMERIC SORTABLE
     $.ratings.average AS rating NUMERIC SORTABLE
     $.status AS status TAG
-    $.createdAt AS createdAt TEXT SORTABLE
+    $.createdAtTs AS createdAt NUMERIC SORTABLE
+# FILTER: only active products are indexed (FT.INFO reports the rest as filter_rejected_keys)
+# SCORE_FIELD: per-product boost (0.0-1.0) multiplied into the relevance score
+# LANGUAGE: stemming and stop words; 12 languages are supported
 
-# Full-text search
-FT.SEARCH idx:products "galaxy phone" LIMIT 0 20
+# Full-text search, ranked by BM25STD relevance (the default order when there is no SORTBY)
+FT.SEARCH idx:products "galaxy phone" WITHSCORES LIMIT 0 20
 
-# Search with filters
-FT.SEARCH idx:products "@name:galaxy @categoryId:{0192d4e2-3a7b-7e1f-8c4d-2b6a9f0e5d7c} @price:[50000 100000]"
+# Matches in the name count three times as much as matches in the description
+FT.SEARCH idx:products "(@name:galaxy)=>{$weight: 3.0} | @description:galaxy" WITHSCORES LIMIT 0 20
+
+# Search with filters (escape the ':' in IDs inside TAG queries)
+FT.SEARCH idx:products "@name:galaxy @categoryId:{category\:0192d4e2-3a7b-7e1f-8c4d-2b6a9f0e5d7c} @price:[50000 100000]"
   SORTBY price ASC
   LIMIT 0 20
 
-# Fuzzy search (typo tolerance)
-FT.SEARCH idx:products "%%galxy%%" LIMIT 0 10
+# Tag filter: any of several tags
+FT.SEARCH idx:products "@tags:{5g | flagship}" LIMIT 0 20
 
-# Faceted aggregation (count by brand)
+# Fuzzy search (typo tolerance): one % per allowed edit, up to search.fuzzy-max-distance (default 3)
+FT.SEARCH idx:products "%galxy%" LIMIT 0 10
+FT.SEARCH idx:products "%%glxy%%" LIMIT 0 10
+
+# Faceted aggregation: count, price spread and categories per brand
 FT.AGGREGATE idx:products "phone"
   GROUPBY 1 @brand
   REDUCE COUNT 0 AS count
+  REDUCE QUANTILE 2 @price 0.5 AS medianPrice
+  REDUCE COUNT_DISTINCTISH 1 @categoryId AS categories
   SORTBY 2 @count DESC
+# On a JSON index the group key is reported under its path ($.brand)
 
-# Autocomplete suggestions
-FT.SUGADD autocomplete "Galaxy Ultra Pro" 100
-FT.SUGADD autocomplete "Gaming Laptop" 85
-FT.SUGGET autocomplete "gal" FUZZY MAX 5
+# Autocomplete: prefix query on the name. Relevance (with the popularity boost) orders the results.
+FT.SEARCH idx:products "@name:gal*" RETURN 1 name LIMIT 0 5
+
+# Deep result sets: page with a cursor instead of large LIMIT offsets
+FT.SEARCH idx:products "phone" WITHCURSOR COUNT 20 RETURN 2 name price
+FT.CURSOR READ idx:products {cursorId}
 ```
+
+Valkey Search has no `FT.SUGADD` / `FT.SUGGET` and doesn't accept field `WEIGHT` values other than `1.0`. Use prefix queries and `$weight` as shown above.
 
 ### API Endpoints
 
@@ -704,45 +856,70 @@ Implement semantic product search using vector embeddings stored in Valkey. User
 
 ### Technical Requirements
 
-- **Embedding Generation**: Generate vector embeddings for product descriptions using a pre-trained model (e.g., sentence-transformers, OpenAI embeddings). Store as FLOAT32 vectors.
+- **Embedding Generation**: Generate vector embeddings for product descriptions using a pre-trained model (e.g., sentence-transformers, OpenAI embeddings). Index them as `FLOAT16` (Search 1.3) to halve vector memory, or `FLOAT32` for full precision.
 - **Vector Index**: Create a vector similarity index using HNSW or FLAT algorithm.
-- **Hybrid Search**: Combine vector similarity with traditional filters (category, price range).
+- **Hybrid Search**: Combine vector similarity with traditional filters (category, price range), and fuse keyword and semantic rankings with `FT.HYBRID`.
 - **Similar Products**: Given a product, find visually or semantically similar products.
 
 ### Valkey Commands & Data Structures
 
 ```
-# Create vector index on product embeddings
+# Create vector index on product embeddings (text fields included so FT.HYBRID can use them)
 FT.CREATE idx:product_vectors ON JSON PREFIX 1 product:
   SCHEMA
     $.name AS name TEXT
+    $.description AS description TEXT
     $.categoryId AS categoryId TAG
     $.price.amount AS price NUMERIC
     $.embedding AS embedding VECTOR HNSW 6
-      TYPE FLOAT32
+      TYPE FLOAT16
       DIM 384
       DISTANCE_METRIC COSINE
+# JSON documents keep the embedding as a normal array of numbers.
+# Query vectors are raw little-endian bytes of the index type: 2 bytes per dimension for FLOAT16
+# (numpy.array(vec, dtype=numpy.float16).tobytes()).
 
 # KNN search (find 10 most similar products to query vector)
 FT.SEARCH idx:product_vectors
-  "*=>[KNN 10 @embedding $query_vec AS score]"
+  "*=>[KNN 10 @embedding $query_vec AS dist]"
   PARAMS 2 query_vec "\x00\x00..."
-  SORTBY score
-  RETURN 4 name score price categoryId
+  SORTBY dist
+  RETURN 4 name dist price categoryId
   DIALECT 2
 
-# Hybrid: vector search + category filter
+# Filtered KNN: vector search inside one category.
+# HYBRID_POLICY ADHOC_BF filters first, then computes exact distances (good for selective filters).
 FT.SEARCH idx:product_vectors
-  "(@categoryId:{0192d4e2-1f5a-7c3d-9b2e-8a4f6d0c1e3b})=>[KNN 10 @embedding $query_vec AS score]"
+  "(@categoryId:{category\:0192d4e2-1f5a-7c3d-9b2e-8a4f6d0c1e3b})=>[KNN 10 @embedding $query_vec HYBRID_POLICY ADHOC_BF AS dist]"
   PARAMS 2 query_vec "\x00\x00..."
-  SORTBY score
+  SORTBY dist
   DIALECT 2
 
-# Similar products (use product's own embedding as query)
+# Keyword + semantic fusion (FT.HYBRID, Search 1.3): both rankings count, unlike a filtered KNN
+FT.HYBRID idx:product_vectors
+  SEARCH "thermos | insulated | mug"
+  VSIM @embedding $query_vec KNN 2 K 20
+  COMBINE RRF 4 CONSTANT 60 YIELD_SCORE_AS rrf
+  LOAD 3 @__key @name @price
+  LIMIT 0 10
+  PARAMS 2 query_vec "\x00\x00..."
+# KNN 2 K 20: the count (2) covers "K 20". RRF 4 covers "CONSTANT 60 YIELD_SCORE_AS rrf".
+# Without LIMIT, FT.HYBRID returns at most 10 rows. Don't LOAD the YIELD_SCORE_AS alias; it's added for you.
+# Use COMBINE LINEAR 4 ALPHA 0.7 BETA 0.3 to weigh text (alpha) against vector (beta) scores instead.
+
+# Similar products above a similarity threshold (VECTOR_RANGE, Search 1.3)
 # 1. Get the product embedding
 JSON.GET product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f $.embedding
-# 2. Use it as query vector in KNN search
+# 2. Return everything within cosine distance 0.2, closest first (drop the product itself in your code)
+FT.SEARCH idx:product_vectors
+  "@embedding:[VECTOR_RANGE 0.2 $query_vec]=>{$YIELD_DISTANCE_AS: dist}"
+  PARAMS 2 query_vec "\x00\x00..."
+  SORTBY dist
+  LIMIT 0 20
+  DIALECT 2
 ```
+
+For large catalogs, consider storing vectors in `HASH` documents: Search 1.3 keeps a single copy of a `HASH` vector shared between the keyspace and the index, instead of a second copy inside the index.
 
 ### API Endpoints
 
@@ -757,6 +934,7 @@ JSON.GET product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f $.embedding
 - Vector search completes within 100ms for 10K+ products
 - Similar products endpoint returns genuinely related items
 - Hybrid search correctly applies filters on top of vector results
+- `FT.HYBRID` results rank products that match both the keywords and the meaning above products that match only one
 
 ---
 
@@ -776,13 +954,11 @@ Instrument the application with metrics and expose them in Prometheus format. Tr
 ### Valkey Commands & Data Structures
 
 ```
-# Orders counter (per-minute bucket, auto-expires)
-INCR metrics:orders:count:{minute_timestamp}
-EXPIRE metrics:orders:count:{minute_timestamp} 86400
+# Orders counter (per-minute bucket, auto-expires): one command with INCREX (Valkey 9.2)
+INCREX metrics:orders:count:{minute_timestamp} EX 86400 ENX
 
 # Revenue tracking (per-hour bucket)
-INCRBY metrics:revenue:{hour_timestamp} 100299
-EXPIRE metrics:revenue:{hour_timestamp} 604800
+INCREX metrics:revenue:{hour_timestamp} BYINT 100299 EX 604800 ENX
 
 # API latency tracking (Sorted Set: score = latency, member = requestId)
 ZADD metrics:api_latency:{minute_timestamp} 45 {requestId}
@@ -802,10 +978,10 @@ HSET metrics:gauges cart_abandonment_rate 0.23
 HSET metrics:gauges active_sessions 1542
 HSET metrics:gauges items_in_stock 48230
 
-# Counter-style metrics (atomic increment)
-INCR metrics:counters:http_requests:{status_code}:{minute_timestamp}
-INCR metrics:counters:valkey_commands:{minute_timestamp}
-INCR metrics:counters:errors:{service}:{minute_timestamp}
+# Counter-style metrics (atomic increment with TTL)
+INCREX metrics:counters:http_requests:{status_code}:{minute_timestamp} EX 86400 ENX
+INCREX metrics:counters:valkey_commands:{minute_timestamp} EX 86400 ENX
+INCREX metrics:counters:errors:{service}:{minute_timestamp} EX 86400 ENX
 
 # Query metrics for a time range (scan matching keys)
 # Application code iterates over minute buckets between from/to timestamps
@@ -818,6 +994,26 @@ HINCRBY metrics:latency_histogram:{minute_timestamp} "le_100" 1  # <= 100ms
 HINCRBY metrics:latency_histogram:{minute_timestamp} "le_500" 1  # <= 500ms
 HINCRBY metrics:latency_histogram:{minute_timestamp} "le_inf" 1  # <= +Inf
 EXPIRE metrics:latency_histogram:{minute_timestamp} 86400
+
+# Order KPIs straight from the order documents (Search 1.3 reducers)
+FT.CREATE idx:orders ON JSON PREFIX 1 order:
+  SCHEMA
+    $.total AS total NUMERIC
+    $.userId AS userId TAG
+    $.status AS status TAG
+    $.createdAtTs AS createdAt NUMERIC SORTABLE
+FT.AGGREGATE idx:orders "@createdAt:[{from} {to}]"
+  GROUPBY 0
+  REDUCE COUNT 0 AS orders
+  REDUCE SUM 1 @total AS revenue
+  REDUCE QUANTILE 2 @total 0.95 AS p95_order_value
+  REDUCE COUNT_DISTINCTISH 1 @userId AS buyers
+# QUANTILE and COUNT_DISTINCTISH are approximate, which is fine for dashboards
+
+# Hot keys as a system metric (Valkey 9.2)
+CONFIG SET hotkeys-top-k 20
+HOTKEYS GET
+# Export as: valkey_hot_key_qps{key="product:0192d4e6-..."} 297
 ```
 
 ### API Endpoints
@@ -887,6 +1083,13 @@ XREADGROUP GROUP log-forwarder worker-1 COUNT 100 BLOCK 5000 STREAMS logs:app >
 # Acknowledge processed logs
 XACK logs:app log-forwarder {messageId}
 
+# Two consumer groups on one stream (forwarder + alerting): acknowledge and delete in one call,
+# but delete the entry only after every group is done with it (XACKDEL ACKED, Valkey 9.2)
+XGROUP CREATE logs:app alerting $
+XACKDEL logs:app log-forwarder ACKED IDS 1 {messageId}
+# Reply per ID: 1 = acknowledged and deleted, 2 = acknowledged but kept (another group still needs it),
+# -1 = not pending in this group
+
 # Trim old logs (keep last 100K entries)
 XTRIM logs:app MAXLEN ~ 100000
 
@@ -906,6 +1109,9 @@ JSON.SET trace:{traceId} $ '{
   "status": "error"
 }'
 EXPIRE trace:{traceId} 3600
+
+# Which keys are taking the traffic right now (Valkey 9.2); useful in the health endpoint
+HOTKEYS GET
 ```
 
 ### API Endpoints
@@ -934,36 +1140,44 @@ Implement a checkout flow with atomic inventory reservation, payment processing,
 ### Technical Requirements
 
 - **Inventory Reservation**: When a user starts checkout, reserve inventory atomically. Release if checkout is abandoned (TTL-based).
-- **Atomic Decrement**: Use Lua scripts or transactions to ensure inventory never goes negative.
+- **Atomic Decrement**: Ensure inventory never goes negative. `INCREX` with `LBOUND 0` does this in one command (Valkey 9.2); Lua scripts and transactions also work.
 - **Order Creation**: Create order document on successful payment. Update inventory permanently.
 - **Idempotency**: Prevent duplicate orders from double-clicks or retries using idempotency keys.
 
 ### Valkey Commands & Data Structures
 
 ```
-# Atomic inventory check-and-reserve (Lua script)
-# KEYS[1] = product inventory key, ARGV[1] = quantity
-EVAL "
-  local current = tonumber(redis.call('JSON.GET', KEYS[1], '$.inventory.quantity'))
-  local reserved = tonumber(redis.call('JSON.GET', KEYS[1], '$.inventory.reserved'))
-  local available = current - reserved
-  if available >= tonumber(ARGV[1]) then
-    redis.call('JSON.NUMINCRBY', KEYS[1], '$.inventory.reserved', ARGV[1])
-    return 1
-  end
-  return 0
-" 1 product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f 2
+# Available stock as its own counter (the product JSON keeps a display copy)
+SET stock:{productId} 138
 
-# Reservation with TTL (auto-release after 10 minutes)
-SET reservation:{orderId}:{productId} {quantity} EX 600
+# Reserve 2 units only if at least 2 are left (INCREX, Valkey 9.2): no Lua script needed
+INCREX stock:{productId} BYINT -2 LBOUND 0
+# Reply: [remaining, applied]. applied = 0 → not enough stock: reject. Stock never goes below 0.
 
-# On successful payment: commit inventory
-JSON.NUMINCRBY {productId} $.inventory.quantity -{quantity}
-JSON.NUMINCRBY {productId} $.inventory.reserved -{quantity}
-DEL reservation:{orderId}:{productId}
+# Remember what this order reserved, for 10 minutes (hash field expiration)
+HSETEX reservation:{orderId} EX 600 FIELDS 1 {productId} 2
 
-# On abandoned checkout: release reservation
-# (handled by TTL expiry + keyspace notification)
+# Per-user checkout lock against double submits, released only by its owner (DELEX, Valkey 9.2)
+SET lock:checkout:{userId} {requestId} NX EX 30
+DELEX lock:checkout:{userId} IFEQ {requestId}
+
+# Order status as a string key so transactions can check it
+SET order_status:{orderId} pending
+
+# On successful payment: confirm only if the order is still pending (EXEC conditions, Valkey 9.2)
+MULTI
+SET order_status:{orderId} paid
+JSON.SET {orderId} $.status '"confirmed"'
+DEL reservation:{orderId}
+EXEC IFEQ order_status:{orderId} pending
+# Null reply → another request already moved the order on: don't charge or confirm twice
+
+# On abandoned checkout: a worker finds pending orders older than 10 minutes, then
+MULTI
+SET order_status:{orderId} cancelled
+INCREX stock:{productId} BYINT 2
+EXEC IFEQ order_status:{orderId} pending
+# The same guard stops a late payment and the cleanup from both succeeding
 
 # Idempotency key
 SET idempotency:{key} {orderId} NX EX 86400
@@ -1026,8 +1240,27 @@ GEOSEARCH warehouses FROMLONLAT 78.4347 17.4156 BYRADIUS 15 km ASC COUNT 3
 # Find nearest delivery agent to warehouse
 GEOSEARCH delivery_agents FROMLONLAT 78.4347 17.4156 BYRADIUS 5 km ASC COUNT 1
 
-# Distance between agent and delivery address
-GEODIST delivery_agents "agent_raj_001" "customer_location" km
+# Distance between agent and delivery address (both must be members of the same key)
+GEOADD delivery_agents 78.4100 17.4300 "drop:DEL-HYD-98765"
+GEODIST delivery_agents "agent_raj_001" "drop:DEL-HYD-98765" km
+
+# Online agents: a field per agent that disappears if the agent stops reporting (hash field expiration)
+HSETEX agents:online EX 30 FIELDS 1 agent_raj_001 {timestamp}
+# Filter GEOSEARCH results with HMGET agents:online ... and skip agents with no field
+
+# Serviceable zones keyed by geohash prefix (Path Hash, Valkey 9.2).
+# A 4-character geohash cell is about 39 x 20 km, a 5-character cell about 5 x 5 km.
+PHSET delivery_zones tepg FIELDS 2 zone HYD-METRO slaMinutes 120
+PHSET delivery_zones tepg0 FIELDS 2 zone HYD-BANJARA slaMinutes 30
+
+# Geohash of the customer address (11 characters)
+GEOADD customer_locations 78.4347 17.4156 addr:0192d4e1-a2c8-7d4b-8f3e-1a9b5c7d2e4f
+GEOHASH customer_locations addr:0192d4e1-a2c8-7d4b-8f3e-1a9b5c7d2e4f
+# → "tepg0f6mhy0"
+
+# Most specific zone covering the address; an empty reply means "not serviceable"
+PHPREFIXES delivery_zones tepg0f6mhy0 COUNT 1 WITHVALUES
+# → tepg0 zone HYD-BANJARA slaMinutes 30
 
 # Store delivery tracking info (key = trackingId)
 JSON.SET {trackingId} $ '{
@@ -1084,10 +1317,10 @@ Implement API rate limiting to protect services from abuse. Support multiple str
 ### Valkey Commands & Data Structures
 
 ```
-# Fixed Window (simple counter)
-INCR ratelimit:{userId}:{endpoint}:{window}
-EXPIRE ratelimit:{userId}:{endpoint}:{window} 60
-# Check: if count > limit, reject
+# Fixed Window in one atomic command (INCREX, Valkey 9.2)
+INCREX ratelimit:{userId}:{endpoint}:{window} EX 60 ENX UBOUND {limit}
+# Reply: [count, applied]. applied = 0 → over the limit: return 429.
+# X-RateLimit-Remaining = limit - count. ENX sets the TTL only on the first request of the window.
 
 # Sliding Window Log (precise but memory-intensive)
 ZADD ratelimit:sliding:{userId}:{endpoint} {timestamp} {requestId}
@@ -1121,9 +1354,17 @@ EVAL "
 " 1 ratelimit:bucket:{userId}:{endpoint} {now} {rate} {capacity} 1
 
 # IP-based rate limiting for anonymous users
-INCR ratelimit:ip:{clientIp}:{endpoint}:{minute}
-EXPIRE ratelimit:ip:{clientIp}:{endpoint}:{minute} 60
+INCREX ratelimit:ip:{clientIp}:{endpoint}:{minute} EX 60 ENX UBOUND {limit}
+
+# Per-endpoint limits by longest matching path prefix (Path Hash, Valkey 9.2)
+PHSET ratelimit:rules /api FIELDS 3 anonymous 30 authenticated 100 window 60
+PHSET ratelimit:rules /api/search FIELDS 3 anonymous 20 authenticated 60 window 60
+PHSET ratelimit:rules /api/cart FIELDS 3 anonymous 10 authenticated 30 window 60
+PHPREFIXES ratelimit:rules /api/cart/items/product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f COUNT 1 WITHVALUES
+# → /api/cart anonymous 10 authenticated 30 window 60
 ```
+
+The rules in the configuration below can be loaded into `ratelimit:rules`; store `/api/cart/*` as the path `/api/cart`.
 
 ### Rate Limit Configuration
 
@@ -1208,8 +1449,16 @@ ZUNIONSTORE recommendations:{userId} 3
   copurchase:{lastViewedProduct}
   WEIGHTS 3 1 2
 
-# Exclude already purchased
-SDIFF recommendations:{userId} user_purchased:{userId}
+# Exclude already purchased (user_purchased:{userId} is a sorted set: score = purchase time)
+ZADD user_purchased:{userId} {timestamp} product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f
+ZDIFF 2 recommendations:{userId} user_purchased:{userId} WITHSCORES
+
+# Keep only candidates that pass catalog filters, using the search index (INKEYS, Search 1.3)
+FT.SEARCH idx:products "@price:[0 {maxPrice}]" INKEYS 3 {productA} {productB} {productC} RETURN 2 name price
+
+# "More like this": products within a similarity threshold of the last viewed one (Challenge 7)
+FT.SEARCH idx:product_vectors "@embedding:[VECTOR_RANGE 0.2 $vec]=>{$YIELD_DISTANCE_AS: dist}"
+  PARAMS 2 vec {embedding of last viewed product} SORTBY dist LIMIT 0 10 DIALECT 2
 
 # Session-based recommendations (for anonymous users)
 LPUSH session_history:{sessionId} product:0192d4e6-2c4e-7a6b-8d8f-0a1b2c3d4e5f
@@ -1286,6 +1535,28 @@ EXPIRE conversation:{sessionId} 1800
 
 # Agent tool results cache (avoid re-running expensive searches)
 SET agent_cache:{queryHash} '{...results...}' EX 300
+
+# Semantic cache: reuse an answer when a new question means the same as a cached one
+FT.CREATE idx:semcache ON HASH PREFIX 1 semcache:
+  SCHEMA
+    embedding VECTOR HNSW 6 TYPE FLOAT16 DIM 384 DISTANCE_METRIC COSINE
+    model TAG
+HSET semcache:{queryHash} model {modelName} answer '{...agent response...}' embedding {float16 bytes}
+EXPIRE semcache:{queryHash} 3600
+FT.SEARCH idx:semcache "@model:{modelName} @embedding:[VECTOR_RANGE 0.08 $q]=>{$YIELD_DISTANCE_AS: dist}"
+  SORTBY dist LIMIT 0 1 RETURN 2 answer dist
+  PARAMS 2 q {float16 bytes of the new question}
+  DIALECT 2
+# A hit returns the cached answer; a miss runs the agent and stores the result.
+# Tune the radius (0.08 here) on real questions: too high returns wrong answers.
+
+# The search_products tool: keyword and semantic ranking fused in one call (FT.HYBRID, Challenge 7)
+FT.HYBRID idx:product_vectors
+  SEARCH "@description:(science | experiment | telescope)"
+  VSIM @embedding $q KNN 2 K 30 FILTER "@price:[500 5000]"
+  COMBINE RRF 4 CONSTANT 60 YIELD_SCORE_AS rrf
+  LOAD 3 @__key @name @price
+  PARAMS 2 q {float16 bytes}
 
 # Search intent classification (pre-computed embeddings for intent matching)
 FT.SEARCH idx:intent_vectors
@@ -1407,6 +1678,29 @@ All services should connect to Valkey at `localhost:6379` by default, configurab
 ```
 VALKEY_URL=redis://localhost:6379
 ```
+
+### Access Control with ACL Roles (Valkey 9.2)
+
+Give each service its own user, and define its permissions once as a role:
+
+```
+ACL SETROLE cart-service ~cart:* ~coupon:* ~coupon_uses:* +@read +@write +@hash -@dangerous -ft.create -ft.dropindex
+ACL SETUSER cart-svc on >{password from your .env} role=cart-service
+```
+
+Changing the role updates every user that holds it. A user can add permissions on top of a role but can't remove any. Keep passwords in environment variables, not in code.
+
+`-@dangerous` does not cover the search admin commands: `FT.CREATE` and `FT.DROPINDEX` are only in `@write` and `@search`. A role that grants `+@write` or `+@search` should also add `-ft.create -ft.dropindex` unless the service manages indexes.
+
+### Cluster Mode
+
+Multi-key commands and `EXEC` conditions need all their keys in one hash slot. Put the shared part of the key in braces, for example `order_status:{order:0192d4e8-...}` and `reservation:{order:0192d4e8-...}`.
+
+### Optional: Operations Features in 9.2
+
+- **Forkless snapshots**: `forkless-infrastructure-enabled yes` (startup only, 4 extra bytes per key) and `forkless-policy prefer-forkless`. `BGSAVE` then runs on a background thread without fork memory overhead.
+- **Compressed replication**: `repl-compression` with LZ4 cut replication bandwidth by 52% in the release benchmark.
+- **Priority connections**: `priority-subnets` and `maxclients-reserved` keep admin connections available under load.
 
 ### Key Naming Convention
 
