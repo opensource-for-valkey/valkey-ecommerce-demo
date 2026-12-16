@@ -4,8 +4,8 @@ labels: [backend, feature:full-text-search, api, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["06-full-text-search/02-query-builder", "06-full-text-search/07-language-indexes", "02-catalog/03-listings-with-cursors", "17-global-commerce/03-viewer-context"]
 estimate: 4
-start: 2027-03-24
-due: 2027-03-29
+start: 2027-03-25
+due: 2027-03-30
 ---
 ## Context
 

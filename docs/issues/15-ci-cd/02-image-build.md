@@ -4,8 +4,8 @@ labels: [ci, feature:ci-cd]
 milestone: "M5 Insights and AI"
 depends_on: ["15-ci-cd/01-ci-workflow"]
 estimate: 2
-start: 2027-06-25
-due: 2027-06-28
+start: 2027-06-28
+due: 2027-06-29
 ---
 ## Context
 

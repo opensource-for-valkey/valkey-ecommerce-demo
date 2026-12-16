@@ -4,8 +4,8 @@ labels: [backend, feature:trending, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["04-trending/02-trending-consumer-buckets", "10-checkout/03-payment-and-confirm", "17-global-commerce/02-money-and-fx"]
 estimate: 4
-start: 2027-06-14
-due: 2027-06-17
+start: 2027-05-31
+due: 2027-06-03
 ---
 ## Context
 

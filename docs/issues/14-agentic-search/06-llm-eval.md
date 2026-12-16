@@ -4,8 +4,8 @@ labels: [backend, feature:agentic-search, tdd, ai, ci]
 milestone: "M5 Insights and AI"
 depends_on: ["14-agentic-search/03-conversation-and-endpoints", "17-global-commerce/06-embedding-calibration"]
 estimate: 1
-start: 2027-07-08
-due: 2027-07-08
+start: 2027-07-05
+due: 2027-07-05
 ---
 ## Context
 

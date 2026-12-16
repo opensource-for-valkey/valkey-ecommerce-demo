@@ -4,8 +4,8 @@ labels: [backend, feature:global, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["09-observability/01-trace-ids-and-json-logs", "12-rate-limiting/03-client-ip"]
 estimate: 3
-start: 2027-03-05
-due: 2027-03-09
+start: 2027-03-08
+due: 2027-03-10
 ---
 ## Context
 

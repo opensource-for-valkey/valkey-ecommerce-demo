@@ -4,8 +4,8 @@ labels: [backend, feature:platform, valkey, tdd, ci]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/03-valkey-clients", "15-ci-cd/01-ci-workflow"]
 estimate: 3
-start: 2027-02-04
-due: 2027-02-08
+start: 2027-02-08
+due: 2027-02-10
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront, tdd, ci]
 milestone: "M4 Checkout and delivery"
 depends_on: ["19-storefront-api/02-catalog-and-search", "19-storefront-api/05-delivery-tracking-sse", "04-trending/03-trending-read-api", "04-trending/01-interaction-events-api", "15-ci-cd/01-ci-workflow"]
 estimate: 2
-start: 2027-05-21
-due: 2027-05-24
+start: 2027-05-20
+due: 2027-05-21
 ---
 ## Context
 

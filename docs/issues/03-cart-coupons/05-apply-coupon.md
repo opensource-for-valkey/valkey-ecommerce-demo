@@ -4,8 +4,8 @@ labels: [backend, feature:cart-coupons, tdd, valkey, database]
 milestone: "M2 Catalog and cart"
 depends_on: ["03-cart-coupons/02-pricing-and-price-locks", "03-cart-coupons/03-coupon-projection", "03-cart-coupons/06-cart-currency"]
 estimate: 4
-start: 2027-03-12
-due: 2027-03-17
+start: 2027-03-10
+due: 2027-03-15
 ---
 ## Context
 

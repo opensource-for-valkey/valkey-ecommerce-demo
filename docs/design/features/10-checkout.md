@@ -10,7 +10,7 @@ The rule that makes this safe: **PostgreSQL decides.** The order state, the rese
 
 In scope: start (country, tax, shipping, totals), payment through `PaymentProvider` (statuses `pending`, `requires_action`, `captured`, `failed`; 3-D Secure; signed webhook), confirm (with the reporting-currency amount), cancel, automatic expiry, order history and details, the order summary read model, the stock reconciler, `GET /api/checkout/payment-methods`.
 
-Out of scope: real payment providers (Stripe, Adyen: later adapters), US sales tax (needs a provider, ADR 0016), cross-border and carrier shipping, partial shipments, returns and refunds of confirmed orders (refunds here cover only late payments and a failed confirm), multi-warehouse allocation (each product has one `inventory` row, `schema.sql`), admin stock editing screens (the `inventory.adjusted` event they would emit is handled here).
+Out of scope: real payment providers (Stripe, Adyen: later adapters), US sales tax (needs a provider, ADR 0016), cross-border and carrier shipping, partial shipments, returns and refunds of confirmed orders ([feature 26](26-returns.md); refunds here cover only late payments and a failed confirm), flash-sale deal gates ([feature 24](24-flash-sales.md) adds `409 deal_sold_out` and `409 deal_limit_reached` to start), invoices ([feature 27](27-invoices.md)), multi-warehouse allocation (each product has one `inventory` row, `schema.sql`), admin stock editing screens (the `inventory.adjusted` event they would emit is handled here).
 
 ### Changes from HACKATHON.md
 
@@ -509,7 +509,8 @@ class PaymentProvider(Protocol):
                        token: str, return_url: str) -> PaymentResult: ...   # status: pending | requires_action | captured | failed
     def retrieve(self, provider_ref: str) -> PaymentResult: ...
     def verify_webhook(self, headers, raw_body: bytes, now: int) -> WebhookEvent: ...   # raises InvalidSignature
-    def refund(self, provider_ref: str) -> None: ...                                   # idempotent on provider_ref
+    def refund(self, provider_ref: str, amount: int | None = None, currency: str | None = None,
+               idempotency_key: str | None = None) -> "RefundResult": ...   # full refund by default; partial refunds for returns (feature 26)
 ```
 
 `PaymentResult.action` is `None` or `{"type": "redirect", "url": ...}` (3-D Secure challenge). The `payments` row records what the provider said (`pending`, `requires_action`, `failed`); it becomes `captured` only in the confirm transaction (section 5.3), together with the order.

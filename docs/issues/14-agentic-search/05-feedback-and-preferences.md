@@ -4,8 +4,8 @@ labels: [backend, feature:agentic-search, tdd, database]
 milestone: "M5 Insights and AI"
 depends_on: ["14-agentic-search/03-conversation-and-endpoints", "17-global-commerce/07-consent"]
 estimate: 3
-start: 2027-07-01
-due: 2027-07-05
+start: 2027-06-18
+due: 2027-06-22
 ---
 ## Context
 

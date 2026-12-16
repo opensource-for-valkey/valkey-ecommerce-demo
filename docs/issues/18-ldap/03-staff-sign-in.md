@@ -4,8 +4,8 @@ labels: [backend, feature:ldap, ldap, security, api, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["18-ldap/01-openldap-service", "01-auth/02-sessions-and-csrf", "12-rate-limiting/02-fixed-window-middleware"]
 estimate: 4
-start: 2027-02-03
-due: 2027-02-08
+start: 2027-01-29
+due: 2027-02-03
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, feature:full-text-search, security, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["06-full-text-search/01-index-and-settings", "06-full-text-search/06-text-folding", "17-global-commerce/02-money-and-fx"]
 estimate: 4
-start: 2027-02-24
-due: 2027-03-01
+start: 2027-02-22
+due: 2027-02-25
 ---
 ## Context
 

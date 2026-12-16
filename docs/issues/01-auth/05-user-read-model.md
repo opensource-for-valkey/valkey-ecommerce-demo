@@ -4,8 +4,8 @@ labels: [backend, feature:auth, tdd, valkey]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/06-projector", "01-auth/01-registration"]
 estimate: 2
-start: 2027-02-08
-due: 2027-02-09
+start: 2027-02-03
+due: 2027-02-04
 ---
 ## Context
 

@@ -85,6 +85,12 @@ ON CONFLICT (path_prefix) DO UPDATE SET anonymous = EXCLUDED.anonymous, authenti
 -- INSERT ... ('/health', ...) fails: violates check constraint "rate_limit_rules_path_prefix_check"
 -- INSERT ... algorithm 'leaky' fails: violates check constraint "rate_limit_rules_algorithm_check"
 
+-- Rules added by features 22 to 29 (M6 Complete shop), seeded the same way:
+-- ('/api/reviews', 0, 60, 60, 'fixed'), ('/api/wishlist', 30, 60, 60, 'fixed'),
+-- ('/api/auth/password', 10, 10, 900, 'sliding') (also in FAIL_CLOSED), ('/api/auth/verify-email', 20, 20, 900, 'sliding'),
+-- ('/api/email/feedback', 600, 600, 60, 'fixed'), ('/api/returns', 0, 20, 60, 'fixed'),
+-- ('/api/seller-applications', 0, 3, 86400, 'sliding'), ('/api/newsletter', 5, 10, 3600, 'sliding'), ('/api/contact', 3, 5, 3600, 'sliding')
+
 -- sync query: the Valkey path always ends with one '/'
 SELECT rtrim(path_prefix, '/') || '/' AS path, anonymous, authenticated, window_seconds, algorithm
 FROM rate_limit_rules ORDER BY path_prefix;

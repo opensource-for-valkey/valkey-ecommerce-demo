@@ -4,8 +4,8 @@ labels: [backend, feature:recommendations, valkey, search, falkordb, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["13-recommendations/05-falkordb-graph", "07-vector-search/03-similar-products", "17-global-commerce/02-money-and-fx"]
 estimate: 3
-start: 2027-07-01
-due: 2027-07-05
+start: 2027-06-17
+due: 2027-06-21
 ---
 ## Context
 

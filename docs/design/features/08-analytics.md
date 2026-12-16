@@ -1,6 +1,6 @@
 # 08. Analytics with Prometheus
 
-> HACKATHON.md: Challenge 8. Depends on: 00-platform (outbox streams, consumer groups, `dedupe:` keys), 01-auth (admin role), 03-cart-coupons (the cart service appends `add_to_cart` entries to `events:interaction`), 04-trending (the `events:interaction` entry format), 10-checkout (`order.*` events, `order:<uuid>` read model).
+> HACKATHON.md: Challenge 8. Depends on: 00-platform (outbox streams, consumer groups, `dedupe:` keys), 01-auth, 21-staff-console (`require_staff`), 03-cart-coupons (the cart service appends `add_to_cart` entries to `events:interaction`), 04-trending (the `events:interaction` entry format), 10-checkout (`order.*` events, `order:<uuid>` read model).
 
 ## 1. Goal and scope
 

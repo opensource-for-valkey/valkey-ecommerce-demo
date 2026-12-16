@@ -4,8 +4,8 @@ labels: [backend, feature:recommendations, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["13-recommendations/02-copurchase-and-purchased", "04-trending/03-trending-read-api", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/07-consent"]
 estimate: 4
-start: 2027-05-28
-due: 2027-06-02
+start: 2027-05-25
+due: 2027-05-28
 ---
 ## Context
 

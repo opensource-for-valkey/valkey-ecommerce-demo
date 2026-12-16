@@ -4,8 +4,8 @@ labels: [backend, feature:agentic-search, tdd, ai, security]
 milestone: "M5 Insights and AI"
 depends_on: ["00-platform/01-backend-skeleton", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/12-launch-configuration"]
 estimate: 4
-start: 2027-05-24
-due: 2027-05-27
+start: 2027-05-19
+due: 2027-05-24
 ---
 ## Context
 

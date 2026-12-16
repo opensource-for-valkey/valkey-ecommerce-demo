@@ -4,8 +4,8 @@ labels: [backend, feature:recommendations, falkordb, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["13-recommendations/04-personalized-feed", "00-platform/09-local-dev-stack", "10-checkout/03-payment-and-confirm", "17-global-commerce/08-export-and-delete"]
 estimate: 5
-start: 2027-06-10
-due: 2027-06-16
+start: 2027-06-07
+due: 2027-06-11
 ---
 ## Context
 

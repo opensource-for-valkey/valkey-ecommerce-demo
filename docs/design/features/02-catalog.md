@@ -12,7 +12,7 @@ The shop serves shoppers anywhere (ADR 0016). Each product has a **base price** 
 
 Out of scope for v1:
 
-- Category and vendor management endpoints. Categories and vendors change through `flask seed catalog` and SQL migrations, followed by `flask projections rebuild category` and `flask projections rebuild product`.
+- Category and vendor management endpoints. Categories change through `flask seed catalog` and SQL migrations; vendors are created by seller approval ([feature 28](28-sellers.md)) or the seed. Both are, followed by `flask projections rebuild category` and `flask projections rebuild product`.
 - Stock changes. Inventory belongs to Challenge 10. The stored read model has no `inventory`; the API adds the available quantity from `stock:<productId>` when it returns a product (section 3.2).
 - Search, suggestions and facets endpoints (06), semantic search and similar products (07).
 - Translating text with a machine service, and a vendor UI for translations. The write API accepts translations; where they come from is the vendor's concern.

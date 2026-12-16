@@ -1,6 +1,6 @@
 # 09. Observability with OpenSearch
 
-> HACKATHON.md: Challenge 9. Depends on: 00-platform (Valkey clients, consumer groups, jobs process), 01-auth (admin role), 08-analytics (metrics user, Prometheus).
+> HACKATHON.md: Challenge 9. Depends on: 00-platform (Valkey clients, consumer groups, jobs process), 01-auth, 21-staff-console (`require_staff`), 08-analytics (metrics user, Prometheus).
 
 ## 1. Goal and scope
 
@@ -303,7 +303,7 @@ REDACT_FIELDS = frozenset({
     "recipient", "recipientname", "firstname", "lastname", "fullname",
     "line1", "line2", "city", "region", "postalcode", "zip", "zipcode",
     "paymenttoken", "lat", "lng", "xoriginverify", "xmocksignature", "apikey",
-    "downloadurl", "remoteaddr", "xforwardedfor", "xrealip", "forwarded", "cloudfrontviewerip",   # raw client addresses
+    "downloadurl", "subscribeurl", "signature", "location", "remoteaddr", "xforwardedfor", "xrealip", "forwarded", "cloudfrontviewerip",   # raw client addresses
 })
 REDACT_SUFFIXES = ("token", "secret", "password", "apikey")   # sessionToken, newPassword, LLM_API_KEY, ...
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")

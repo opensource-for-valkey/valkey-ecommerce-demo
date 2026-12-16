@@ -23,7 +23,7 @@ Global accounts (ADR 0016): a user has a home `country`, a display `currency`, a
 - The `deleted` user status (17/08) is treated like `disabled` by `validate()` and by login.
 - The consent cookie `__Host-consent` is **read**, never written, by this feature (section 7).
 
-Out of scope: password reset and email verification (no email provider in v1), social login, admin user management endpoints, geocoding (the client sends `lat`/`lng`, for example from a map pin). Disabling a user is a service function, `disable_user(userId)`, called by the ops command `flask users disable <userId>` in v1; it ends every session of the user (section 6).
+Out of scope: password reset and email verification ([feature 25](25-email.md)), social login, admin user management endpoints, geocoding (the client sends `lat`/`lng`, for example from a map pin). Disabling a user is a service function, `disable_user(userId)`, called by the ops command `flask users disable <userId>` in v1; it ends every session of the user (section 6).
 
 ## 2. Requirements traceability
 

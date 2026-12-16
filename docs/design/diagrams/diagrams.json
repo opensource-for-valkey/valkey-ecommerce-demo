@@ -1617,6 +1617,106 @@
      "kind": "rejected"
     }
    ]
+  },
+  {
+   "id": "adr-0017",
+   "title": "ADR 0017: Transactional email",
+   "doc": "../adr/0017-transactional-email.md",
+   "description": "EmailProvider (SES / Mailpit), rows first, jobs:email, worker-minted hashed tokens, suppression.",
+   "nodes": [
+    {
+     "id": "api",
+     "label": "enqueue API",
+     "group": "app",
+     "detail": "user_id or to, template, params, headers, idempotency_key."
+    },
+    {
+     "id": "row",
+     "label": "email_messages",
+     "group": "store-pg",
+     "detail": "Unique idempotency_key; address hash only."
+    },
+    {
+     "id": "q",
+     "label": "jobs:email",
+     "group": "store-valkey",
+     "detail": "Carries emailId only; 5 tries, dead letter."
+    },
+    {
+     "id": "w",
+     "label": "email worker",
+     "group": "worker",
+     "detail": "Mints token, checks suppression, renders locale template."
+    },
+    {
+     "id": "ses",
+     "label": "Amazon SES / Mailpit",
+     "group": "chosen",
+     "detail": "EmailProvider; SNS bounce and complaint feedback."
+    },
+    {
+     "id": "sup",
+     "label": "email_suppressions",
+     "group": "store-pg",
+     "detail": "Bounce blocks all; complaint allows security."
+    },
+    {
+     "id": "inline",
+     "label": "Send in request",
+     "group": "rejected",
+     "detail": "Slow and fails with the provider."
+    },
+    {
+     "id": "pii",
+     "label": "Address in the job",
+     "group": "rejected",
+     "detail": "PII and tokens in a Valkey stream."
+    }
+   ],
+   "links": [
+    {
+     "source": "api",
+     "target": "row",
+     "label": "INSERT",
+     "kind": "flow"
+    },
+    {
+     "source": "row",
+     "target": "q",
+     "label": "XADD id",
+     "kind": "flow"
+    },
+    {
+     "source": "q",
+     "target": "w",
+     "label": "XREADGROUP",
+     "kind": "flow"
+    },
+    {
+     "source": "w",
+     "target": "ses",
+     "label": "send",
+     "kind": "chosen"
+    },
+    {
+     "source": "ses",
+     "target": "sup",
+     "label": "feedback",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "inline",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "q",
+     "target": "pii",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
   }
  ]
 }

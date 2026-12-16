@@ -4,8 +4,8 @@ labels: [backend, feature:full-text-search, valkey, security, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/03-valkey-clients", "02-catalog/01-product-read-model"]
 estimate: 4
-start: 2027-02-18
-due: 2027-02-23
+start: 2027-02-16
+due: 2027-02-19
 ---
 ## Context
 

@@ -1375,7 +1375,7 @@ Drafts in [`docs/issues/17-global-commerce/`](../../issues/17-global-commerce/):
 5. **US sales tax.** Needs a provider (Stripe Tax, TaxJar). The `TaxProvider` interface is the seam; US stays disabled until then.
 6. **Cross-border shipping** and vendor-priced currencies stay in the backlog (feature 16).
 7. **VAT One-Stop-Shop and reverse charge** for sellers above the EU threshold: not modelled.
-8. **`marketing` purpose** gates nothing yet. When newsletters or retargeting exist, they must call `consent.allows(..., "marketing")`.
+8. **`marketing` purpose**: gates the newsletter ([feature 29](29-newsletter-contact.md): subscribe refuses without it with `409 marketing_consent_required`; withdrawal unsubscribes the signed-in user). The export also lists reviews, wishlist and alerts (22, 23), invoices (27), seller applications, newsletter and contact messages (28, 29); account deletion keeps invoices for `ORDER_RETENTION_YEARS` and deletes `email_messages` rows of the user (25).
 9. **Weekend and holiday FX.** The 72-hour rule is measured from the sync time (5.2). If a deployment needs the feed's own date to count, raise `FX_MAX_AGE_HOURS` to 120.
 10. **Translations of the UI** beyond `en` and one more language are content work, not engineering.
 

@@ -4,8 +4,8 @@ labels: [backend, feature:vector-search, api, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["07-vector-search/01-embedding-pipeline", "06-full-text-search/01-index-and-settings", "02-catalog/02-catalog-read-api"]
 estimate: 2
-start: 2027-03-30
-due: 2027-03-31
+start: 2027-03-31
+due: 2027-04-01
 ---
 ## Context
 

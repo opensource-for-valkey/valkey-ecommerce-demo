@@ -4,8 +4,8 @@ labels: [backend, feature:vector-search, api, valkey, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["07-vector-search/01-embedding-pipeline", "06-full-text-search/02-query-builder", "02-catalog/02-catalog-read-api", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
 estimate: 4
-start: 2027-03-26
-due: 2027-03-31
+start: 2027-03-25
+due: 2027-03-30
 ---
 ## Context
 

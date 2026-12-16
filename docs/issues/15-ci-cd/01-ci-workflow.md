@@ -4,8 +4,8 @@ labels: [ci, feature:ci-cd, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/01-backend-skeleton"]
 estimate: 2
-start: 2027-02-01
-due: 2027-02-02
+start: 2027-02-04
+due: 2027-02-05
 ---
 ## Context
 

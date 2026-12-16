@@ -54,7 +54,7 @@ root, start_arg, devs, holidays_arg, write, out = sys.argv[1:]
 root = pathlib.Path(root); devs = int(devs); write = write == '1'
 issues_dir = root / 'docs' / 'issues'
 MILESTONES = ['M1 Platform and auth', 'M2 Catalog and cart', 'M3 Search and discovery',
-              'M4 Checkout and delivery', 'M5 Insights and AI']
+              'M4 Checkout and delivery', 'M5 Insights and AI', 'M6 Complete shop']
 UNSCHEDULED = {'16-backlog'}
 
 def value(raw):

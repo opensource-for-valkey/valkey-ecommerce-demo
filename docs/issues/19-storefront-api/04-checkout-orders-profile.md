@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["19-storefront-api/03-cart-and-coupons", "10-checkout/03-payment-and-confirm", "10-checkout/05-order-history-and-read-model", "01-auth/06-addresses", "17-global-commerce/05-payment-provider"]
 estimate: 2
-start: 2027-05-17
-due: 2027-05-18
+start: 2027-05-14
+due: 2027-05-17
 ---
 ## Context
 

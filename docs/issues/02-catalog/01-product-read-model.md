@@ -4,8 +4,8 @@ labels: [backend, feature:catalog, valkey, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/06-projector", "00-platform/04-catalog-seed-postgres", "06-full-text-search/06-text-folding", "17-global-commerce/01-reference-data-and-config"]
 estimate: 5
-start: 2027-02-11
-due: 2027-02-17
+start: 2027-02-09
+due: 2027-02-15
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, feature:ldap, ldap, security, tdd, infra]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/09-local-dev-stack"]
 estimate: 3
-start: 2027-01-28
-due: 2027-02-01
+start: 2027-01-22
+due: 2027-01-26
 ---
 ## Context
 

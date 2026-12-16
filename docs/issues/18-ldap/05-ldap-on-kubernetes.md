@@ -4,8 +4,8 @@ labels: [backend, feature:ldap, ldap, infra, security, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["18-ldap/01-openldap-service", "18-ldap/02-valkey-ldap-module-and-acl-sync", "15-ci-cd/04-k8s-manifests"]
 estimate: 2
-start: 2027-07-06
-due: 2027-07-07
+start: 2027-07-02
+due: 2027-07-05
 ---
 ## Context
 

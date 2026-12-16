@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront, tdd, search]
 milestone: "M3 Search and discovery"
 depends_on: ["19-storefront-api/01-api-client-and-auth", "02-catalog/02-catalog-read-api", "02-catalog/03-listings-with-cursors", "06-full-text-search/03-search-endpoint", "06-full-text-search/05-suggest"]
 estimate: 2
-start: 2027-04-12
-due: 2027-04-13
+start: 2027-04-08
+due: 2027-04-09
 ---
 ## Context
 
@@ -29,4 +29,4 @@ due: 2027-04-13
 
 ## Out of scope
 
-Semantic search UI (07); agentic search UI (14).
+Semantic search UI and agentic search UI (feature 20).

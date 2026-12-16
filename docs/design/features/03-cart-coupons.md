@@ -21,7 +21,7 @@ Decisions:
 - This feature owns the counter `coupon_uses:<CODE>`: the coupon projector seeds it from PostgreSQL with `SET ... NX`; checkout (10) increments it at start and releases it on cancel or expiry.
 - Add-to-cart interactions are recorded by the cart service, not by the browser: after `cart_upsert.lua` reports a quantity increase, the service appends one `add_to_cart` entry to `events:interaction` (feature 04's stream), so a client can't add trending points without changing a cart.
 
-Out of scope: checkout, stock reservation, shipping cost, tax (both are calculated at checkout from the delivery address; the storefront's old `DELIVERY_FEE` and `FREE_DELIVERY_FROM` constants are replaced by `shipping_rates`, 17/04), converting a coupon between currencies, saved-for-later lists, multiple coupons per cart, coupon administration endpoints (coupons are seeded or inserted by operators in PostgreSQL).
+Out of scope: checkout, stock reservation, shipping cost, tax (both are calculated at checkout from the delivery address; the storefront's old `DELIVERY_FEE` and `FREE_DELIVERY_FROM` constants are replaced by `shipping_rates`, 17/04), converting a coupon between currencies, saved-for-later lists, multiple coupons per cart, coupon administration ([feature 21](21-staff-console.md)); deal prices on cart lines are [feature 24](24-flash-sales.md).
 
 ## 2. Requirements traceability
 

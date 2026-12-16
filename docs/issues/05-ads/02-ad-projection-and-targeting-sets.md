@@ -4,8 +4,8 @@ labels: [backend, feature:ads, valkey, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["05-ads/01-ad-creation-and-upload", "00-platform/06-projector", "17-global-commerce/02-money-and-fx", "06-full-text-search/02-query-builder"]
 estimate: 4
-start: 2027-03-24
-due: 2027-03-29
+start: 2027-03-22
+due: 2027-03-25
 ---
 ## Context
 

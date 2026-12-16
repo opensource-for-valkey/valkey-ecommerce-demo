@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront, tdd, realtime, geo]
 milestone: "M4 Checkout and delivery"
 depends_on: ["19-storefront-api/04-checkout-orders-profile", "11-delivery/05-sse-tracking", "11-delivery/04-status-changes-and-read-model"]
 estimate: 2
-start: 2027-05-19
-due: 2027-05-20
+start: 2027-05-18
+due: 2027-05-19
 ---
 ## Context
 

@@ -22,6 +22,9 @@ The facts marked **verified** were run against the container images listed below
 | numpy | 2.5.5 | `numpy` | `float16` query vectors. |
 | phonenumbers | 9.0.44 | `phonenumbers` | E.164 parsing and validation of phone numbers. |
 | defusedxml | 0.7.1 | `defusedxml` | Parses the ECB FX feed without XML entity attacks. |
+| fpdf2 | 2.9.0 | `fpdf2` | Invoice PDFs (feature 27), with Noto Sans, Noto Sans JP and Noto Sans Devanagari (OFL). Latest on PyPI 2026-12-16. |
+| cryptography | 51.0.1 | `cryptography` | SNS message signature check for SES feedback (feature 25). Latest on PyPI 2026-12-16. |
+| Mailpit | 1.35.1 | `axllent/mailpit:v1.35.1` | Local SMTP sink and UI for email (feature 25, ADR 0017). |
 | httpx | 0.29.0 | `httpx` | LLM and OpenSearch-adjacent HTTP calls. |
 | prometheus-client | 0.26.0 | `prometheus-client` | Multiprocess mode under Gunicorn. |
 | OpenTelemetry SDK | 1.45.2 | `opentelemetry-sdk`, `opentelemetry-instrumentation-flask` 0.66b2, `opentelemetry-instrumentation-sqlalchemy` 0.66b2 | Traces. |
@@ -92,7 +95,7 @@ The rule: **PostgreSQL owns every fact the business can't lose. Valkey holds sta
 ## 4. Identifiers
 
 - PostgreSQL primary keys are `uuid` columns with `DEFAULT uuidv7()`. Never store the `domain:` prefix in PostgreSQL.
-- The API and Valkey use `<domain>:<uuid>` strings, as HACKATHON.md specifies. The domains are `user`, `product`, `category`, `vendor`, `order`, `addr`, `ad`, `coupon`, `delivery`, `notification`, `payment`.
+- The API and Valkey use `<domain>:<uuid>` strings, as HACKATHON.md specifies. The domains are `user`, `product`, `category`, `vendor`, `order`, `addr`, `ad`, `coupon`, `delivery`, `notification`, `payment`, and for M6 `review`, `deal`, `invoice`, `return`, `refund`, `sellerapp`, `subscriber`, `contact`.
 - `backend/src/shop/ids.py` owns the conversion. `parse_id("product", s)` rejects a wrong domain, a malformed UUID, and any UUID whose version is not 7, with `400 invalid_id`.
 - Python generates IDs only where the row doesn't exist yet in PostgreSQL (for example the outbox relay never does). Use `uuid.uuid7()` (Python 3.14) or let PostgreSQL default it.
 - Coupon codes are upper-case `[A-Z0-9]{3,32}`; the Valkey key uses the code (`coupon:VALKEY10`), PostgreSQL has a unique index on `code`.
@@ -177,7 +180,7 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `copurchase:<productId>` | Sorted set | none | 13 |
 | `user_affinity:<userId>`, `user_purchased:<userId>` | Sorted sets (`user_affinity` only with `personalization` consent; `user_purchased` is the user's own order data and may hold the sentinel member `__none__`) | 90 days | 13 |
 | `conversation:<conversationId>` | JSON | 30 min | 14 |
-| `events:<aggregate>` | Outbox streams written by the relay (`product`, `category`, `vendor`, `brand`, `user`, `order`, `coupon`, `ad`, `delivery`, `inventory`) | `MAXLEN ~ 1000000` | 00 |
+| `events:<aggregate>` | Outbox streams written by the relay (`product`, `category`, `vendor`, `brand`, `user`, `order`, `coupon`, `ad`, `delivery`, `inventory`, and for M6 `review`, `rating`, `deal`, `invoice`, `return`) | `MAXLEN ~ 1000000` | 00 |
 | `events:interaction` | Stream written directly by the API (views, add-to-cart from the cart service); not an outbox stream | `MAXLEN ~ 1000000` | 04 |
 | `jobs:<queue>`, `jobs:<queue>:dead` | Job streams | `MAXLEN ~ 100000` | 00 |
 | `jobs:delayed` | Sorted set, score = run-at (Unix ms) | none | 00 |
@@ -186,6 +189,28 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `lock:job:<name>` | String (owner) | job timeout | 00 |
 | `dedupe:<group>:<outboxId>` | String | 7 days | 00; used by the `trending`, `recs`, `analytics`, `stock`, `notify` and `privacy` groups for outbox events, never for `events:interaction` entries |
 | `recs_seen:<viewerId>:<YYYYMMDD>` | Bloom filter (only with `personalization` consent), created and filled with `BF.INSERT ... CAPACITY 1000 ERROR 0.01 ITEMS ...` (`BF.RESERVE` fails on an existing filter) | 48 h | 13 |
+| `reviews_top:<productId>` | JSON: rating summary and up to 5 published reviews per language (read by the agent's `get_reviews`) | none | 22, 14 |
+| `review_helpful:<reviewId>`, `user_review_votes:<userId>` | Sets (one helpful vote per viewer) | none | 22 |
+| `review_votes:dirty` | Set of review IDs whose vote count the `review-votes-rollup` CronJob writes to PG | none | 22 |
+| `review_writes:<userId>:<YYYYMMDD>` | Counter, `INCREX ... EX ENX UBOUND` | 24 h | 22 |
+| `wishlist:<ownerId>` | Sorted set, score = added at (Unix ms); guest wishlists merge on sign-in | none for users, 30 days for guests | 23 |
+| `alerts:stock:<productId>` | Set of user IDs waiting for stock | none | 23 |
+| `alerts:price:<productId>`, `alerts:user:<userId>` | Hashes (target price per user; the user's alerts) | none | 23 |
+| `dedupe:alerts:<outboxId>:<userId>` | String | 7 days | 23 |
+| `deal:<uuid>` | JSON read model with a `version` field | none | 24 |
+| `deals:by_end`, `deals:product:<productId>` | Sorted sets, score = end / start (Unix ms) | none | 24 |
+| `deal_left:<dealId>` | Counter of deal units left (`INCREX ... BYINT -n LBOUND 0`, released by `deal_release.lua`) | deal end + 1 day | 24 |
+| `deal_user:<dealId>:<userId>` | Counter, per-user cap (`INCREX ... EX ENX UBOUND`) | deal end + 1 day | 24 |
+| `deal_reconcile` | Hash, field TTL 15 min | | 24 |
+| `email_token:<purpose>:<sha256(token)>` | String, JSON `{userId?, emailHash}` (single use, `GETDEL`) | 24 h verify / 30 min reset | 25 |
+| `email_token_user:<purpose>:<userId or emailHash>` | String, the current token hash (a new token revokes the old one) | as the token | 25 |
+| `pwreset_req:<emailHash>` | Counter, `INCREX ... EX 3600 ENX UBOUND 3` | 1 h | 25 |
+| `email_resend:<userId>` | Counter | 1 h | 25 |
+| `sns_msg:<MessageId>` | String (SNS redelivery dedupe) | 24 h | 25 |
+| `lowstock_alerted:<productId>` | String | 24 h | 28 |
+| `newsletter_confirm_sent:<emailHash>` | String | 10 min | 29 |
+| `newsletter_sends:<emailHash>:<YYYYMMDD>`, `contact_sends:<emailHash>:<YYYYMMDD>` | Counters, `INCREX ... UBOUND 3` / `UBOUND 5` | 24 h | 29 |
+| `contact_dedupe:<sha256(emailHash + subject + body)>` | String (message ID) | 10 min | 29 |
 
 Pub/Sub channels (not keys): `notify:<userId>`, `delivery:location:<trackingId>`.
 
@@ -200,6 +225,7 @@ Pub/Sub channels (not keys): `notify:<userId>`, `delivery:location:<trackingId>`
 | `semcache:<sha256(model + "\n" + ctx + "\n" + question)>` | Hash `model ctx scope answer embedding`, where `ctx` is `locale:currency:country` | 1 h | 14 |
 | `idx:semcache` | Search index on `semcache:` | | 14 |
 | `recs:feed:<viewerId>` | String (JSON) | 60 s | 13 |
+| `cache:v1:reviews:<hash>`, `cache:v1:deals:<hash>`, `cache:v1:vendors:<hash>` | String (JSON), same rules as the `cache:v1:<route>` row | 60 s | 22, 24, 28 |
 
 Losing `valkey-cache` must never change a business result, only latency.
 
@@ -261,6 +287,8 @@ Things HACKATHON.md shows that the backend must **not** copy as-is:
 - Passwords: bcrypt cost 12. Accept 12 to 128 characters whose UTF-8 encoding is at most 72 bytes; reject longer input with `400 password_too_long` rather than truncating.
 - Parameterized SQL only (SQLAlchemy bound parameters). Never format user input into Valkey Search queries: escape TAG values and TEXT terms with `escape_tag` / `escape_text` in `search/query.py` (feature 06) (characters `,.<>{}[]"':;!@#$%^&*()-+=~/\|?` and space, the punctuation list reported by `FT.INFO`).
 - Logs never contain passwords, session tokens, CSRF tokens, full emails, card or UPI data, or precise locations. The log formatter masks the fields in `REDACT_FIELDS` (list in [09-observability](features/09-observability.md) section 7, including `lat` and `lng`).
+- Staff routes read only the `__Host-staff` cookie and authorize with `require_staff(permission)` (feature 21); every staff write inserts a `shop.staff_audit_log` row in the same transaction.
+- Email tokens (feature 25) are `secrets.token_urlsafe(32)`, stored only as `sha256(token)`, single use; `forgot password` answers the same way whether or not the account exists.
 - Object store buckets are private. Images reach browsers through CloudFront (Origin Access Control) or presigned URLs with a 5 minute expiry.
 
 ## 9. Backend code conventions
@@ -296,7 +324,7 @@ backend/
 - Trace context: requests that arrive through CloudFront (valid `X-Origin-Verify`) always start a new trace; a client `traceparent` is only recorded as the span attribute `client.traceparent`. Only internal callers may continue a trace. Never use a trace ID as a uniqueness key (rate-limit log members and request IDs are `uuid.uuid4().hex`).
 - Every response carries `X-Trace-Id` (Challenge 9) and, on rate-limited routes, the `X-RateLimit-*` headers (Challenge 12).
 - Global settings: `CATALOG_CURRENCY` (`INR` for the seed), `DEFAULT_CURRENCY` (`USD`), `REPORTING_CURRENCY` (`EUR`), `DEFAULT_LOCALE` (`en`), `ENABLED_LOCALES` (comma list, launch value `en,es`), `SEARCH_LANGUAGES` (comma list, launch value `en,es`; the first is the default-locale index), `EMBED_MODEL` (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`), `FX_PROVIDER` (`ecb`), `FX_MAX_AGE_HOURS` (72), `ORDER_RETENTION_YEARS` (7), `CONSENT_POLICY_VERSION`.
-- Settings come from environment variables; `.env` locally. Names: `DATABASE_URL`, `VALKEY_STATE_URL` (alias `VALKEY_URL`), `VALKEY_CACHE_URL`, `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `SHOP_ROUTES` (`api` or `realtime`), `PROMETHEUS_MULTIPROC_DIR`, `FASTEMBED_CACHE_PATH`, `MOCK_WEBHOOK_SECRET`, `DELIVERY_AVG_SPEED_KMH` (default 20), `DELIVERY_HANDLING_SECONDS`, `FALKORDB_URL`, `S3_ENDPOINT_URL`, `S3_BUCKET_ASSETS`, `OPENSEARCH_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `EMBED_MODEL`, `SESSION_COOKIE_SECURE`, `ORIGIN_VERIFY_SECRET` (value CloudFront sends in `X-Origin-Verify`, ADR 0011), `SEMCACHE_MAX_DISTANCE` (default `0.01`, calibrated with the multilingual model: 0.08 hit 10 of 19 different-intent pairs, 0.01 hit none; it now catches case, punctuation and spacing variants, feature 14), `ADS_TOKEN_SECRET`, `ASSETS_BASE_URL`, `SEARCH_INDEX` (default `idx:products`; versioned on schema change, ADR 0007).
+- Settings come from environment variables; `.env` locally. Names: `DATABASE_URL`, `VALKEY_STATE_URL` (alias `VALKEY_URL`), `VALKEY_CACHE_URL`, `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `SHOP_ROUTES` (`api` or `realtime`), `PROMETHEUS_MULTIPROC_DIR`, `FASTEMBED_CACHE_PATH`, `MOCK_WEBHOOK_SECRET`, `DELIVERY_AVG_SPEED_KMH` (default 20), `DELIVERY_HANDLING_SECONDS`, `FALKORDB_URL`, `S3_ENDPOINT_URL`, `S3_BUCKET_ASSETS`, `OPENSEARCH_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `EMBED_MODEL`, `SESSION_COOKIE_SECURE`, `ORIGIN_VERIFY_SECRET` (value CloudFront sends in `X-Origin-Verify`, ADR 0011), `SEMCACHE_MAX_DISTANCE` (default `0.01`, calibrated with the multilingual model: 0.08 hit 10 of 19 different-intent pairs, 0.01 hit none; it now catches case, punctuation and spacing variants, feature 14), `ADS_TOKEN_SECRET`, `ASSETS_BASE_URL`, `SEARCH_INDEX` (default `idx:products`; versioned on schema change, ADR 0007). M6 adds `PUBLIC_BASE_URL`, `APP_ENV`, `STAFF_ALLOWED_CIDRS`, `STAFF_AUDIT_RETENTION_DAYS` (730), `EMAIL_PROVIDER` (`ses` or `smtp`), `EMAIL_FROM`, `EMAIL_REPLY_TO`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SES_REGION`, `SES_CONFIGURATION_SET`, `SES_FEEDBACK_TOPIC_ARN`, `FORGOT_MIN_RESPONSE_MS` (300), `PASSWORD_RESET_TTL_SECONDS` (1800), `KYC_PROVIDER`, `SELLER_TERMS_VERSION`, `NEWSLETTER_UNSUBSCRIBE_SECRET`, `NEWSLETTER_UNSUBSCRIBE_SECRET_PREVIOUS`, `CONTACT_RETENTION_DAYS` (365), `SUPPORT_REPLY_TO`.
 - Viewer identity (`platform/viewer.py`): `viewerId` is `user:<uuid>` for a signed-in user, otherwise `guest:<guestId>` from the cookie `__Host-guest` (`secrets.token_urlsafe(16)`, `Secure; HttpOnly; SameSite=Lax; Path=/`, 30 days). The guest cart (`cart:guest:<guestId>`), guest history and ad frequency caps all use it.
 - `EXPIREAT` with a time in the past deletes the key: bucket writers skip events whose bucket has already expired.
 

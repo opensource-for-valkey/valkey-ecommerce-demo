@@ -4,8 +4,8 @@ labels: [infra, feature:ci-cd, k8s]
 milestone: "M5 Insights and AI"
 depends_on: ["00-platform/09-local-dev-stack"]
 estimate: 3
-start: 2027-06-22
-due: 2027-06-24
+start: 2027-06-23
+due: 2027-06-25
 ---
 ## Context
 

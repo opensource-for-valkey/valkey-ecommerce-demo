@@ -4,8 +4,8 @@ labels: [backend, feature:ads, postgres, s3, security, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/05-outbox-relay", "01-auth/02-sessions-and-csrf", "17-global-commerce/02-money-and-fx", "06-full-text-search/02-query-builder"]
 estimate: 4
-start: 2027-03-18
-due: 2027-03-23
+start: 2027-03-16
+due: 2027-03-19
 ---
 ## Context
 

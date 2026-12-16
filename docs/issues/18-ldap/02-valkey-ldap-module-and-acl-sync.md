@@ -4,8 +4,8 @@ labels: [backend, feature:ldap, ldap, valkey, security, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["18-ldap/01-openldap-service", "00-platform/03-valkey-clients", "00-platform/07-job-queue"]
 estimate: 4
-start: 2027-02-02
-due: 2027-02-05
+start: 2027-02-04
+due: 2027-02-09
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, feature:full-text-search, api, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["06-full-text-search/03-search-endpoint", "17-global-commerce/02-money-and-fx"]
 estimate: 3
-start: 2027-04-08
-due: 2027-04-12
+start: 2027-04-09
+due: 2027-04-13
 ---
 ## Context
 

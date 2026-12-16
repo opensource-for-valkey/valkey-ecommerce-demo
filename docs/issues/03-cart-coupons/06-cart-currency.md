@@ -4,8 +4,8 @@ labels: [backend, feature:cart-coupons, tdd, valkey]
 milestone: "M2 Catalog and cart"
 depends_on: ["03-cart-coupons/01-cart-items", "02-catalog/01-product-read-model", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
 estimate: 4
-start: 2027-03-03
-due: 2027-03-08
+start: 2027-03-01
+due: 2027-03-04
 ---
 ## Context
 

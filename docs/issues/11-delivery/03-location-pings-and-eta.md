@@ -4,8 +4,8 @@ labels: [backend, feature:delivery, valkey, geo, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["11-delivery/02-delivery-creation-and-assignment"]
 estimate: 3
-start: 2027-05-10
-due: 2027-05-12
+start: 2027-05-06
+due: 2027-05-10
 ---
 ## Context
 

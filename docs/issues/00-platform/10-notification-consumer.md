@@ -4,8 +4,8 @@ labels: [backend, feature:platform, valkey, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["00-platform/08-notifications-sse", "10-checkout/03-payment-and-confirm", "11-delivery/04-status-changes-and-read-model"]
 estimate: 2
-start: 2027-05-19
-due: 2027-05-20
+start: 2027-05-12
+due: 2027-05-13
 ---
 ## Context
 

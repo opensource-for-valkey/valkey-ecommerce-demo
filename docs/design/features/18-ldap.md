@@ -34,7 +34,7 @@ Out of scope: password changes and self-service (done in the directory), multi-f
 ```
 dc=valkeymarket,dc=example
 ├── ou=people          uid=<login>  (inetOrgPerson: uid, cn, sn, mail, userPassword {SSHA}...)
-├── ou=groups          cn=valkey-operators, cn=valkey-admins, cn=shop-admins, cn=shop-support  (groupOfNames, member: <dn>)
+├── ou=groups          cn=valkey-operators, cn=valkey-admins, cn=shop-admins, cn=shop-merchandisers, cn=shop-support  (groupOfNames, member: <dn>)
 └── ou=services        cn=valkey-search (read-only bind for the module), cn=shop-api (read-only bind for staff sign-in and the sync job)
 ```
 
@@ -95,7 +95,7 @@ PostgreSQL: none. Staff are not rows in `users`; the directory is their system o
 | POST | `/api/staff/logout` | staff session + CSRF | | `204` | |
 | GET | `/api/staff/me` | staff session | | `{uid, role, groups}` | `401` |
 
-`/api/admin/*` (feature 09) requires a staff session with role `admin` (`support` gets the read-only subset: traces, errors, health). With `LDAP_ENABLED=false` (unit tests and quick local runs) the existing check `users.role = 'admin'` applies instead.
+Every admin and staff route uses `require_staff(permission)` ([feature 21](21-staff-console.md) section 7.1), with the permission matrix there. Roles: `admin` (`cn=shop-admins`), `merchandiser` (`cn=shop-merchandisers`, seed user `mia`) and `support` (`cn=shop-support`; also reads and replies in the contact inbox, feature 29). With `LDAP_ENABLED=false` (unit tests and quick local runs) the existing check `users.role = 'admin'` applies instead.
 
 ## 5. Flows
 

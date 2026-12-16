@@ -4,8 +4,8 @@ labels: [backend, feature:ldap, ldap, observability, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["18-ldap/02-valkey-ldap-module-and-acl-sync", "08-analytics/03-business-collector-and-hot-keys", "09-observability/01-trace-ids-and-json-logs"]
 estimate: 2
-start: 2027-07-06
-due: 2027-07-07
+start: 2027-07-01
+due: 2027-07-02
 ---
 ## Context
 

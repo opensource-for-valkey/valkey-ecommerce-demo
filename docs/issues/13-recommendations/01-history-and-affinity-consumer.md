@@ -4,8 +4,8 @@ labels: [backend, feature:recommendations, valkey, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["04-trending/01-interaction-events-api", "17-global-commerce/07-consent"]
 estimate: 4
-start: 2027-03-12
-due: 2027-03-17
+start: 2027-03-15
+due: 2027-03-18
 ---
 ## Context
 

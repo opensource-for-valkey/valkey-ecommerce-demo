@@ -4,8 +4,8 @@ labels: [ci, feature:ci-cd, aws]
 milestone: "M5 Insights and AI"
 depends_on: ["15-ci-cd/02-image-build", "15-ci-cd/03-aws-backend-stack", "15-ci-cd/04-k8s-manifests"]
 estimate: 2
-start: 2027-07-06
-due: 2027-07-07
+start: 2027-06-30
+due: 2027-07-01
 ---
 ## Context
 

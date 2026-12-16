@@ -16,6 +16,7 @@ Product images, vendor logos, ad creatives and avatars are binary objects. Today
 - PostgreSQL stores object keys, never URLs. Public URL = `ASSETS_BASE_URL + "/" + object_key`, where `ASSETS_BASE_URL` is the site origin (`https://<distribution>`; locally `http://localhost:3000`, whose dev server proxies `/media` to RustFS).
 - Uploaded objects live under `media/` in the assets bucket, and CloudFront serves the behaviour `/media/*` from that bucket with OAC and `X-Content-Type-Options: nosniff`. The ~400 seeded product images keep keys `assets/products/<file>` (no leading slash) and are served by the site bucket's `/assets/*` path until a migration script copies them into `media/products/`.
 - The nightly CronJob `assets-orphans` deletes objects under `media/` older than 24 h that no row references (`product_images.object_key`, `ads.image_key`, `vendors.logo_key`), so abandoned uploads don't accumulate.
+- Invoice PDFs (feature 27) live under the private `documents/` prefix: no CloudFront behaviour, owner downloads only through 5-minute presigned URLs, and `assets-orphans` never scans it.
 - Upload confirmation checks the first bytes of the object (JPEG `FF D8 FF`, PNG `89 50 4E 47`, WebP `RIFF....WEBP`) with a ranged `GET`, not only the declared `Content-Type`.
 
 ## Alternatives considered

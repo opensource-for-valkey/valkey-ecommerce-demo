@@ -4,6 +4,7 @@
 -- Conventions: docs/design/conventions.md, sections 4, 5 and 10.
 
 CREATE SCHEMA IF NOT EXISTS shop;
+CREATE EXTENSION IF NOT EXISTS btree_gist;   -- one live deal per product (feature 24, exclusion constraint)
 SET search_path = shop;
 
 -- Bumps updated_at and version on every UPDATE. Projections compare version (ADR 0006).
@@ -34,6 +35,7 @@ CREATE TABLE countries (
   default_locale     text NOT NULL DEFAULT 'en',
   enabled            boolean NOT NULL DEFAULT false,                       -- we sell to and ship to this country
   postal_code_regex  text,                                                 -- NULL = no postal codes or free text
+  return_window_days smallint NOT NULL DEFAULT 14 CHECK (return_window_days BETWEEN 0 AND 365),  -- days after delivery to request a return (feature 26)
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now(),
   version            bigint NOT NULL DEFAULT 1
@@ -137,6 +139,7 @@ CREATE TABLE products (
   short_description    text NOT NULL DEFAULT '',
   features             jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(features) = 'array'),
   category_id          uuid NOT NULL REFERENCES categories (id),
+  returnable           boolean NOT NULL DEFAULT true,                 -- feature 26
   vendor_id            uuid NOT NULL REFERENCES vendors (id),
   brand_id             uuid NOT NULL REFERENCES brands (id),
   default_locale       text NOT NULL DEFAULT 'en',                       -- language of name/description
@@ -212,6 +215,7 @@ CREATE TABLE users (
   country        char(2) REFERENCES countries (code),         -- home country (tax, defaults), set by the user
   currency       char(3) REFERENCES currencies (code),        -- preferred display currency
   locale         text NOT NULL DEFAULT 'en' CHECK (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'),
+  email_verified_at timestamptz,                              -- set when a verify_email token is redeemed (feature 25)
   timezone       text,                                        -- IANA name, for display only
   preferences    jsonb NOT NULL DEFAULT '{"notifications": true}',
   status         text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled', 'deleted')),
@@ -343,7 +347,7 @@ CREATE TABLE orders (
   idempotency_key       text NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 128),
   request_hash          char(64) NOT NULL CHECK (request_hash ~ '^[0-9a-f]{64}$'),  -- sha256 of the checkout request; same key + other body = 422
   expires_at            timestamptz NOT NULL,           -- reservation deadline while pending
-  cancel_reason         text CHECK (cancel_reason IN ('expired', 'user', 'payment_failed')),
+  cancel_reason         text CHECK (cancel_reason IN ('expired', 'user', 'payment_failed', 'staff')),
   confirmed_at          timestamptz,
   created_at            timestamptz NOT NULL DEFAULT now(),
   updated_at            timestamptz NOT NULL DEFAULT now(),
@@ -539,12 +543,487 @@ CREATE TABLE agent_feedback (
   UNIQUE (conversation_id, turn_index)
 );
 
+-- ================================================================ M6 Complete shop (features 21 to 29)
+
+-- ---------------------------------------------------------------- staff audit log (feature 21)
+CREATE TABLE staff_audit_log (            -- append-only record of staff actions; holds no customer PII
+  id           uuid PRIMARY KEY DEFAULT uuidv7(),
+  actor_uid    text NOT NULL CHECK (actor_uid ~ '^([a-z][a-z0-9.-]{1,31}|user:[0-9a-f-]{36})$'),  -- directory uid; user:<uuid> only with LDAP_ENABLED=false
+  actor_role   text NOT NULL CHECK (actor_role IN ('admin', 'merchandiser', 'support')),
+  action       text NOT NULL CHECK (action ~ '^[a-z_]+\.[a-z_]+$'),                  -- 'coupon.create', 'order.view_pii'
+  target_type  text NOT NULL CHECK (target_type IN ('product', 'translation', 'coupon', 'ad', 'order', 'delivery')),
+  target_id    text NOT NULL CHECK (length(target_id) BETWEEN 1 AND 128),             -- API id ('order:<uuid>', 'coupon:VALKEY10', 'product:<uuid>/de')
+  request_id   char(32) NOT NULL CHECK (request_id ~ '^[0-9a-f]{32}$'),
+  trace_id     char(32) CHECK (trace_id ~ '^[0-9a-f]{32}$'),
+  ip_prefix    cidr,                                                                    -- /24 or /48, as in the logs (ADR 0016 section 8)
+  changes      jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(changes) = 'object'),   -- {"field": [before, after]}; never addresses, emails or phones
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX staff_audit_log_target_idx  ON staff_audit_log (target_type, target_id, id DESC);
+CREATE INDEX staff_audit_log_actor_idx   ON staff_audit_log (actor_uid, id DESC);
+CREATE INDEX staff_audit_log_created_idx ON staff_audit_log (created_at);
+
+CREATE FUNCTION staff_audit_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' AND current_setting('shop.audit_purge', true) = 'on'
+     AND OLD.created_at < now() - interval '365 days' THEN
+    RETURN OLD;
+  END IF;
+  RAISE EXCEPTION 'staff_audit_log is append-only' USING ERRCODE = 'insufficient_privilege';
+END $$;
+CREATE TRIGGER staff_audit_append_only BEFORE UPDATE OR DELETE ON staff_audit_log
+  FOR EACH ROW EXECUTE FUNCTION staff_audit_append_only();
+CREATE TRIGGER staff_audit_no_truncate BEFORE TRUNCATE ON staff_audit_log
+  FOR EACH STATEMENT EXECUTE FUNCTION staff_audit_append_only();
+
+-- ---------------------------------------------------------------- reviews (feature 22)
+CREATE TABLE reviews (
+  id                 uuid PRIMARY KEY DEFAULT uuidv7(),
+  product_id         uuid NOT NULL REFERENCES products (id),
+  user_id            uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  rating             smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  title              text NOT NULL DEFAULT '' CHECK (length(title) <= 120),
+  body               text NOT NULL DEFAULT '' CHECK (length(body) <= 5000),
+  locale             text NOT NULL CHECK (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'),
+  verified_purchase  boolean NOT NULL DEFAULT false,
+  flags              text[] NOT NULL DEFAULT '{}' CHECK (flags <@ ARRAY['link', 'email', 'phone']),
+  status             text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published', 'rejected')),
+  reject_reason      text CHECK (reject_reason IN ('spam', 'offensive', 'off_topic', 'personal_data', 'not_about_product', 'other')),
+  moderated_by       text,
+  moderated_at       timestamptz,
+  published_at       timestamptz,
+  helpful_count      integer NOT NULL DEFAULT 0 CHECK (helpful_count >= 0),
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now(),
+  version            bigint NOT NULL DEFAULT 1,
+  UNIQUE (product_id, user_id),
+  CHECK ((status = 'rejected') = (reject_reason IS NOT NULL)),
+  CHECK ((status = 'published') = (published_at IS NOT NULL)),
+  CHECK ((status = 'pending') = (moderated_at IS NULL))
+);
+CREATE INDEX reviews_user_idx ON reviews (user_id);
+CREATE INDEX reviews_pending_idx ON reviews (id) WHERE status = 'pending';
+CREATE INDEX reviews_pub_newest_idx  ON reviews (product_id, id DESC) WHERE status = 'published';
+CREATE INDEX reviews_pub_helpful_idx ON reviews (product_id, helpful_count DESC, id DESC) WHERE status = 'published';
+CREATE INDEX reviews_pub_rating_idx  ON reviews (product_id, rating, id) WHERE status = 'published';
+
+CREATE TABLE product_rating_stats (
+  product_id    uuid PRIMARY KEY REFERENCES products (id),
+  review_count  integer NOT NULL DEFAULT 0 CHECK (review_count >= 0),
+  rating_sum    integer NOT NULL DEFAULT 0 CHECK (rating_sum >= 0),
+  histogram     integer[] NOT NULL DEFAULT '{0,0,0,0,0}' CHECK (array_length(histogram, 1) = 5 AND 0 <= ALL (histogram)),
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now(),
+  version       bigint NOT NULL DEFAULT 1,
+  CHECK (rating_sum BETWEEN review_count AND 5 * review_count)
+);
+
+
+-- ---------------------------------------------------------------- email (feature 25, ADR 0017)
+CREATE TABLE email_messages (
+  id                   uuid PRIMARY KEY DEFAULT uuidv7(),
+  user_id              uuid REFERENCES users (id) ON DELETE CASCADE,              -- NULL for a recipient without an account (newsletter, feature 29)
+  to_address           text CHECK (position('@' IN to_address) > 1),              -- only when user_id IS NULL; PostgreSQL only, never copied to Valkey
+  template             text NOT NULL CHECK (template ~ '^[a-z][a-z0-9_]{2,40}$'), -- 'verify_email', 'order_confirmed', 'newsletter_issue'; registry in code
+  category             text NOT NULL CHECK (category IN ('security', 'order', 'marketing')),
+  locale               text NOT NULL CHECK (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'),
+  address_hash         char(64) NOT NULL CHECK (address_hash ~ '^[0-9a-f]{64}$'),   -- sha256(lower(address)) when queued
+  params               jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(params) = 'object'),   -- template inputs; no secrets, no tokens
+  headers              jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(headers) = 'object'),  -- allow-listed extra headers (section 3, Python)
+  token_purpose        text CHECK (token_purpose ~ '^[a-z_]{3,30}$'),             -- worker mints a link token of this purpose at send time
+  idempotency_key      text UNIQUE CHECK (length(idempotency_key) BETWEEN 1 AND 200),  -- caller-namespaced: 'order_confirmed:<orderId>'; NULL = no dedupe
+  subject_id           uuid,                                                       -- order, return or campaign the email is about
+  status               text NOT NULL DEFAULT 'queued'
+                       CHECK (status IN ('queued', 'sending', 'sent', 'failed', 'suppressed', 'skipped', 'bounced', 'complained')),
+  attempts             smallint NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 20),
+  provider             text,
+  provider_message_id  text,
+  last_error           text CHECK (length(last_error) <= 500),                     -- provider error code, never the address
+  sent_at              timestamptz,
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  updated_at           timestamptz NOT NULL DEFAULT now(),
+  version              bigint NOT NULL DEFAULT 1,
+  CHECK ((user_id IS NULL) = (to_address IS NOT NULL)),
+  CHECK ((status IN ('sent', 'bounced', 'complained')) = (sent_at IS NOT NULL))
+);
+CREATE UNIQUE INDEX email_messages_provider_ref ON email_messages (provider, provider_message_id) WHERE provider_message_id IS NOT NULL;
+CREATE INDEX email_messages_user_idx ON email_messages (user_id, id DESC);
+CREATE INDEX email_messages_address_idx ON email_messages (address_hash);
+CREATE INDEX email_messages_open_idx ON email_messages (created_at) WHERE status IN ('queued', 'sending');
+
+CREATE TABLE email_suppressions (          -- holds only a hash, so it survives account deletion
+  address_hash       char(64) PRIMARY KEY CHECK (address_hash ~ '^[0-9a-f]{64}$'),
+  reason             text NOT NULL CHECK (reason IN ('bounce', 'complaint', 'manual')),
+  source_message_id  text,
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now(),
+  version            bigint NOT NULL DEFAULT 1
+);
+
+-- ---------------------------------------------------------------- returns and refunds (feature 26)
+CREATE TABLE returns (
+  id                      uuid PRIMARY KEY DEFAULT uuidv7(),
+  code                    text NOT NULL UNIQUE CHECK (code ~ '^RET-[A-Z]{2}-[0-9]{8}$'),   -- shown to people: 'RET-DE-04817263'
+  order_id                uuid NOT NULL REFERENCES orders (id),
+  user_id                 uuid NOT NULL REFERENCES users (id),
+  status                  text NOT NULL DEFAULT 'requested'
+                          CHECK (status IN ('requested', 'approved', 'rejected', 'cancelled', 'expired', 'received', 'refunded')),
+  currency                char(3) NOT NULL REFERENCES currencies (code),                   -- the order's currency
+  comment                 text CHECK (length(comment) <= 1000),
+  reject_reason           text CHECK (reject_reason IN ('outside_policy', 'not_eligible', 'fraud_suspected', 'other')),
+  decided_by              text,                                                            -- staff uid (feature 18)
+  received_by             text,
+  label_carrier           text,
+  label_tracking          text,
+  arrive_by               timestamptz,                                                     -- approved returns expire after this
+  refund_amount           bigint CHECK (refund_amount >= 0),                               -- set at receive, total paid back
+  refund_tax_amount       bigint CHECK (refund_tax_amount >= 0),                           -- tax portion of refund_amount (credit note)
+  refund_shipping_amount  bigint CHECK (refund_shipping_amount >= 0),
+  idempotency_key         text NOT NULL CHECK (length(idempotency_key) BETWEEN 8 AND 128),
+  decided_at              timestamptz,
+  received_at             timestamptz,
+  refunded_at             timestamptz,
+  created_at              timestamptz NOT NULL DEFAULT now(),
+  updated_at              timestamptz NOT NULL DEFAULT now(),
+  version                 bigint NOT NULL DEFAULT 1,
+  UNIQUE (user_id, idempotency_key),
+  UNIQUE (id, order_id),                                                                   -- target of return_items' composite key
+  CHECK ((status = 'rejected') = (reject_reason IS NOT NULL)),
+  CHECK (status NOT IN ('approved', 'received', 'refunded') OR arrive_by IS NOT NULL),
+  CHECK ((status IN ('received', 'refunded')) = (received_at IS NOT NULL)),
+  CHECK ((status IN ('received', 'refunded')) = (refund_amount IS NOT NULL)),
+  CHECK ((status = 'refunded') = (refunded_at IS NOT NULL)),
+  CHECK (refund_tax_amount <= refund_amount AND refund_shipping_amount <= refund_amount)
+);
+CREATE INDEX returns_order_idx ON returns (order_id);
+CREATE INDEX returns_user_idx ON returns (user_id, id DESC);
+CREATE INDEX returns_status_idx ON returns (status, id);                                  -- staff queue
+CREATE INDEX returns_arrive_by_idx ON returns (arrive_by) WHERE status = 'approved';
+
+CREATE TABLE return_items (
+  return_id            uuid NOT NULL,
+  order_id             uuid NOT NULL,
+  line_no              smallint NOT NULL,
+  quantity             integer NOT NULL CHECK (quantity BETWEEN 1 AND 10),
+  reason               text NOT NULL CHECK (reason IN ('changed_mind', 'damaged', 'defective', 'wrong_item', 'not_as_described', 'arrived_late')),
+  received_quantity    integer CHECK (received_quantity BETWEEN 0 AND quantity),
+  resellable_quantity  integer CHECK (resellable_quantity BETWEEN 0 AND received_quantity),
+  refund_amount        bigint CHECK (refund_amount >= 0),
+  PRIMARY KEY (return_id, line_no),
+  FOREIGN KEY (return_id, order_id) REFERENCES returns (id, order_id) ON DELETE CASCADE,
+  FOREIGN KEY (order_id, line_no) REFERENCES order_items (order_id, line_no)
+);
+CREATE INDEX return_items_order_line_idx ON return_items (order_id, line_no);
+
+CREATE TABLE refunds (
+  id                   uuid PRIMARY KEY DEFAULT uuidv7(),
+  order_id             uuid NOT NULL REFERENCES orders (id),
+  payment_id           uuid NOT NULL REFERENCES payments (id),
+  return_id            uuid UNIQUE REFERENCES returns (id),          -- one refund per return; a failed one is retried in place
+  amount               bigint NOT NULL CHECK (amount > 0),
+  currency             char(3) NOT NULL REFERENCES currencies (code),
+  status               text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'succeeded', 'failed')),
+  idempotency_key      text NOT NULL UNIQUE,                         -- 'refund:<id>', sent to the provider
+  provider_refund_ref  text,
+  attempts             smallint NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 20),
+  last_error           text CHECK (length(last_error) <= 500),
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  updated_at           timestamptz NOT NULL DEFAULT now(),
+  version              bigint NOT NULL DEFAULT 1,
+  CHECK ((status = 'succeeded') = (provider_refund_ref IS NOT NULL))
+);
+CREATE INDEX refunds_payment_idx ON refunds (payment_id);
+CREATE INDEX refunds_order_idx ON refunds (order_id);
+CREATE INDEX refunds_open_idx ON refunds (created_at) WHERE status = 'pending';
+
+-- ---------------------------------------------------------------- flash sales (feature 24)
+
+CREATE TABLE deals (
+  id                uuid PRIMARY KEY DEFAULT uuidv7(),
+  product_id        uuid NOT NULL REFERENCES products (id),
+  title             text NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
+  starts_at         timestamptz NOT NULL,
+  ends_at           timestamptz NOT NULL,
+  percent_off       smallint CHECK (percent_off BETWEEN 1 AND 90),       -- NULL = only explicit deal_prices
+  quantity          integer NOT NULL CHECK (quantity BETWEEN 1 AND 100000),   -- deal units, not stock
+  claimed           integer NOT NULL DEFAULT 0 CHECK (claimed >= 0),     -- reserved + sold, minus releases
+  per_user_limit    smallint NOT NULL DEFAULT 1 CHECK (per_user_limit BETWEEN 1 AND 10),
+  coupons_allowed   boolean NOT NULL DEFAULT false,
+  status            text NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'cancelled')),  -- live/ended follow from the clock
+  created_by        text NOT NULL,                                       -- staff uid (feature 18) or 'user:<uuid>' of an admin
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  updated_at        timestamptz NOT NULL DEFAULT now(),
+  version           bigint NOT NULL DEFAULT 1,
+  CHECK (ends_at > starts_at),
+  CHECK (ends_at - starts_at <= interval '14 days'),
+  CHECK (claimed <= quantity),
+  EXCLUDE USING gist (product_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE (status <> 'cancelled')
+);
+CREATE INDEX deals_ends_idx ON deals (ends_at) WHERE status = 'scheduled';
+
+CREATE TABLE deal_prices (                -- explicit deal price per currency; otherwise percent_off of the viewer price
+  deal_id     uuid NOT NULL REFERENCES deals (id) ON DELETE CASCADE,
+  currency    char(3) NOT NULL REFERENCES currencies (code),
+  amount      bigint NOT NULL CHECK (amount >= 0),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (deal_id, currency)
+);
+
+CREATE TABLE deal_user_claims (           -- per-user cap; the conditional upsert is the authoritative check
+  deal_id     uuid NOT NULL REFERENCES deals (id),
+  user_id     uuid NOT NULL REFERENCES users (id),
+  quantity    integer NOT NULL CHECK (quantity >= 0),
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (deal_id, user_id)
+);
+CREATE INDEX deal_user_claims_user_idx ON deal_user_claims (user_id);
+
+ALTER TABLE order_items
+  ADD COLUMN deal_id               uuid REFERENCES deals (id),
+  ADD COLUMN list_unit_price_amount bigint CHECK (list_unit_price_amount >= 0),   -- price without the deal, same currency
+  ADD CONSTRAINT order_items_deal_price CHECK ((deal_id IS NULL) = (list_unit_price_amount IS NULL)
+                                               AND (list_unit_price_amount IS NULL OR unit_price_amount <= list_unit_price_amount));
+CREATE INDEX order_items_deal_idx ON order_items (deal_id) WHERE deal_id IS NOT NULL;
+
+-- ---------------------------------------------------------------- invoices (feature 27)
+
+CREATE TABLE legal_entities (             -- who issues documents; the platform is the merchant of record
+  id          uuid PRIMARY KEY DEFAULT uuidv7(),
+  country     char(2) NOT NULL REFERENCES countries (code),
+  name        text NOT NULL,
+  tax_id      text NOT NULL,              -- GSTIN, USt-IdNr., EIN, ...
+  address     jsonb NOT NULL CHECK (jsonb_typeof(address) = 'object'),
+  currency    char(3) NOT NULL REFERENCES currencies (code),    -- currency the tax authority wants tax reported in
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  version     bigint NOT NULL DEFAULT 1
+);
+
+CREATE TABLE invoice_rules (              -- per destination country: which document a confirmed order gets
+  country        char(2) PRIMARY KEY REFERENCES countries (code),
+  document_kind  text NOT NULL CHECK (document_kind IN ('invoice', 'receipt')),
+  issuer_id      uuid NOT NULL REFERENCES legal_entities (id),
+  created_at     timestamptz NOT NULL DEFAULT now(),
+  updated_at     timestamptz NOT NULL DEFAULT now(),
+  version        bigint NOT NULL DEFAULT 1
+);
+CREATE INDEX invoice_rules_issuer_idx ON invoice_rules (issuer_id);
+
+CREATE TABLE invoice_series (             -- gapless numbering: the row lock is taken in the issuing transaction
+  id           uuid PRIMARY KEY DEFAULT uuidv7(),
+  issuer_id    uuid NOT NULL REFERENCES legal_entities (id),
+  kind         text NOT NULL CHECK (kind IN ('invoice', 'receipt', 'credit_note')),
+  fiscal_year  smallint NOT NULL CHECK (fiscal_year BETWEEN 2020 AND 2100),
+  prefix       text NOT NULL CHECK (prefix ~ '^[A-Z0-9-]{1,16}$'),
+  next_number  bigint NOT NULL DEFAULT 1 CHECK (next_number >= 1),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  version      bigint NOT NULL DEFAULT 1,
+  UNIQUE (issuer_id, kind, fiscal_year)
+);
+
+CREATE TABLE invoices (
+  id                 uuid PRIMARY KEY DEFAULT uuidv7(),
+  kind               text NOT NULL CHECK (kind IN ('invoice', 'receipt', 'credit_note')),
+  series_id          uuid NOT NULL REFERENCES invoice_series (id),
+  number             bigint NOT NULL CHECK (number >= 1),
+  display_number     text NOT NULL UNIQUE,                    -- '<prefix>-<fiscal_year>-<number padded to 6>'
+  order_id           uuid NOT NULL REFERENCES orders (id),
+  credits_invoice_id uuid REFERENCES invoices (id),           -- credit notes only
+  source_ref         text NOT NULL CHECK (length(source_ref) BETWEEN 1 AND 128),  -- 'order.confirmed' or the refund ID: idempotency
+  reason             text,
+  issuer             jsonb NOT NULL CHECK (jsonb_typeof(issuer) = 'object'),      -- snapshot: name, tax_id, address
+  buyer              jsonb NOT NULL CHECK (jsonb_typeof(buyer) = 'object'),       -- snapshot: name, address; purged after retention
+  currency           char(3) NOT NULL REFERENCES currencies (code),
+  subtotal_amount    bigint NOT NULL CHECK (subtotal_amount >= 0),
+  discount_amount    bigint NOT NULL CHECK (discount_amount >= 0),
+  shipping_amount    bigint NOT NULL CHECK (shipping_amount >= 0),
+  tax_amount         bigint NOT NULL CHECK (tax_amount >= 0),
+  tax_inclusive      boolean NOT NULL,
+  tax_rate_bps       integer NOT NULL CHECK (tax_rate_bps BETWEEN 0 AND 5000),
+  tax_name           text NOT NULL,
+  total_amount       bigint NOT NULL CHECK (total_amount >= 0),   -- credit notes store positive amounts; the kind gives the sign
+  local_currency     char(3) NOT NULL REFERENCES currencies (code),
+  local_tax_amount   bigint NOT NULL CHECK (local_tax_amount >= 0),  -- tax in the issuer's currency at fx_rate
+  fx_rate            numeric(24,10) NOT NULL CHECK (fx_rate > 0),     -- local units per order-currency unit (1 when equal)
+  issued_at          timestamptz NOT NULL,
+  pdf_key            text,                                     -- documents/invoices/<YYYY>/<uuid>.pdf, set once by the render job
+  pdf_sha256         char(64) CHECK (pdf_sha256 ~ '^[0-9a-f]{64}$'),
+  purged_at          timestamptz,                              -- buyer snapshot and PDF removed after ORDER_RETENTION_YEARS
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now(),
+  version            bigint NOT NULL DEFAULT 1,
+  UNIQUE (series_id, number),
+  UNIQUE (order_id, source_ref),
+  CHECK ((kind = 'credit_note') = (credits_invoice_id IS NOT NULL)),
+  CHECK (discount_amount <= subtotal_amount),
+  CHECK (total_amount = subtotal_amount - discount_amount + shipping_amount
+                        + CASE WHEN tax_inclusive THEN 0 ELSE tax_amount END),
+  CHECK ((pdf_key IS NULL) = (pdf_sha256 IS NULL) OR purged_at IS NOT NULL)
+);
+CREATE UNIQUE INDEX invoices_one_per_order ON invoices (order_id) WHERE kind <> 'credit_note';
+CREATE INDEX invoices_credits_idx ON invoices (credits_invoice_id);
+CREATE INDEX invoices_unrendered_idx ON invoices (id) WHERE pdf_key IS NULL AND purged_at IS NULL;
+
+CREATE TABLE invoice_lines (
+  invoice_id         uuid NOT NULL REFERENCES invoices (id) ON DELETE RESTRICT,
+  line_no            smallint NOT NULL CHECK (line_no > 0),
+  kind               text NOT NULL CHECK (kind IN ('product', 'shipping')),
+  order_line_no      smallint,                                 -- order_items.line_no for product lines
+  sku                text,
+  description        text NOT NULL,
+  vendor_name        text,
+  quantity           integer NOT NULL CHECK (quantity >= 1),
+  unit_price_amount  bigint NOT NULL CHECK (unit_price_amount >= 0),
+  line_amount        bigint NOT NULL CHECK (line_amount >= 0),     -- quantity * unit price
+  discount_amount    bigint NOT NULL CHECK (discount_amount >= 0), -- allocated share of the order discount
+  tax_amount         bigint NOT NULL CHECK (tax_amount >= 0),      -- allocated share of the order tax
+  PRIMARY KEY (invoice_id, line_no),
+  CHECK ((kind = 'product') = (order_line_no IS NOT NULL)),
+  CHECK (line_amount = quantity * unit_price_amount),
+  CHECK (discount_amount <= line_amount)
+);
+
+-- Issued documents are immutable. Allowed updates: the render job sets pdf_key/pdf_sha256 once;
+-- pii-purge replaces the buyer snapshot with {"country": ...}, clears the PDF and sets purged_at.
+CREATE FUNCTION invoices_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'invoices are immutable' USING ERRCODE = 'integrity_constraint_violation';
+  END IF;
+  IF (to_jsonb(NEW) - ARRAY['pdf_key', 'pdf_sha256', 'buyer', 'purged_at', 'updated_at', 'version'])
+     IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['pdf_key', 'pdf_sha256', 'buyer', 'purged_at', 'updated_at', 'version'])
+     OR (OLD.pdf_key IS NOT NULL AND NEW.purged_at IS NULL AND NEW.pdf_key IS DISTINCT FROM OLD.pdf_key)
+     OR (NEW.buyer IS DISTINCT FROM OLD.buyer AND NEW.purged_at IS NULL)
+     OR (OLD.purged_at IS NOT NULL AND NEW IS DISTINCT FROM OLD) THEN
+    RAISE EXCEPTION 'invoices are immutable' USING ERRCODE = 'integrity_constraint_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER invoices_immutable BEFORE UPDATE OR DELETE ON invoices FOR EACH ROW EXECUTE FUNCTION invoices_immutable();
+
+CREATE FUNCTION invoice_lines_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'invoice lines are immutable' USING ERRCODE = 'integrity_constraint_violation';
+END $$;
+CREATE TRIGGER invoice_lines_immutable BEFORE UPDATE OR DELETE ON invoice_lines FOR EACH ROW EXECUTE FUNCTION invoice_lines_immutable();
+
+-- ---------------------------------------------------------------- sellers (feature 28)
+
+ALTER TABLE vendors
+  ADD COLUMN payout_currency      char(3) REFERENCES currencies (code),       -- set from the approved application; payouts are out of scope
+  ADD COLUMN low_stock_threshold  integer NOT NULL DEFAULT 5 CHECK (low_stock_threshold BETWEEN 0 AND 10000);
+
+CREATE TABLE seller_applications (
+  id               uuid PRIMARY KEY DEFAULT uuidv7(),
+  user_id          uuid NOT NULL REFERENCES users (id),
+  business_name    text NOT NULL CHECK (length(business_name) BETWEEN 2 AND 120),
+  slug             text NOT NULL CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' AND length(slug) <= 60),
+  email            text NOT NULL CHECK (position('@' IN email) > 1),           -- business contact, copied to vendors.email
+  phone            text CHECK (phone ~ '^\+[1-9][0-9]{6,14}$'),                -- E.164
+  line1            text NOT NULL,
+  line2            text NOT NULL DEFAULT '',
+  city             text NOT NULL,
+  region           text NOT NULL DEFAULT '',
+  postal_code      text NOT NULL DEFAULT '',
+  country          char(2) NOT NULL REFERENCES countries (code),
+  payout_currency  char(3) NOT NULL REFERENCES currencies (code),
+  tax_id           text CHECK (length(tax_id) BETWEEN 1 AND 40),
+  website          text CHECK (website ~ '^https://' AND length(website) <= 200),
+  description      text NOT NULL DEFAULT '' CHECK (length(description) <= 2000),
+  terms_version    text NOT NULL,
+  kyc_status       text NOT NULL DEFAULT 'pending' CHECK (kyc_status IN ('pending', 'passed', 'failed')),
+  kyc_reference    text,                                                        -- provider reference; 'mock-...' from the stub
+  status           text NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted', 'approved', 'rejected', 'withdrawn')),
+  reject_reason    text CHECK (length(reject_reason) BETWEEN 1 AND 500),
+  reviewed_by      text,                                                        -- staff uid (LDAP) or 'user:<uuid>' of an admin
+  reviewed_at      timestamptz,
+  vendor_id        uuid REFERENCES vendors (id),
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  updated_at       timestamptz NOT NULL DEFAULT now(),
+  version          bigint NOT NULL DEFAULT 1,
+  CHECK ((status = 'approved') = (vendor_id IS NOT NULL)),
+  CHECK ((status = 'rejected') = (reject_reason IS NOT NULL)),
+  CHECK ((status IN ('approved', 'rejected')) = (reviewed_at IS NOT NULL AND reviewed_by IS NOT NULL)),
+  CHECK (status <> 'approved' OR kyc_status = 'passed')
+);
+CREATE INDEX seller_applications_user_idx   ON seller_applications (user_id, id DESC);
+CREATE INDEX seller_applications_status_idx ON seller_applications (status, id);
+CREATE INDEX seller_applications_vendor_idx ON seller_applications (vendor_id);
+CREATE UNIQUE INDEX seller_applications_one_open ON seller_applications (user_id) WHERE status = 'submitted';
+
+-- ---------------------------------------------------------------- newsletter and contact (feature 29)
+
+CREATE TABLE newsletter_subscribers (
+  id                  uuid PRIMARY KEY DEFAULT uuidv7(),
+  email               text CHECK (position('@' IN email) > 1),                 -- NULL once unsubscribed: only the hash stays, as a suppression entry
+  email_hash          char(64) NOT NULL UNIQUE CHECK (email_hash ~ '^[0-9a-f]{64}$'),   -- sha256(lower(email)) hex
+  user_id             uuid REFERENCES users (id) ON DELETE SET NULL,
+  locale              text NOT NULL DEFAULT 'en' CHECK (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'),
+  country             char(2) REFERENCES countries (code),
+  source              text NOT NULL DEFAULT 'footer' CHECK (source IN ('footer', 'home', 'account')),
+  policy_version      text NOT NULL,                                           -- consent policy in force at sign-up
+  status              text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'unsubscribed')),
+  confirm_token_hash  char(64) UNIQUE CHECK (confirm_token_hash ~ '^[0-9a-f]{64}$'),
+  confirm_expires_at  timestamptz,
+  confirmed_at        timestamptz,
+  unsubscribed_at     timestamptz,
+  unsubscribe_reason  text CHECK (unsubscribe_reason IN ('link', 'one_click', 'consent_withdrawn', 'account_deleted', 'staff')),
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  updated_at          timestamptz NOT NULL DEFAULT now(),
+  version             bigint NOT NULL DEFAULT 1,
+  CHECK ((status = 'unsubscribed') = (email IS NULL)),
+  CHECK ((status = 'unsubscribed') = (unsubscribed_at IS NOT NULL)),
+  CHECK ((status = 'unsubscribed') = (unsubscribe_reason IS NOT NULL)),
+  CHECK ((confirm_token_hash IS NULL) = (confirm_expires_at IS NULL)),
+  CHECK (status <> 'pending' OR confirm_token_hash IS NOT NULL),
+  CHECK (status <> 'confirmed' OR (confirmed_at IS NOT NULL AND confirm_token_hash IS NULL))
+);
+CREATE INDEX newsletter_subscribers_user_idx ON newsletter_subscribers (user_id);
+CREATE INDEX newsletter_subscribers_confirmed_idx ON newsletter_subscribers (locale, id) WHERE status = 'confirmed';
+
+CREATE TABLE contact_messages (
+  id           uuid PRIMARY KEY DEFAULT uuidv7(),
+  user_id      uuid REFERENCES users (id) ON DELETE SET NULL,
+  name         text NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+  email        text NOT NULL CHECK (position('@' IN email) > 1),
+  email_hash   char(64) NOT NULL CHECK (email_hash ~ '^[0-9a-f]{64}$'),        -- finds a guest's messages for export and deletion
+  phone        text CHECK (phone ~ '^\+[1-9][0-9]{6,14}$'),
+  topic        text NOT NULL DEFAULT 'other' CHECK (topic IN ('order', 'delivery', 'payment', 'seller', 'privacy', 'other')),
+  order_id     uuid REFERENCES orders (id),                                     -- only an order of the signed-in sender
+  subject      text NOT NULL CHECK (length(subject) BETWEEN 1 AND 150),
+  body         text NOT NULL CHECK (length(body) BETWEEN 10 AND 5000),
+  locale       text NOT NULL DEFAULT 'en' CHECK (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$'),
+  ip_prefix    text NOT NULL DEFAULT '',                                         -- /24 or /48 from platform/logprivacy.truncate_ip
+  status       text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'open', 'answered', 'closed', 'spam')),
+  assigned_to  text,                                                             -- staff uid
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  version      bigint NOT NULL DEFAULT 1,
+  CHECK (order_id IS NULL OR user_id IS NOT NULL)
+);
+CREATE INDEX contact_messages_status_idx     ON contact_messages (status, id DESC);
+CREATE INDEX contact_messages_user_idx       ON contact_messages (user_id);
+CREATE INDEX contact_messages_email_hash_idx ON contact_messages (email_hash);
+CREATE INDEX contact_messages_order_idx      ON contact_messages (order_id);
+CREATE INDEX contact_messages_created_idx    ON contact_messages (created_at);
+
+CREATE TABLE contact_replies (
+  id          uuid PRIMARY KEY DEFAULT uuidv7(),
+  message_id  uuid NOT NULL REFERENCES contact_messages (id) ON DELETE CASCADE,
+  staff_uid   text NOT NULL,
+  body        text NOT NULL CHECK (length(body) BETWEEN 1 AND 5000),
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX contact_replies_message_idx ON contact_replies (message_id, id);
+
 -- Transactional outbox (ADR 0006). Written in the same transaction as the change it describes.
 CREATE TABLE outbox (
   id             uuid PRIMARY KEY DEFAULT uuidv7(),
   aggregate      text NOT NULL CHECK (aggregate IN
                    ('product', 'category', 'vendor', 'brand', 'user', 'order', 'coupon', 'ad',
-                    'delivery', 'inventory')),   -- 'brand': a rename re-projects the brand's products;
+                    'delivery', 'inventory', 'review', 'rating', 'deal', 'invoice', 'return')),   -- 'brand': a rename re-projects the brand's products;
                                                  -- events:interaction is written by the API, not the outbox
   aggregate_id   uuid NOT NULL,
   event_type     text NOT NULL,                       -- 'product.updated', 'order.confirmed', ...

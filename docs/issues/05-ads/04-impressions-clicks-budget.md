@@ -4,8 +4,8 @@ labels: [backend, feature:ads, valkey, security, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["05-ads/03-ad-selection", "17-global-commerce/07-consent"]
 estimate: 4
-start: 2027-04-08
-due: 2027-04-13
+start: 2027-04-02
+due: 2027-04-07
 ---
 ## Context
 

@@ -62,3 +62,7 @@ INSERT INTO shipping_rates (country, currency, fee_amount, free_from_amount) VAL
   ('FR', 'EUR', 490,   5000),
   ('JP', 'JPY', 500,   5000),
   ('MX', 'MXN', 9900,  99900);   -- MX$99 fee, free from MX$999 (demo values)
+
+-- Return windows (feature 26); the default is 14 days (EU withdrawal right)
+UPDATE countries SET return_window_days = 30 WHERE code IN ('MX', 'GB', 'US', 'CA', 'AU');
+UPDATE countries SET return_window_days = 7 WHERE code = 'IN';

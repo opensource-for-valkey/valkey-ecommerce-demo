@@ -4,8 +4,8 @@ labels: [backend, feature:observability, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["09-observability/01-trace-ids-and-json-logs", "00-platform/05-outbox-relay", "00-platform/06-projector"]
 estimate: 3
-start: 2027-06-18
-due: 2027-06-22
+start: 2027-06-15
+due: 2027-06-17
 ---
 ## Context
 

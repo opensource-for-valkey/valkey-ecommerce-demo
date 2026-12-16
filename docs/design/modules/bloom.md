@@ -14,7 +14,7 @@ The filter exists only for viewers who granted `personalization` consent (ADR 00
 
 **Rule:** use Bloom only where a false positive costs nothing. It is never used for "has this user redeemed the coupon", stock, payment or authentication decisions; those need exact data in PostgreSQL or Valkey counters.
 
-Candidates reviewed and rejected: email-taken checks at sign-up (a false positive would block a real sign-up), "already rated" (exact set is small), ad frequency caps (counters with `INCREX` are exact and expire on their own).
+Candidates reviewed and rejected: email-taken checks at sign-up (a false positive would block a real sign-up), "already rated" (exact set is small), ad frequency caps (counters with `INCREX` are exact and expire on their own), already-subscribed newsletter checks (a false positive loses a real sign-up).
 
 ## Commands (verified)
 

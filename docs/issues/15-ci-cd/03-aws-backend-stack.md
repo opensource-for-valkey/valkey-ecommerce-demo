@@ -4,8 +4,8 @@ labels: [infra, feature:ci-cd, aws]
 milestone: "M5 Insights and AI"
 depends_on: []
 estimate: 4
-start: 2027-06-16
-due: 2027-06-21
+start: 2027-06-22
+due: 2027-06-25
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, feature:observability, opensearch, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["09-observability/03-error-aggregation", "09-observability/04-recent-traces-store", "08-analytics/03-business-collector-and-hot-keys"]
 estimate: 2
-start: 2027-07-02
-due: 2027-07-05
+start: 2027-06-24
+due: 2027-06-25
 ---
 ## Context
 

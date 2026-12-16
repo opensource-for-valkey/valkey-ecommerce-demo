@@ -4,8 +4,8 @@ labels: [backend, feature:delivery, valkey, realtime, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["11-delivery/03-location-pings-and-eta", "11-delivery/04-status-changes-and-read-model", "00-platform/08-notifications-sse"]
 estimate: 3
-start: 2027-05-14
-due: 2027-05-18
+start: 2027-05-12
+due: 2027-05-14
 ---
 ## Context
 

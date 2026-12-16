@@ -4,8 +4,8 @@ labels: [backend, feature:observability, security, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["00-platform/01-backend-skeleton"]
 estimate: 4
-start: 2027-01-20
-due: 2027-01-25
+start: 2027-01-25
+due: 2027-01-28
 ---
 ## Context
 

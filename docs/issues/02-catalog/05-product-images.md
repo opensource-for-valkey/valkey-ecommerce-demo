@@ -4,8 +4,8 @@ labels: [backend, feature:catalog, s3, security, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["02-catalog/04-product-writes", "00-platform/09-local-dev-stack"]
 estimate: 3
-start: 2027-03-12
-due: 2027-03-16
+start: 2027-03-11
+due: 2027-03-15
 ---
 ## Context
 

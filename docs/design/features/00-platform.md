@@ -232,6 +232,8 @@ Consumer group `notify` (jobs process) turns business events into notifications:
 
 For each event: `SET dedupe:notify:<outboxId> 1 NX EX 604800` (skip on nil), then one PostgreSQL transaction inserts the `notifications` row, then `notify()` appends to `notifications:<userId>` and publishes. If the process dies between the insert and `notify()`, redelivery finds the dedupe key and skips the Valkey part; the durable row is still listed by `GET /api/notifications`, which reads PostgreSQL for anything older than the stream holds. Nothing else (projector, checkout, delivery) sends notifications. Other order events (`order.created`, `order.shipped`, `order.delivered`) are acknowledged and ignored by `notify`.
 
+API: `GET /api/notifications?limit=1..50` (session) → `200 {"items": [{"id", "kind", "payload", "createdAt"}], "unread": n, "lastReadId": "<entryId>"|null}`, newest first, with PostgreSQL rows for entries older than the stream holds; `POST /api/notifications/read {"lastId": "<entryId>"}` (session + CSRF) → `204`. The storefront bell is [feature 20](20-storefront-screens.md).
+
 Pub/Sub only says "something new"; the stream holds the data. A browser that reconnects sends `Last-Event-ID` and the realtime service replays the gap from the stream, so a missed Pub/Sub message loses nothing.
 
 ## 6. Consistency, concurrency and failure modes
